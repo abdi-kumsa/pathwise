@@ -129,6 +129,7 @@ const ADMIN = [
   {
     title: 'Platform',
     links: [
+      { to: '/admin/dashboard',  label: 'Dashboard',         icon: ICONS.bars },
       { to: '/admin/overview',   label: 'Platform health',   icon: ICONS.grid },
       { to: '/admin/pipeline',   label: 'Data pipeline',     icon: ICONS.activity },
       { to: '/admin/quality',    label: 'Data quality',      icon: ICONS.alert },

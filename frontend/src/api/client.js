@@ -2,9 +2,22 @@ import axios from 'axios'
 
 const TOKEN_KEY = 'pathwise.token'
 
+// Which university an administrator is looking at on the university pages.
+// Per tab (sessionStorage) and cleared on every sign-in and sign-out, so it can
+// never follow a different account. The API checks the grant itself: for any
+// role but ADMIN a different ?institution= is refused, not narrowed.
+const VIEW_KEY = 'pathwise.viewInstitution'
+export const VIEW_EVENT = 'pathwise:view-institution'
+export const getViewInstitution = () => sessionStorage.getItem(VIEW_KEY) || ''
+export const setViewInstitution = (name) => {
+  if (name) sessionStorage.setItem(VIEW_KEY, name)
+  else sessionStorage.removeItem(VIEW_KEY)
+  window.dispatchEvent(new Event(VIEW_EVENT))
+}
+
 export const getToken = () => localStorage.getItem(TOKEN_KEY)
-export const setToken = (t) => localStorage.setItem(TOKEN_KEY, t)
-export const clearToken = () => localStorage.removeItem(TOKEN_KEY)
+export const setToken = (t) => { sessionStorage.removeItem(VIEW_KEY); localStorage.setItem(TOKEN_KEY, t) }
+export const clearToken = () => { sessionStorage.removeItem(VIEW_KEY); localStorage.removeItem(TOKEN_KEY) }
 
 const client = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
@@ -21,6 +34,10 @@ client.interceptors.request.use((config) => {
   const token = getToken()
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
+  }
+  const view = getViewInstitution()
+  if (view && config.url?.startsWith('/api/institution/') && !(config.params && 'institution' in config.params)) {
+    config.params = { ...(config.params || {}), institution: view }
   }
   return config
 })

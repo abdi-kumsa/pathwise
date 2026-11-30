@@ -99,7 +99,7 @@ _DEMO_USERS = [
     ("admin",        "ADMIN",       "Platform Administrator",  None),
     ("student",      "STUDENT",     "Demo Student",            "Addis Ababa University"),
     ("moe",          "MOE",         "Ministry of Education",   None),
-    ("mol",          "MOL",         "Ministry of Labour",      None),
+    ("mol",          "MOL",         "Ministry of Labour and Skills", None),
     ("university",   "UNIVERSITY",  "Addis Ababa University",  "Addis Ababa University"),
 ]
 
@@ -214,6 +214,30 @@ def apply_wave5_user_columns() -> None:
         log.info("Wave 5 user-scope columns are present.")
     except Exception as exc:
         log.error("Wave 5 user-scope migration failed: %s", exc)
+
+
+def rename_labour_ministry() -> None:
+    """Accounts seeded before the rename keep the short name; give them the
+    ministry's full name (Ministry of Labour and Skills). Touches only the
+    display name, and only where it is exactly the old short form."""
+    try:
+        from db.database import SessionLocal
+        from models.user import User
+    except Exception as exc:
+        log.error("Ministry rename skipped: %s", exc)
+        return
+    session = SessionLocal()
+    try:
+        n = (session.query(User).filter(User.display_name == "Ministry of Labour")
+             .update({User.display_name: "Ministry of Labour and Skills"}, synchronize_session=False))
+        session.commit()
+        if n:
+            log.info("Renamed %d account(s) to Ministry of Labour and Skills.", n)
+    except Exception as exc:
+        session.rollback()
+        log.error("Ministry rename failed: %s", exc)
+    finally:
+        session.close()
 
 
 def patch_demo_student_profile() -> None:

@@ -159,18 +159,8 @@ def policy_impact():
 
 
 def _regional_disruptions() -> dict:
-    """Conflict and drought years per region (COVID applies everywhere, so it
-    is left out). Lets the page say why a region's figures look the way they do."""
-    from ml.features.model2 import c10_shocks
-    s = c10_shocks.frame()
-    if s.empty or "shock_type" not in s.columns:
-        return {}
-    out: dict[str, dict[str, list[int]]] = {}
-    for r in s.itertuples(index=False):
-        for kind in str(r.shock_type or "").split(","):
-            if kind and kind != "covid":
-                out.setdefault(r.region, {}).setdefault(kind, []).append(int(r.year))
-    return {reg: {k: sorted(v) for k, v in kinds.items()} for reg, kinds in out.items()}
+    from services.dashboard_service import regional_disruptions
+    return regional_disruptions()
 
 
 @router.get("/regional-alignment")  # /education/regional-alignment

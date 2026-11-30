@@ -21,6 +21,48 @@ def platform_health():
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
+@router.get("/dashboard")  # /admin/dashboard
+def dashboard(
+    year: int | None = Query(None, ge=2016, le=2025),
+    region: str | None = Query(None, max_length=64),
+    institution: str | None = Query(None, max_length=120),
+    field: str | None = Query(None, max_length=80),
+):
+    """Management dashboard: students, intake, fields, universities, regions, graduates vs jobs, exam pipeline."""
+    from services import dashboard_service
+    try:
+        return dashboard_service.dashboard(year, region or None, institution or None, field or None)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.get("/models")  # /admin/models
+def models():
+    """Every model in use, whether it is loaded, what it predicts and its backtest accuracy."""
+    from services.model_registry import registry
+    try:
+        return registry()
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.get("/metrics")  # /admin/metrics
+def metrics(minutes: int = Query(60, ge=5, le=1440)):
+    """Latency percentiles, error mix, requests per minute and process load."""
+    from services import request_metrics
+    return request_metrics.snapshot(minutes)
+
+
+@router.get("/usage")  # /admin/usage
+def usage(days: int = Query(30, ge=1, le=365)):
+    """Sign-ins, page views and activity by role and day, from the audit log."""
+    from services import dashboard_service
+    try:
+        return dashboard_service.usage(days)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
 @router.get("/pipeline-status")  # /admin/pipeline-status
 def pipeline_status():
     try:

@@ -90,6 +90,8 @@ def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
     )
 
     log.info("Login: %s (%s)", user["username"], user["role"])
+    # One row per sign-in, so the admin dashboard can show usage by role.
+    auth_service.log_audit({"username": user["username"], "role": user["role"]}, "login", "session")
 
     return LoginResponse(
         access_token = token,

@@ -10,7 +10,7 @@ from services.auth_service import ROLE_MOE, ROLE_MOL, log_audit, require_roles
 # so both ministries are admitted here. Education supply data is MoE-only.
 router = APIRouter(
     prefix="/labour",
-    tags=["Labour Market (MoL)"],
+    tags=["Labour Market (MoLS)"],
     dependencies=[Depends(require_roles(ROLE_MOL, ROLE_MOE))],
 )
 

@@ -15,7 +15,7 @@ const DEMO_ACCOUNTS = [
   { role: 'Student', username: 'student', label: 'Student' },
   { role: 'Administrator', username: 'admin', label: 'Admin' },
   { role: 'Ministry of Education', username: 'moe', label: 'MoE' },
-  { role: 'Ministry of Labour', username: 'mol', label: 'MoL' },
+  { role: 'Ministry of Labour and Skills', username: 'mol', label: 'MoLS' },
   { role: 'University', username: 'university', label: 'University' },
 ]
 

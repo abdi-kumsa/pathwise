@@ -78,7 +78,13 @@ def platform_health() -> dict:
 
     # With the leftover US artefacts switched off there is nothing to load;
     # reporting "0/5 loaded" would read as an outage that is not happening.
-    models = ml_service.loaded_status() if LEGACY_US_MODELS else {}
+    # The models in use are the Ethiopia models (fitted from the tables, kept in
+    # memory). The leftover US artefacts only count when they are switched on.
+    from services.model_registry import registry
+    reg = registry()
+    models = {m["name"]: m["status"] == "loaded" for m in reg["models"]}
+    if LEGACY_US_MODELS:
+        models.update(ml_service.loaded_status())
     loaded = sum(1 for v in models.values() if v)
     session = SessionLocal()
     try:
@@ -91,13 +97,16 @@ def platform_health() -> dict:
         by_role[row.role] = by_role.get(row.role, 0) + 1
         if row.is_active:
             active += 1
-    api_status = "ok" if all(models.values()) else "degraded"
+    # Warming models answer on the next request; only a missing legacy artefact degrades the API.
+    legacy = ml_service.loaded_status() if LEGACY_US_MODELS else {}
+    api_status = "ok" if all(legacy.values()) else "degraded"
     return {
         "api_status": api_status,
         "status": api_status,
         "models": models,
         "models_loaded": loaded,
         "models_total": len(models),
+        "model_registry": reg["models"],
         "legacy_us_models": LEGACY_US_MODELS,
         "users": {
             "total": len(rows),

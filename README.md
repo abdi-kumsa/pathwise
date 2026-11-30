@@ -12,7 +12,7 @@ MoLS or ESS statistics.
 | `student` | Student | Profile & eligibility |
 | `university` | University (Addis Ababa University) | Institution overview |
 | `moe` | Ministry of Education | National snapshot |
-| `mol` | Ministry of Labour | Labour pulse |
+| `mol` | Ministry of Labour and Skills | Labour pulse |
 | `admin` | Administrator | Platform overview |
 
 Demo password: **`pathwise123`**. Frontend `http://localhost:3001`, API `http://localhost:8000`.

@@ -242,7 +242,7 @@ class TestAuth:
     def test_me_returns_role_and_home(self, role_clients):
         body = role_clients["mol"].get("/api/auth/me").json()
         assert body["role"] == "MOL"
-        assert body["role_label"] == "Ministry of Labour"
+        assert body["role_label"] == "Ministry of Labour and Skills"
         assert body["home"] == "/mol/overview"
 
     def test_university_token_carries_institution(self, role_clients):
@@ -1441,3 +1441,67 @@ class TestDataConsistency:
     def test_top_program_in_known_list(self, client):
         body = client.get("/api/enrollment/summary").json()
         assert body["top_program"] in KNOWN_PROGRAMS
+
+
+# =============================================================================
+# Admin management dashboard, model registry, request metrics, usage
+# =============================================================================
+
+class TestAdminDashboard:
+
+    def test_admin_lands_on_the_dashboard(self, tokens, client):
+        assert client.get("/api/auth/me").json()["home"] == "/admin/dashboard"
+
+    def test_dashboard_has_every_section(self, client):
+        body = client.get("/api/admin/dashboard").json()
+        for key in ("filters", "options", "tiles", "by_field", "by_institution", "trend",
+                    "forecast", "gap_by_field", "regions", "exam"):
+            assert key in body, key
+        t = body["tiles"]
+        assert t["students_on_roll"] > 0 and t["first_year_intake"] > 0
+        assert t["applications"] >= t["first_year_intake"]
+        assert abs(sum(f["share_pct"] for f in body["by_field"]) - 100) < 1.0
+
+    def test_field_filter_narrows_every_figure(self, client):
+        everything = client.get("/api/admin/dashboard").json()
+        field = everything["options"]["fields"][0]
+        one = client.get("/api/admin/dashboard", params={"field": field}).json()
+        assert one["filters"]["field"] == field
+        assert [f["field"] for f in one["by_field"]] == [field]
+        assert one["tiles"]["students_on_roll"] < everything["tiles"]["students_on_roll"]
+
+    def test_year_outside_the_data_is_refused(self, client):
+        assert client.get("/api/admin/dashboard", params={"year": 2040}).status_code == 422
+
+    def test_dashboard_is_admin_only(self, role_clients, anon):
+        assert anon.get("/api/admin/dashboard").status_code == 401
+        for user in ("student", "moe", "mol", "university"):
+            assert role_clients[user].get("/api/admin/dashboard").status_code == 403, user
+
+    def test_model_registry_names_every_model_and_never_says_na(self, client):
+        body = client.get("/api/admin/models").json()
+        assert body["total"] == len(body["models"]) >= 8
+        assert 0 <= body["loaded"] <= body["total"]
+        for m in body["models"]:
+            assert m["status"] in ("loaded", "warming", "not configured"), m
+            assert m["name"] and m["predicts"]
+
+    def test_platform_health_counts_the_registry(self, client):
+        body = client.get("/api/admin/platform-health").json()
+        assert body["models_total"] >= 8
+        assert body["models_loaded"] >= 1
+
+    def test_metrics_record_requests(self, client):
+        client.get("/health")
+        body = client.get("/api/admin/metrics", params={"minutes": 15}).json()
+        assert body["overall"]["requests"] >= 1
+        assert set(body["status_mix"]) == {"2xx", "3xx", "4xx", "5xx"}
+        assert body["process"]["cpu_cores"] >= 1
+        o = body["overall"]
+        assert o["p50_ms"] <= o["p95_ms"] <= o["p99_ms"] <= o["max_ms"]
+
+    def test_usage_counts_sign_ins_by_role(self, client):
+        body = client.get("/api/admin/usage", params={"days": 30}).json()
+        assert body["sign_ins"] >= 1          # this session signed in
+        assert len(body["daily"]) == 31        # one row per day, quiet days included
+        assert all(r["role"] != "SYSTEM" for r in body["by_role"])
