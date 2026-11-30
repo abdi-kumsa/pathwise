@@ -1,141 +1,155 @@
 region,year,civil_service_hiring_plan,hiring_policy_state,public_project_count,megaproject_staffing_demand,provenance
-Addis Ababa,2016,1888,expansion,16,150,simulated
-Addis Ababa,2017,1585,expansion,16,150,simulated
-Addis Ababa,2018,1904,expansion,16,150,simulated
-Addis Ababa,2019,15008,expansion,16,150,simulated
-Addis Ababa,2020,15329,expansion,19,150,simulated
-Addis Ababa,2021,17732,expansion,23,150,simulated
-Addis Ababa,2022,6659,expansion,27,150,simulated
-Addis Ababa,2023,656,freeze,32,150,simulated
-Addis Ababa,2024,711,freeze,29,55150,simulated
-Addis Ababa,2025,6715,expansion,49,55150,simulated
-Dire Dawa,2016,145,expansion,2,150,simulated
-Dire Dawa,2017,138,expansion,2,150,simulated
-Dire Dawa,2018,153,expansion,2,150,simulated
-Dire Dawa,2019,1286,expansion,2,150,simulated
-Dire Dawa,2020,1510,expansion,2,150,simulated
-Dire Dawa,2021,1512,expansion,3,150,simulated
-Dire Dawa,2022,564,expansion,3,150,simulated
-Dire Dawa,2023,60,freeze,4,150,simulated
-Dire Dawa,2024,61,freeze,4,150,simulated
-Dire Dawa,2025,633,expansion,6,150,simulated
-Amhara,2016,6649,expansion,102,150,simulated
-Amhara,2017,6924,expansion,101,150,simulated
-Amhara,2018,6238,expansion,101,150,simulated
-Amhara,2019,60290,expansion,100,150,simulated
-Amhara,2020,56359,expansion,115,150,simulated
-Amhara,2021,67500,expansion,140,150,simulated
-Amhara,2022,24744,expansion,160,150,simulated
-Amhara,2023,2599,freeze,188,150,simulated
-Amhara,2024,2549,freeze,174,150,simulated
-Amhara,2025,23268,expansion,291,150,simulated
-Oromia,2016,10244,expansion,170,150,simulated
-Oromia,2017,10729,expansion,170,150,simulated
-Oromia,2018,11688,expansion,171,150,simulated
-Oromia,2019,106345,expansion,171,150,simulated
-Oromia,2020,98951,expansion,197,150,simulated
-Oromia,2021,107422,expansion,243,150,simulated
-Oromia,2022,43027,expansion,280,150,simulated
-Oromia,2023,4548,freeze,333,150,simulated
-Oromia,2024,4403,freeze,311,150,simulated
-Oromia,2025,49873,expansion,523,150,simulated
-Tigray,2016,1676,expansion,25,150,simulated
-Tigray,2017,1652,expansion,25,150,simulated
-Tigray,2018,1737,expansion,25,150,simulated
-Tigray,2019,16019,expansion,25,150,simulated
-Tigray,2020,15166,expansion,28,150,simulated
+Addis Ababa,2016,1711,expansion,16,150,simulated
+Addis Ababa,2017,1911,expansion,16,150,simulated
+Addis Ababa,2018,1777,expansion,16,150,simulated
+Addis Ababa,2019,15496,expansion,16,150,simulated
+Addis Ababa,2020,16288,expansion,19,150,simulated
+Addis Ababa,2021,15562,expansion,23,150,simulated
+Addis Ababa,2022,7440,expansion,27,150,simulated
+Addis Ababa,2023,743,freeze,32,150,simulated
+Addis Ababa,2024,657,freeze,29,55150,simulated
+Addis Ababa,2025,7654,expansion,49,55150,simulated
+Addis Ababa,2026,3111,expansion,49,55150,simulated
+Dire Dawa,2016,137,expansion,2,150,simulated
+Dire Dawa,2017,137,expansion,2,150,simulated
+Dire Dawa,2018,150,expansion,2,150,simulated
+Dire Dawa,2019,1274,expansion,2,150,simulated
+Dire Dawa,2020,1288,expansion,2,150,simulated
+Dire Dawa,2021,1533,expansion,3,150,simulated
+Dire Dawa,2022,602,expansion,3,150,simulated
+Dire Dawa,2023,63,freeze,4,150,simulated
+Dire Dawa,2024,65,freeze,4,150,simulated
+Dire Dawa,2025,595,expansion,6,150,simulated
+Dire Dawa,2026,249,expansion,6,150,simulated
+Amhara,2016,6803,expansion,102,150,simulated
+Amhara,2017,6948,expansion,101,150,simulated
+Amhara,2018,6156,expansion,101,150,simulated
+Amhara,2019,57899,expansion,100,150,simulated
+Amhara,2020,62848,expansion,115,150,simulated
+Amhara,2021,61216,expansion,140,150,simulated
+Amhara,2022,26885,expansion,160,150,simulated
+Amhara,2023,2753,freeze,188,150,simulated
+Amhara,2024,2423,freeze,174,150,simulated
+Amhara,2025,25793,expansion,291,150,simulated
+Amhara,2026,9744,expansion,289,150,simulated
+Oromia,2016,12211,expansion,170,150,simulated
+Oromia,2017,10364,expansion,170,150,simulated
+Oromia,2018,12143,expansion,171,150,simulated
+Oromia,2019,107638,expansion,171,150,simulated
+Oromia,2020,101274,expansion,197,150,simulated
+Oromia,2021,106350,expansion,243,150,simulated
+Oromia,2022,45132,expansion,280,150,simulated
+Oromia,2023,4550,freeze,333,150,simulated
+Oromia,2024,4179,freeze,311,150,simulated
+Oromia,2025,48254,expansion,523,150,simulated
+Oromia,2026,20532,expansion,524,150,simulated
+Tigray,2016,1768,expansion,25,150,simulated
+Tigray,2017,1743,expansion,25,150,simulated
+Tigray,2018,1666,expansion,25,150,simulated
+Tigray,2019,13661,expansion,25,150,simulated
+Tigray,2020,14125,expansion,28,150,simulated
 Tigray,2021,0,freeze,7,150,simulated
 Tigray,2022,0,freeze,8,150,simulated
-Tigray,2023,615,freeze,47,150,simulated
-Tigray,2024,672,freeze,43,150,simulated
-Tigray,2025,6665,expansion,73,150,simulated
-Sidama,2016,1255,expansion,19,150,simulated
-Sidama,2017,1182,expansion,19,150,simulated
-Sidama,2018,1350,expansion,19,150,simulated
-Sidama,2019,12159,expansion,19,150,simulated
-Sidama,2020,12893,expansion,22,150,simulated
-Sidama,2021,12912,expansion,28,150,simulated
-Sidama,2022,4842,expansion,32,150,simulated
-Sidama,2023,540,freeze,38,150,simulated
-Sidama,2024,522,freeze,35,150,simulated
-Sidama,2025,5380,expansion,60,150,simulated
-South Ethiopia,2016,2025,expansion,31,150,simulated
-South Ethiopia,2017,2208,expansion,31,150,simulated
-South Ethiopia,2018,1962,expansion,31,150,simulated
-South Ethiopia,2019,17965,expansion,31,150,simulated
-South Ethiopia,2020,18425,expansion,36,150,simulated
-South Ethiopia,2021,20947,expansion,44,150,simulated
-South Ethiopia,2022,8483,expansion,51,150,simulated
-South Ethiopia,2023,784,freeze,61,150,simulated
-South Ethiopia,2024,773,freeze,56,150,simulated
-South Ethiopia,2025,7636,expansion,95,150,simulated
-South West Ethiopia,2016,970,expansion,14,5150,simulated
-South West Ethiopia,2017,944,expansion,14,5150,simulated
-South West Ethiopia,2018,976,expansion,14,5150,simulated
-South West Ethiopia,2019,8934,expansion,14,5150,simulated
-South West Ethiopia,2020,9337,expansion,16,5150,simulated
-South West Ethiopia,2021,8744,expansion,20,5150,simulated
-South West Ethiopia,2022,3883,expansion,23,5150,simulated
-South West Ethiopia,2023,364,freeze,27,5150,simulated
-South West Ethiopia,2024,389,freeze,25,5150,simulated
-South West Ethiopia,2025,3826,expansion,42,5150,simulated
-Central Ethiopia,2016,1910,expansion,26,150,simulated
-Central Ethiopia,2017,1717,expansion,26,150,simulated
-Central Ethiopia,2018,1832,expansion,26,150,simulated
-Central Ethiopia,2019,16452,expansion,26,150,simulated
-Central Ethiopia,2020,18073,expansion,30,150,simulated
-Central Ethiopia,2021,15318,expansion,37,150,simulated
-Central Ethiopia,2022,6990,expansion,43,150,simulated
-Central Ethiopia,2023,657,freeze,51,150,simulated
-Central Ethiopia,2024,757,freeze,48,150,simulated
-Central Ethiopia,2025,7545,expansion,80,150,simulated
-Somali,2016,1882,expansion,27,150,simulated
-Somali,2017,1821,expansion,27,150,simulated
-Somali,2018,1900,expansion,27,150,simulated
-Somali,2019,16978,expansion,27,150,simulated
-Somali,2020,16410,expansion,32,150,simulated
-Somali,2021,18602,expansion,39,150,simulated
-Somali,2022,7196,expansion,45,150,simulated
-Somali,2023,693,freeze,54,150,simulated
-Somali,2024,763,freeze,50,150,simulated
-Somali,2025,6782,expansion,85,150,simulated
-Afar,2016,618,expansion,8,150,simulated
-Afar,2017,589,expansion,8,150,simulated
-Afar,2018,610,expansion,8,150,simulated
-Afar,2019,5057,expansion,9,150,simulated
-Afar,2020,5771,expansion,10,150,simulated
-Afar,2021,5882,expansion,12,150,simulated
-Afar,2022,2418,expansion,14,150,simulated
-Afar,2023,232,freeze,17,150,simulated
-Afar,2024,243,freeze,16,150,simulated
-Afar,2025,2421,expansion,27,150,simulated
-Benishangul-Gumuz,2016,326,expansion,5,8650,simulated
-Benishangul-Gumuz,2017,312,expansion,5,8650,simulated
-Benishangul-Gumuz,2018,340,expansion,5,8650,simulated
-Benishangul-Gumuz,2019,3362,expansion,5,8650,simulated
-Benishangul-Gumuz,2020,3106,expansion,6,8650,simulated
-Benishangul-Gumuz,2021,3443,expansion,7,8650,simulated
-Benishangul-Gumuz,2022,1381,expansion,8,8650,simulated
-Benishangul-Gumuz,2023,132,freeze,10,8650,simulated
-Benishangul-Gumuz,2024,124,freeze,9,8650,simulated
-Benishangul-Gumuz,2025,1377,expansion,15,8650,simulated
-Gambela,2016,140,expansion,2,150,simulated
-Gambela,2017,133,expansion,2,150,simulated
-Gambela,2018,153,expansion,2,150,simulated
-Gambela,2019,1439,expansion,2,150,simulated
-Gambela,2020,1241,expansion,2,150,simulated
-Gambela,2021,1294,expansion,3,150,simulated
-Gambela,2022,575,expansion,3,150,simulated
-Gambela,2023,61,freeze,4,150,simulated
-Gambela,2024,62,freeze,3,150,simulated
-Gambela,2025,632,expansion,6,150,simulated
-Harari,2016,77,expansion,1,150,simulated
-Harari,2017,85,expansion,1,150,simulated
-Harari,2018,76,expansion,1,150,simulated
-Harari,2019,657,expansion,1,150,simulated
-Harari,2020,759,expansion,1,150,simulated
-Harari,2021,751,expansion,1,150,simulated
-Harari,2022,322,expansion,1,150,simulated
-Harari,2023,31,freeze,2,150,simulated
-Harari,2024,33,freeze,2,150,simulated
-Harari,2025,306,expansion,3,150,simulated
+Tigray,2023,682,freeze,47,150,simulated
+Tigray,2024,586,freeze,43,150,simulated
+Tigray,2025,6534,expansion,73,150,simulated
+Tigray,2026,2614,expansion,72,150,simulated
+Sidama,2016,1370,expansion,19,150,simulated
+Sidama,2017,1233,expansion,19,150,simulated
+Sidama,2018,1281,expansion,19,150,simulated
+Sidama,2019,11645,expansion,19,150,simulated
+Sidama,2020,11770,expansion,22,150,simulated
+Sidama,2021,12351,expansion,28,150,simulated
+Sidama,2022,4993,expansion,32,150,simulated
+Sidama,2023,496,freeze,38,150,simulated
+Sidama,2024,543,freeze,35,150,simulated
+Sidama,2025,5344,expansion,60,150,simulated
+Sidama,2026,2031,expansion,60,150,simulated
+South Ethiopia,2016,2191,expansion,31,150,simulated
+South Ethiopia,2017,2055,expansion,31,150,simulated
+South Ethiopia,2018,2058,expansion,31,150,simulated
+South Ethiopia,2019,17663,expansion,31,150,simulated
+South Ethiopia,2020,17620,expansion,36,150,simulated
+South Ethiopia,2021,18564,expansion,44,150,simulated
+South Ethiopia,2022,7945,expansion,51,150,simulated
+South Ethiopia,2023,793,freeze,61,150,simulated
+South Ethiopia,2024,803,freeze,56,150,simulated
+South Ethiopia,2025,7980,expansion,95,150,simulated
+South Ethiopia,2026,3319,expansion,95,150,simulated
+South West Ethiopia,2016,866,expansion,14,5150,simulated
+South West Ethiopia,2017,1030,expansion,14,5150,simulated
+South West Ethiopia,2018,1003,expansion,14,5150,simulated
+South West Ethiopia,2019,8477,expansion,14,5150,simulated
+South West Ethiopia,2020,8580,expansion,16,5150,simulated
+South West Ethiopia,2021,8145,expansion,20,5150,simulated
+South West Ethiopia,2022,3879,expansion,23,5150,simulated
+South West Ethiopia,2023,338,freeze,27,5150,simulated
+South West Ethiopia,2024,386,freeze,25,5150,simulated
+South West Ethiopia,2025,3468,expansion,42,5150,simulated
+South West Ethiopia,2026,1725,expansion,42,5150,simulated
+Central Ethiopia,2016,1682,expansion,26,150,simulated
+Central Ethiopia,2017,1631,expansion,26,150,simulated
+Central Ethiopia,2018,1612,expansion,26,150,simulated
+Central Ethiopia,2019,17139,expansion,26,150,simulated
+Central Ethiopia,2020,16309,expansion,30,150,simulated
+Central Ethiopia,2021,16808,expansion,37,150,simulated
+Central Ethiopia,2022,6497,expansion,43,150,simulated
+Central Ethiopia,2023,709,freeze,51,150,simulated
+Central Ethiopia,2024,773,freeze,48,150,simulated
+Central Ethiopia,2025,6429,expansion,80,150,simulated
+Central Ethiopia,2026,3094,expansion,80,150,simulated
+Somali,2016,1947,expansion,27,150,simulated
+Somali,2017,1737,expansion,27,150,simulated
+Somali,2018,1808,expansion,27,150,simulated
+Somali,2019,17534,expansion,27,150,simulated
+Somali,2020,16029,expansion,32,150,simulated
+Somali,2021,17165,expansion,39,150,simulated
+Somali,2022,6749,expansion,45,150,simulated
+Somali,2023,677,freeze,54,150,simulated
+Somali,2024,798,freeze,50,150,simulated
+Somali,2025,7695,expansion,85,150,simulated
+Somali,2026,3187,expansion,85,150,simulated
+Afar,2016,587,expansion,8,150,simulated
+Afar,2017,602,expansion,8,150,simulated
+Afar,2018,595,expansion,8,150,simulated
+Afar,2019,5792,expansion,9,150,simulated
+Afar,2020,5448,expansion,10,150,simulated
+Afar,2021,6078,expansion,12,150,simulated
+Afar,2022,2290,expansion,14,150,simulated
+Afar,2023,226,freeze,17,150,simulated
+Afar,2024,240,freeze,16,150,simulated
+Afar,2025,2176,expansion,27,150,simulated
+Afar,2026,976,expansion,27,150,simulated
+Benishangul-Gumuz,2016,333,expansion,5,8650,simulated
+Benishangul-Gumuz,2017,322,expansion,5,8650,simulated
+Benishangul-Gumuz,2018,362,expansion,5,8650,simulated
+Benishangul-Gumuz,2019,3118,expansion,5,8650,simulated
+Benishangul-Gumuz,2020,3179,expansion,6,8650,simulated
+Benishangul-Gumuz,2021,3511,expansion,7,8650,simulated
+Benishangul-Gumuz,2022,1270,expansion,8,8650,simulated
+Benishangul-Gumuz,2023,129,freeze,10,8650,simulated
+Benishangul-Gumuz,2024,138,freeze,9,8650,simulated
+Benishangul-Gumuz,2025,1456,expansion,15,8650,simulated
+Benishangul-Gumuz,2026,612,expansion,15,150,simulated
+Gambela,2016,129,expansion,2,150,simulated
+Gambela,2017,155,expansion,2,150,simulated
+Gambela,2018,156,expansion,2,150,simulated
+Gambela,2019,1437,expansion,2,150,simulated
+Gambela,2020,1382,expansion,2,150,simulated
+Gambela,2021,1270,expansion,3,150,simulated
+Gambela,2022,576,expansion,3,150,simulated
+Gambela,2023,53,freeze,4,150,simulated
+Gambela,2024,58,freeze,3,150,simulated
+Gambela,2025,620,expansion,6,150,simulated
+Gambela,2026,241,expansion,6,150,simulated
+Harari,2016,72,expansion,1,150,simulated
+Harari,2017,82,expansion,1,150,simulated
+Harari,2018,80,expansion,1,150,simulated
+Harari,2019,777,expansion,1,150,simulated
+Harari,2020,783,expansion,1,150,simulated
+Harari,2021,767,expansion,1,150,simulated
+Harari,2022,318,expansion,1,150,simulated
+Harari,2023,33,freeze,2,150,simulated
+Harari,2024,32,freeze,2,150,simulated
+Harari,2025,285,expansion,3,150,simulated
+Harari,2026,138,expansion,3,150,simulated

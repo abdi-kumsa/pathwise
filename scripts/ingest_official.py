@@ -78,6 +78,8 @@ def check_keys(df: pd.DataFrame) -> list[str]:
         "region": set(pd.read_csv(REF / "regions.csv")["name"]),
         "field": set(pd.read_csv(REF / "fields.csv")["field"]),
     }
+    if (REF / "programs.csv").exists():
+        refs["program"] = set(pd.read_csv(REF / "programs.csv")["program"])
     for col, valid in refs.items():
         if col in df.columns:
             unknown = sorted(set(df[col].dropna().astype(str)) - valid)

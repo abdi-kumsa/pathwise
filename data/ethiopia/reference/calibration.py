@@ -15,13 +15,29 @@ import yaml
 
 PATH = Path(__file__).resolve().parent / "calibration.yaml"
 TIERS = {"official", "reputable", "news", "estimate"}
-YEARS = list(range(2016, 2026))
+YEARS = list(range(2016, 2027))
+
+
+class _NoDuplicates(yaml.SafeLoader):
+    """A key written twice in the same mapping is an error, not a silent
+    override (a second `Mekelle University:` line once erased its war years)."""
+
+
+def _mapping(loader, node, deep=False):
+    keys = [loader.construct_object(k, deep=deep) for k, _ in node.value]
+    dup = sorted({str(k) for k in keys if keys.count(k) > 1})
+    if dup:
+        raise ValueError(f"calibration.yaml line {node.start_mark.line + 1}: duplicate key(s) {dup}")
+    return yaml.SafeLoader.construct_mapping(loader, node, deep)
+
+
+_NoDuplicates.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _mapping)
 
 
 @lru_cache(maxsize=1)
 def load() -> dict:
     with PATH.open(encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+        return yaml.load(fh, Loader=_NoDuplicates)
 
 
 def get(path: str):

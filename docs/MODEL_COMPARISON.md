@@ -21,51 +21,51 @@ Prediction intervals start from the 5th–95th percentiles of the selected candi
 
 ## M1.applications — Unconstrained student demand (applications) by HEI × programme
 
-Target `applications_count` on a log scale. rolling origin 2019–2024, horizons 1–5; a candidate never sees data after its origin. 2,468 backtest forecasts per candidate.
+Target `applications_count` on a log scale. rolling origin 2019–2025, horizons 1–5; a candidate never sees data after its origin. 18,960 backtest forecasts per candidate.
 
 | Horizon | `seasonal_naive` RMSE | `historical_mean` RMSE | `drift` RMSE | `damped_trend` RMSE | `pooled_ridge` RMSE | `ensemble` RMSE | Selected | Skill vs naive | Coverage before → after calibration | Widening |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 1,089 | 1,858 | 1,684 | 1,513 | 2,060 | 1,280 | `seasonal_naive` | 0 | 0.788 → 0.964 | ×1.3 |
-| 2 | 1,956 | 2,204 | 2,517 | 3,247 | 9,008 | 3,555 | `seasonal_naive` | 0 | 0.772 → 0.897 | ×1.4 |
-| 3 | 2,383 | 2,459 | 2,781 | 4,286 | 11,949 | 4,165 | `seasonal_naive` | 0 | 0.669 → 1 | ×1.55 |
-| 4 | 1,904 | 2,148 | 1,826 | 2,403 | — | 1,973 | `drift` | 0.041 | 0.642 → 0.992 | ×1.4 |
-| 5 | 1,507 | 1,690 | 1,052 | 1,218 | — | 1,362 | `drift` | 0.301 | 0.849 → 0.911 | ×1.15 |
+| 1 | 315 | 554 | 554 | 431 | 718 | 373 | `seasonal_naive` | 0 | 0.821 → 0.959 | ×1.3 |
+| 2 | 568 | 647 | 853 | 921 | 2,825 | 1,056 | `seasonal_naive` | 0 | 0.812 → 0.944 | ×1.25 |
+| 3 | 717 | 709 | 1,088 | 1,393 | 4,139 | 1,423 | `historical_mean` | 0.011 | 0.808 → 0.958 | ×1.2 |
+| 4 | 649 | 628 | 1,013 | 1,527 | 2,801 | 1,087 | `historical_mean` | 0.033 | 0.742 → 0.87 | ×1.35 |
+| 5 | 442 | 511 | 569 | 748 | — | 510 | `seasonal_naive` | 0 | 0.781 → 0.891 | ×1.3 |
 
 ## M2.employment_demand — Employment level by region × sector
 
-Target `employment_level` on a log scale. rolling origin 2019–2024, horizons 1–5; a candidate never sees data after its origin. 2,240 backtest forecasts per candidate.
+Target `employment_level` on a log scale. rolling origin 2019–2025, horizons 1–5; a candidate never sees data after its origin. 2,800 backtest forecasts per candidate.
 
 | Horizon | `seasonal_naive` RMSE | `historical_mean` RMSE | `drift` RMSE | `damped_trend` RMSE | `pooled_ridge` RMSE | `ensemble` RMSE | Selected | Skill vs naive | Coverage before → after calibration | Widening |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 60,853 | 76,579 | 55,555 | 67,475 | 73,875 | 66,260 | `drift` | 0.087 | 0.9 → 0.908 | ×1 |
-| 2 | 71,445 | 91,213 | 65,899 | 81,681 | 87,332 | 76,999 | `drift` | 0.078 | 0.9 → 0.911 | ×1 |
-| 3 | 75,601 | 95,493 | 73,190 | 85,105 | 86,082 | 79,557 | `drift` | 0.032 | 0.897 → 0.913 | ×1.1 |
-| 4 | 87,239 | 107,302 | 82,415 | 98,174 | — | 87,824 | `drift` | 0.055 | 0.89 → 0.911 | ×1.1 |
-| 5 | 92,525 | 115,104 | 71,352 | 69,293 | — | 78,848 | `damped_trend` | 0.251 | 0.754 → 0.902 | ×1.4 |
+| 1 | 57,671 | 90,078 | 80,949 | 58,541 | 61,176 | 57,007 | `ensemble` | 0.012 | 0.892 → 0.904 | ×1.1 |
+| 2 | 89,085 | 103,267 | 116,267 | 94,381 | 98,607 | 90,436 | `seasonal_naive` | 0 | 0.899 → 0.906 | ×1.05 |
+| 3 | 115,107 | 115,368 | 150,858 | 122,652 | 132,546 | 116,567 | `seasonal_naive` | 0 | 0.9 → 0.907 | ×1 |
+| 4 | 139,080 | 124,169 | 186,446 | 161,064 | 209,195 | 148,419 | `historical_mean` | 0.107 | 0.904 → 0.917 | ×1 |
+| 5 | 146,159 | 136,609 | 218,264 | 169,153 | — | 156,784 | `historical_mean` | 0.065 | 0.89 → 0.914 | ×1.05 |
 
 ## M2.vacancies — Vacancies by region × occupation
 
-Target `vacancy_count` on a log scale. rolling origin 2019–2024, horizons 1–5; a candidate never sees data after its origin. 2,240 backtest forecasts per candidate.
+Target `vacancy_count` on a log scale. rolling origin 2019–2025, horizons 1–5; a candidate never sees data after its origin. 2,800 backtest forecasts per candidate.
 
 | Horizon | `seasonal_naive` RMSE | `historical_mean` RMSE | `drift` RMSE | `damped_trend` RMSE | `pooled_ridge` RMSE | `ensemble` RMSE | Selected | Skill vs naive | Coverage before → after calibration | Widening |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 77.1 | 100 | 84.4 | 87.4 | 88.7 | 81.6 | `seasonal_naive` | 0 | 0.869 → 0.894 | ×1.85 |
-| 2 | 97.7 | 116 | 96.7 | 106 | 110 | 97.2 | `drift` | 0.01 | 0.873 → 0.916 | ×1.1 |
-| 3 | 104 | 128 | 118 | 109 | 98.1 | 101 | `pooled_ridge` | 0.061 | 0.705 → 0.902 | ×2.85 |
-| 4 | 116 | 141 | 157 | 115 | — | 109 | `ensemble` | 0.063 | 0.78 → 0.961 | ×1.55 |
-| 5 | 152 | 154 | 250 | 168 | — | 152 | `seasonal_naive` | 0 | 0.402 → 0.906 | ×2.7 |
+| 1 | 151 | 219 | 162 | 166 | 177 | 158 | `seasonal_naive` | 0 | 0.886 → 0.904 | ×1.5 |
+| 2 | 216 | 250 | 204 | 237 | 238 | 217 | `drift` | 0.056 | 0.853 → 0.911 | ×1.2 |
+| 3 | 229 | 275 | 235 | 234 | 239 | 221 | `ensemble` | 0.036 | 0.829 → 0.907 | ×1.5 |
+| 4 | 249 | 302 | 304 | 256 | 222 | 244 | `pooled_ridge` | 0.109 | — → — | ×1 |
+| 5 | 308 | 336 | 390 | 321 | — | 305 | `ensemble` | 0.008 | 0.711 → 0.83 | ×2.2 |
 
 ## M2.skill_shortages — Skill-shortage index by field (0–1)
 
-Target `skill_shortage_index` on a level scale. rolling origin 2019–2024, horizons 1–5; a candidate never sees data after its origin. 160 backtest forecasts per candidate.
+Target `skill_shortage_index` on a level scale. rolling origin 2019–2025, horizons 1–5; a candidate never sees data after its origin. 200 backtest forecasts per candidate.
 
 | Horizon | `seasonal_naive` RMSE | `historical_mean` RMSE | `drift` RMSE | `damped_trend` RMSE | `pooled_ridge` RMSE | `ensemble` RMSE | Selected | Skill vs naive | Coverage before → after calibration | Widening |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 0.0405 | 0.0585 | 0.0497 | 0.0437 | 0.0394 | 0.0414 | `pooled_ridge` | 0.028 | 0.825 → 0.95 | ×1.05 |
-| 2 | 0.055 | 0.0683 | 0.0665 | 0.0622 | 0.0525 | 0.056 | `pooled_ridge` | 0.046 | 0.75 → 0.75 | ×1.25 |
-| 3 | 0.0633 | 0.0742 | 0.0826 | 0.0748 | 0.0673 | 0.0657 | `seasonal_naive` | 0 | 0.875 → 0.906 | ×1.15 |
-| 4 | 0.0721 | 0.0797 | 0.0993 | 0.0828 | — | 0.0743 | `seasonal_naive` | 0 | 0.792 → 0.792 | ×1.35 |
-| 5 | 0.076 | 0.0821 | 0.122 | 0.093 | — | 0.0814 | `seasonal_naive` | 0 | — → — | ×1 |
+| 1 | 0.0424 | 0.0612 | 0.0531 | 0.0457 | 0.0412 | 0.0427 | `pooled_ridge` | 0.027 | 0.854 → 0.896 | ×1.2 |
+| 2 | 0.0558 | 0.0684 | 0.073 | 0.064 | 0.0599 | 0.0572 | `seasonal_naive` | 0 | 0.875 → 0.896 | ×1.3 |
+| 3 | 0.064 | 0.075 | 0.0977 | 0.0741 | 0.0604 | 0.067 | `pooled_ridge` | 0.056 | — → — | ×1 |
+| 4 | 0.085 | 0.0841 | 0.129 | 0.101 | — | 0.0905 | `historical_mean` | 0.011 | 0.875 → 0.875 | ×1.2 |
+| 5 | 0.0899 | 0.0908 | 0.15 | 0.113 | — | 0.0983 | `seasonal_naive` | 0 | 0.875 → 0.875 | ×1.05 |
 
 ## Derived targets
 

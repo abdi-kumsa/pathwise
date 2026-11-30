@@ -67,7 +67,7 @@ export default function InstitutionOverviewPage() {
 
           <div className="panel" style={{ marginBottom: 20 }}>
             <p className="panel-title">Students on roll</p>
-            <p className="panel-sub">All years of study, 2016–2025</p>
+            <p className="panel-sub">All years of study, 2016–2026</p>
             <ResponsiveContainer width="100%" height={260}>
               <AreaChart data={p.series} margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
                 <defs>

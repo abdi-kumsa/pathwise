@@ -18,6 +18,9 @@ Order (DOC1 / DOC2 constraint-layer inputs):
 """
 from __future__ import annotations
 
+from functools import lru_cache
+from pathlib import Path
+
 import pandas as pd
 
 from ml.features.model1 import c3_exam, c4_quota
@@ -61,6 +64,23 @@ def _caps_for_year(
     return q[keep].drop_duplicates(keys)
 
 
+@lru_cache(maxsize=1)
+def announced_suspensions() -> dict[int, frozenset[str]]:
+    """Closures already announced for a forecast year (calibration.yaml,
+    programmes.announced_suspensions), e.g. no placements to Tigray
+    universities in 2019 E.C. They are policy, not something to forecast, so
+    they enter the constraint layer as a suspension."""
+    import yaml
+    for base in (Path("/data/ethiopia"), Path(__file__).resolve().parents[2] / "data" / "ethiopia"):
+        f = base / "reference" / "calibration.yaml"
+        if f.exists():
+            with f.open(encoding="utf-8") as fh:
+                doc = yaml.safe_load(fh) or {}
+            vals = ((doc.get("programmes") or {}).get("announced_suspensions") or {}).get("values") or {}
+            return {int(y): frozenset(v) for y, v in vals.items()}
+    return {}
+
+
 def apply_constraints(
     unconstrained: pd.DataFrame,
     quota: pd.DataFrame | None = None,
@@ -91,6 +111,11 @@ def apply_constraints(
             if c in demand.columns and c in caps.columns
         ]
         merged = demand.merge(caps, on=merge_keys, how="left", suffixes=("", "_cap"))
+        closed = announced_suspensions().get(int(year))
+        if closed and "institution" in merged.columns:
+            hit = merged["institution"].isin(closed)
+            merged["program_suspension_flag"] = merged.get(
+                "program_suspension_flag", pd.Series(False, index=merged.index)).fillna(False).astype(bool) | hit
         frames.append(_constrain_year(merged, int(year), natural_share, social_share))
 
     return pd.concat(frames, ignore_index=True) if frames else unconstrained.copy()

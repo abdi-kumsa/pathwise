@@ -8,7 +8,7 @@ describe('ProvenanceBadge', () => {
   it('renders source and vintage', () => {
     render(<ProvenanceBadge provenance={DEFAULT_PROVENANCE} />)
     expect(screen.getByText(/Simulated Ethiopian structure/)).toBeInTheDocument()
-    expect(screen.getByText(/2016–2025/)).toBeInTheDocument()
+    expect(screen.getByText(/2016–2026/)).toBeInTheDocument()
   })
 
   it('exposes the tier for honesty sweeps', () => {

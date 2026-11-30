@@ -36,13 +36,15 @@ exam:
     2023: {value: 845099, confidence: official, source: "MoE via Ethiopian Monitor; NS 356,878, SS 488,221", url: "https://ethiopianmonitor.com/2023/10/09/eslce-report-card-only-27000-grade-12-students-hit-50-mark/"}
     2024: {value: 674823, confidence: official, source: "MoE via University World News (NS 321,536 + SS 353,287)", url: "https://www.universityworldnews.com/post.php?story=20240924153252830"}
     2025: {value: 585882, confidence: official, source: "MoE via Ethiopian Monitor, 14 Sep 2025", url: "https://ethiopianmonitor.com/2025/09/14/grade-12-exam-results-8-4-of-the-students-hit-the-passing-mark/"}
+    2026: {value: 550210, confidence: official, source: "2018 E.C. exam (30 Jun-23 Jul 2026), results announced by the Minister 22 Aug 2026; via temari.et", url: "https://temari.et/news/grade-12-result-2018-ec-announced"}
   # share of candidates in the natural-science stream
   natural_share:
     pre_reform: {value: 0.42, confidence: estimate, note: "2022-2024 stream counts give 0.38-0.48; used for 2016-2021"}
     2022: {value: 0.379, confidence: official, source: "339,642 / 896,520"}
     2023: {value: 0.422, confidence: official, source: "356,878 / 845,099"}
     2024: {value: 0.476, confidence: official, source: "321,536 / 674,823"}
-    2025: {value: 0.52, confidence: estimate, note: "2026 reported ~306k NS of 550k; trend continued"}
+    2025: {value: 0.52, confidence: estimate, note: "between 2024 (0.476) and 2026 (0.557)"}
+    2026: {value: 0.557, confidence: official, source: "306,456 natural-science candidates of 550,210 (2018 E.C.)", url: "https://temari.et/news/grade-12-result-2018-ec-announced"}
   # pass rate (percent) by stream. Pre-2022: share at or above the admission cut-off.
   # From 2022: share at or above the single 50% pass mark.
   pass_rate_pct:
@@ -56,6 +58,7 @@ exam:
     2023: {natural: 6.4, social: 1.7, confidence: official, source: "27,267 passed (3.2%)", url: "https://addisinsight.net/2023/10/09/only-3-2-of-ethiopian-grade-12-students-pass-the-national-leaving-exam/"}
     2024: {natural: 9.0, social: 2.0, confidence: official, source: "36,409 passed (5.4%)", url: "https://borkena.com/2024/09/09/ethiopia-grade-12-exam-disastrous-result-announced/"}
     2025: {natural: 11.4, social: 5.2, confidence: official, source: "8.9% after cut-off lowered to 295/600", url: "https://ethiopianmonitor.com/2025/09/14/grade-12-exam-results-8-4-of-the-students-hit-the-passing-mark/"}
+    2026: {natural: 16.6, social: 8.35, confidence: official, source: "70,544 of 550,210 passed (12.8%); NS 16.6%, SS 8.35% (2018 E.C.)", url: "https://temari.et/news/grade-12-result-2018-ec-announced"}
   # students placed into public universities (first-year intake), incl. remedial passers from 2022
   public_placement:
     2016: {value: 130000, confidence: estimate, note: "extrapolated back from 147,640 (2020) and 152,014 (2021)"}
@@ -68,6 +71,7 @@ exam:
     2023: {value: 95000, confidence: estimate, note: "27,267 direct + remedial (>145k admitted to remedial at 30% threshold; ~45% pass assumed)"}
     2024: {value: 80000, confidence: estimate, note: "36,409 direct + remedial 'at reduced scale'"}
     2025: {value: 82000, confidence: estimate, note: "52,279 direct incl. lowered cut-off + reduced remedial"}
+    2026: {value: 92000, confidence: estimate, note: "70,544 direct passers (2018 E.C.) + a smaller remedial intake (remedial entry 240/600 men, 228 women; Minister: fewer remedial students as more passed directly)", url: "https://temari.et/news/remedial-university-cutoff-2019-ec"}
   reform_year: {value: 2022, confidence: official, note: "exam moved into universities, single 50% pass mark, remedial programme from Feb 2023"}
 
 # ── University operations by region: 1.0 normal, 0.0 closed ───────────────────
@@ -78,18 +82,23 @@ disruption:
   note: "Derived from dated events (closures, occupation, relocation, reopening). COVID 2020 applies to all regions."
   covid_2020: 0.45
   regions:
-    Tigray:            {2020: 0.35, 2021: 0.15, 2022: 0.0, 2023: 0.25, 2024: 0.55, 2025: 0.6}
-    Amhara:            {2020: 0.45, 2021: 0.75, 2022: 0.8, 2023: 0.8, 2024: 0.65, 2025: 0.7}
+    Tigray:            {2020: 0.35, 2021: 0.15, 2022: 0.0, 2023: 0.25, 2024: 0.55, 2025: 0.6, 2026: 0.6}
+    Amhara:            {2020: 0.45, 2021: 0.75, 2022: 0.8, 2023: 0.8, 2024: 0.65, 2025: 0.7, 2026: 0.72}
     Afar:              {2020: 0.45, 2021: 0.85, 2022: 0.85}
     Oromia:            {2020: 0.45, 2021: 0.9, 2022: 0.85, 2023: 0.9, 2024: 0.9, 2025: 0.9}
     Benishangul-Gumuz: {2020: 0.4, 2021: 0.85, 2022: 0.95}
   # institution-level overrides where the event is specific to one campus
   institutions:
-    Mekelle University: {2020: 0.35, 2021: 0.2, 2022: 0.0, 2023: 0.3, 2024: 0.6, 2025: 0.65}
-    Aksum University:   {2020: 0.35, 2021: 0.1, 2022: 0.0, 2023: 0.2, 2024: 0.5, 2025: 0.55}
+    Mekelle University: {2020: 0.35, 2021: 0.2, 2022: 0.0, 2023: 0.3, 2024: 0.6, 2025: 0.65, 2026: 0.65}
+    Aksum University:   {2020: 0.35, 2021: 0.1, 2022: 0.0, 2023: 0.2, 2024: 0.5, 2025: 0.55, 2026: 0.55}
     Wollo University:   {2021: 0.45, 2022: 0.7, 2023: 0.85, 2024: 0.7, 2025: 0.75}
-    Bahir Dar University: {2024: 0.6, 2025: 0.7}
-    University of Gondar: {2023: 0.75, 2024: 0.65, 2025: 0.7}
+    Bahir Dar University: {2024: 0.6, 2025: 0.7, 2026: 0.75}
+    University of Gondar: {2023: 0.75, 2024: 0.65, 2025: 0.7, 2026: 0.72}
+    Adigrat University: {2020: 0.35, 2021: 0.1, 2022: 0.0, 2023: 0.25, 2024: 0.5, 2025: 0.55, 2026: 0.55}
+    Raya University:    {2020: 0.35, 2021: 0.05, 2022: 0.0, 2023: 0.15, 2024: 0.4, 2025: 0.5, 2026: 0.5}
+    Woldia University:  {2021: 0.35, 2022: 0.65, 2023: 0.8, 2024: 0.7, 2025: 0.75, 2026: 0.75}
+    Wollega University: {2019: 0.8, 2020: 0.4, 2021: 0.6, 2022: 0.7, 2023: 0.85, 2024: 0.88}
+    Dembi Dollo University: {2019: 0.75, 2020: 0.4, 2021: 0.55, 2022: 0.65, 2023: 0.8, 2024: 0.85}
   events:
     - {region: All, start: 2020-03, end: 2020-11, event: "COVID-19 closure; public universities reopened 2-9 Nov 2020, graduating classes first", confidence: reputable, url: "https://www.universityworldnews.com/post.php?story=20201021203025367"}
     - {region: Tigray, start: 2020-11, end: 2022-11, event: "War. Mekelle University damaged; federal funding stopped Jun 2021; students of Mekelle, Aksum, Adigrat, Raya, Woldia transferred Oct 2021; Tigray excluded from 2022/23; >90,000 students before the war; ~25,000 staff unpaid", confidence: reputable, url: "https://www.universityworldnews.com/post.php?story=20220928145021530"}
@@ -99,6 +108,7 @@ disruption:
     - {region: Afar, start: 2021-07, end: 2022-04, event: "Incursions; 455 schools destroyed, ~300,000 displaced from Jan 2022", confidence: news, url: "https://www.thenewhumanitarian.org/news-feature/2022/03/31/inside-the-conflict-in-Ethiopias-Afar-region"}
     - {region: Oromia, start: 2019, end: null, event: "OLA insurgency in western Oromia; Wollega University interrupted, reopened Jun 2022; 730 schools closed (2023)", confidence: reputable, url: "https://addisstandard.com/from-excellence-to-emergency-a-generation-of-students-held-hostage-by-conflict-in-western-oromia/"}
     - {region: Benishangul-Gumuz, start: 2020-04, end: 2021-12, event: "Metekel violence; state of emergency from 21 Jan 2021; ~315,000 displaced", confidence: official, url: "https://reliefweb.int/report/ethiopia/ethiopia-metekel-zone-benishangul-gumuz-region-flash-update-no-2-29-january-2021"}
+    - {region: Tigray, start: 2026-09, end: null, event: "Renewed insecurity: MoE halts new placements to Mekelle, Aksum, Adigrat and Raya for 2019 E.C. and temporarily relocates ~20,000 students (14 Sep 2026)", confidence: news, url: "https://kulu-media.com/tigray-university-students-relocated-conflict/"}
     - {region: "Somali, Oromia, Afar", start: 2020-10, end: 2023-06, event: "Drought, five failed rainy seasons; 6.8m livestock lost; affects household income, not campuses", confidence: official, url: "https://reliefweb.int/report/ethiopia/horn-africa-drought-regional-humanitarian-overview-call-action-revised-26-may-2023"}
   # internally displaced people, Jun 2023 (IOM DTM Report 16)
   idps_2023:
@@ -116,17 +126,20 @@ macro:
     source: "World Bank WDI (calendar year); 2025 is FY24/25 (IMF)"
     url: "https://thedocs.worldbank.org/en/doc/b3502c65235d8c72aef5f34d87ed6298-0500062021/related/data-eth.pdf"
     confidence: official
-    values: {2016: 9.4, 2017: 9.6, 2018: 6.8, 2019: 8.4, 2020: 6.1, 2021: 5.6, 2022: 5.3, 2023: 6.6, 2024: 7.6, 2025: 9.2}
+    values: {2016: 9.4, 2017: 9.6, 2018: 6.8, 2019: 8.4, 2020: 6.1, 2021: 5.6, 2022: 5.3, 2023: 6.6, 2024: 7.6, 2025: 9.2, 2026: 9.2}
+    note_2026: "IMF WEO Oct 2026: 9.2% for FY2025/26 (rebased official series: 7.7%); via mereja.com/index/837756"
   inflation_pct:
     source: "IMF WEO / NBE, annual average CPI"
     url: "https://www.anansidata.com/wed/eth/inflation"
     confidence: official
-    values: {2016: 6.6, 2017: 10.7, 2018: 13.8, 2019: 15.8, 2020: 20.4, 2021: 26.8, 2022: 33.9, 2023: 30.2, 2024: 21.7, 2025: 13.2}
+    values: {2016: 6.6, 2017: 10.7, 2018: 13.8, 2019: 15.8, 2020: 20.4, 2021: 26.8, 2022: 33.9, 2023: 30.2, 2024: 21.7, 2025: 13.2, 2026: 11.7}
+    note_2026: "IMF projection of the 2026 average (single digits Dec 2025-Mar 2026, 15.3% Jul 2026)"
   etb_per_usd:
     source: "World Bank (annual average); 2025 estimated after the 29 Jul 2024 float (57.5 -> ~128 at end-2024 -> ~139 Aug 2025)"
     url: "https://addisinsight.net/2026/08/01/two-years-of-the-float-2-65b-in-imf-funding-24-nbe-auctions-and-a-birr-that-keeps-sliding/"
     confidence: official
-    values: {2016: 21.73, 2017: 23.87, 2018: 27.43, 2019: 29.07, 2020: 34.93, 2021: 43.73, 2022: 51.76, 2023: 54.60, 2024: 82.60, 2025: 132.0}
+    values: {2016: 21.73, 2017: 23.87, 2018: 27.43, 2019: 29.07, 2020: 34.93, 2021: 43.73, 2022: 51.76, 2023: 54.60, 2024: 82.60, 2025: 132.0, 2026: 155.0}
+    note_2026: "NBE auction average 158.3 in Q2 2026, 161-163 in Sep 2026; 155 as the 2026 average is our estimate"
   fx_reserve_months:
     source: "IMF Article IV reports / NBE; 2021 interpolated"
     url: "https://www.imf.org/-/media/files/publications/cr/2026/english/1ethea2026001-source-pdf.pdf"
@@ -435,6 +448,7 @@ higher_education:
     research: [Addis Ababa University, Arba Minch University, Bahir Dar University, University of Gondar, Haramaya University, Hawassa University, Jimma University, Mekelle University]
     applied: [Aksum University, Dilla University, Debre Berhan University, Jigjiga University, Wolaita Sodo University, Ambo University, Wollo University]
     science_technology: [Addis Ababa Science and Technology University, Adama Science and Technology University]
+    comprehensive_note: "all other public universities are applied or comprehensive; not distinguished here"
   aau_autonomy: {year: 2023, note: "Proclamation 1294/2023, Regulation 537/2023; upfront fees from 2024/25", confidence: official, url: "https://www.universityworldnews.com/post.php?story=20230811144739871"}
 
 # ── Programme offering and specialisation per institution ─────────────────────
@@ -448,6 +462,10 @@ programmes:
     Adama Science and Technology University: [Agriculture & Life Sciences, Business & Economics, Social Sciences & Humanities, Law, Education]
     Unity University: [Natural & Computational Sciences, Medicine & Health Sciences, Agriculture & Life Sciences, Social Sciences & Humanities, Law, Education]
     St. Mary's University: [Engineering & Technology, Medicine & Health Sciences, Agriculture & Life Sciences, Social Sciences & Humanities, Law, Education]
+    Rift Valley University: [Agriculture & Life Sciences, Social Sciences & Humanities, Law, Education]
+    Admas University: [Engineering & Technology, Agriculture & Life Sciences, Social Sciences & Humanities, Law, Education]
+    Kotebe University of Education: [Medicine & Health Sciences, Engineering & Technology, Agriculture & Life Sciences, Law]
+    Ethiopian Civil Service University: [Medicine & Health Sciences, Agriculture & Life Sciences, Education, Natural & Computational Sciences]
   # relative weight of a field within the institution versus the national public mix (1.0 = national mix)
   specialisation:
     confidence: estimate
@@ -472,6 +490,23 @@ programmes:
       Debre Berhan University: {}
       Unity University: {Business & Economics: 3.0, Engineering & Technology: 1.0}
       St. Mary's University: {Business & Economics: 3.0, Natural & Computational Sciences: 1.0}
+      Rift Valley University: {Business & Economics: 3.0, Medicine & Health Sciences: 1.6, Natural & Computational Sciences: 1.2}
+      Admas University: {Business & Economics: 3.0, Medicine & Health Sciences: 1.4, Natural & Computational Sciences: 1.4}
+      Kotebe University of Education: {Education: 6.0, Social Sciences & Humanities: 1.4}
+      Ethiopian Civil Service University: {Business & Economics: 2.5, Law: 2.5, Social Sciences & Humanities: 1.5}
+      Debre Markos University: {Medicine & Health Sciences: 1.3, Agriculture & Life Sciences: 1.3}
+      Wollega University: {Agriculture & Life Sciences: 1.5, Medicine & Health Sciences: 1.2}
+      Madda Walabu University: {Agriculture & Life Sciences: 1.5, Medicine & Health Sciences: 1.3}
+      Arsi University: {Medicine & Health Sciences: 1.6, Agriculture & Life Sciences: 1.2}
+      Dire Dawa University: {Engineering & Technology: 1.6, Business & Economics: 1.2}
+      Mizan-Tepi University: {Agriculture & Life Sciences: 1.8, Medicine & Health Sciences: 1.2}
+      Wachemo University: {Medicine & Health Sciences: 1.5}
+      Wolkite University: {Engineering & Technology: 1.2}
+      Samara University: {Agriculture & Life Sciences: 2.0}
+      Gambella University: {Agriculture & Life Sciences: 1.8}
+      Jinka University: {Agriculture & Life Sciences: 1.6}
+      Bonga University: {Agriculture & Life Sciences: 1.6}
+      Assosa University: {Agriculture & Life Sciences: 1.5}
   # intake weight of each public institution (regular undergraduate scale), used to
   # share the national placement among them. Derived from institution_students.
   intake_weight:
@@ -495,26 +530,70 @@ programmes:
       Ambo University: 18000
       Wollo University: 22000
       Debre Berhan University: 12000
-  # share of the national public placement absorbed by the 17 public institutions modelled
-  modelled_public_share: {value: 0.5, confidence: estimate, note: "17 of ~45-47 public universities, mostly first-generation and large; their all-mode totals (~470k) are about half of public enrolment"}
+      Debre Markos University: 22000
+      Wollega University: 20000
+      Madda Walabu University: 18000
+      Dire Dawa University: 15000
+      Mizan-Tepi University: 15000
+      Wachemo University: 16000
+      Adigrat University: 13000
+      Woldia University: 13000
+      Debre Tabor University: 14000
+      Wolkite University: 13000
+      Arsi University: 10000
+      Bule Hora University: 11000
+      Mettu University: 10000
+      Assosa University: 10000
+      Samara University: 9000
+      Kotebe University of Education: 9000
+      Gambella University: 7000
+      Ethiopian Civil Service University: 4000
+      Injibara University: 7000
+      Dembi Dollo University: 6000
+      Oda Bultum University: 6000
+      Salale University: 6000
+      Raya University: 6000
+      Jinka University: 6000
+      Debark University: 5000
+      Mekdela Amba University: 5000
+      Werabe University: 5000
+      Bonga University: 5000
+      Kebri Dehar University: 5000
+  # share of the national public placement absorbed by the public universities modelled
+  modelled_public_share: {value: 0.98, confidence: estimate, note: "46 public universities (all civilian ones; Defence and Police universities excluded) take almost all of the national placement; sizes of the 29 younger universities are estimates by generation (second 13-22k, third 9-16k, fourth 5-7k regular undergraduates)"}
   # annual regular undergraduate intake of the two private institutions
   private_intake:
     confidence: estimate
     note: "from on-campus regular undergraduates (Unity ~4.3k UG 2012, ~16k all modes 2025; St Mary's ~6k regular UG) / programme length; private enrolment grew after the 2022 exam reform"
     Unity University: {2016: 1100, 2021: 1300, 2025: 2100}
     St. Mary's University: {2016: 1300, 2021: 1450, 2025: 2200}
+    Rift Valley University: {2016: 2500, 2021: 2900, 2025: 4000, 2026: 4200}
+    Admas University: {2016: 1200, 2021: 1400, 2025: 2000, 2026: 2100}
   # institution-level intake factor (academic-year convention: 2022 = 2021/22).
   # Tigray: students transferred Oct 2021, no placement into Tigray 2022/23, reopened Aug 2023.
   intake_disruption:
     confidence: estimate
     note: "derived from the dated events in disruption.events; 0 means no new intake"
     values:
-      Mekelle University: {2021: 0.35, 2022: 0.0, 2023: 0.0, 2024: 0.45, 2025: 0.6}
-      Aksum University: {2021: 0.3, 2022: 0.0, 2023: 0.0, 2024: 0.4, 2025: 0.5}
+      Mekelle University: {2021: 0.35, 2022: 0.0, 2023: 0.0, 2024: 0.45, 2025: 0.6, 2026: 0.65}
+      Aksum University: {2021: 0.3, 2022: 0.0, 2023: 0.0, 2024: 0.4, 2025: 0.5, 2026: 0.55}
       Wollo University: {2022: 0.7, 2023: 0.9}
       Bahir Dar University: {2024: 0.85, 2025: 0.9}
       University of Gondar: {2024: 0.85, 2025: 0.9}
       Debre Berhan University: {2024: 0.9}
+      Adigrat University: {2021: 0.3, 2022: 0.0, 2023: 0.0, 2024: 0.4, 2025: 0.5, 2026: 0.5}
+      Raya University: {2021: 0.2, 2022: 0.0, 2023: 0.0, 2024: 0.3, 2025: 0.45, 2026: 0.45}
+      Woldia University: {2022: 0.6, 2023: 0.85}
+      Wollega University: {2021: 0.7, 2022: 0.8}
+      Dembi Dollo University: {2021: 0.65, 2022: 0.75}
+  # Announced for the first forecast year (2027 = 2019 E.C.): applied by the
+  # constraint layer as a suspension, because it is policy, not a forecast.
+  announced_suspensions:
+    confidence: news
+    source: "MoE, 14 Sep 2026: no new placements to Tigray universities for 2019 E.C.; ~20,000 students relocated"
+    url: "https://kulu-media.com/tigray-university-students-relocated-conflict/"
+    values:
+      2027: [Mekelle University, Aksum University, Adigrat University, Raya University]
 
 # ── Higher-education finance ──────────────────────────────────────────────────
 finance:

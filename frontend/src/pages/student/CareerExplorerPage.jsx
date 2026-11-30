@@ -210,7 +210,7 @@ export default function CareerExplorerPage() {
           {/* ── Demand for the target job ────────────────────────────────── */}
           <div className="kpi-grid">
             <KPICard
-              label="Openings (2016–2025)"
+              label="Openings (2016–2026)"
               value={fmtNum(demand.total_openings)}
               delta={fmtDelta(demand.openings_cagr_pct) + ' / yr'}
               deltaDirection={deltaDirection(demand.openings_cagr_pct)}

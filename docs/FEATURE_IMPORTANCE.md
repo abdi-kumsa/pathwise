@@ -12,27 +12,27 @@ Three methods:
 
 ## Model 1 — demand (applications)
 
-Model `pooled_ridge (horizon 1)`, target `applications_count` (log change). train on target years < 2023, explain on 2023 onwards. 500 training and 355 holdout pairs.
+Model `pooled_ridge (horizon 1)`, target `applications_count` (log change). train on target years < 2023, explain on 2023 onwards. 3042 training and 2972 holdout pairs.
 
-Holdout RMSE 0.6837 against 0.1933 for predicting no change.
+Holdout RMSE 0.8039 against 0.1715 for predicting no change.
 
 | Feature | Coefficient | Model-based | SHAP | Permutation |
 |---|---|---|---|---|
-| `distance_from_series_mean` | 0.6661 | 0.1403 | 0.2772 | 0.001882 |
-| `latest_change` | -0.2598 | 0.05448 | 0.07101 | 0.001573 |
+| `distance_from_series_mean` | 1.091 | 0.2272 | 0.3678 | 0.02715 |
+| `latest_change` | -0.7003 | 0.1445 | 0.1817 | 0.02345 |
 
 Inputs: the target's own history: latest_change = last value − previous value; distance_from_series_mean = last value − the series' mean so far.
 
 ## Model 2 — employment
 
-Model `pooled_ridge (horizon 1)`, target `employment_level` (log change). train on target years < 2023, explain on 2023 onwards. 448 training and 336 holdout pairs.
+Model `pooled_ridge (horizon 1)`, target `employment_level` (log change). train on target years < 2023, explain on 2023 onwards. 448 training and 448 holdout pairs.
 
-Holdout RMSE 0.1106 against 0.101 for predicting no change.
+Holdout RMSE 0.1016 against 0.0914 for predicting no change.
 
 | Feature | Coefficient | Model-based | SHAP | Permutation |
 |---|---|---|---|---|
-| `latest_change` | 0.2357 | 0.02102 | 0.01185 | 0 |
-| `distance_from_series_mean` | 0.2044 | 0.02047 | 0.02692 | 0 |
+| `latest_change` | 0.2625 | 0.02266 | 0.01448 | 0 |
+| `distance_from_series_mean` | 0.2073 | 0.02065 | 0.02947 | 0 |
 
 Inputs: the target's own history: latest_change = last value − previous value; distance_from_series_mean = last value − the series' mean so far.
 

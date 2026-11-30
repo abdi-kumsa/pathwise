@@ -10,7 +10,7 @@ def test_unconstrained_forecast_groups_on_the_five_dimensions():
     assert not df.empty
     for dim in DIMENSIONS:
         assert dim in df.columns, dim
-    assert set(df["academic_year"].unique()) == {2026}
+    assert set(df["academic_year"].unique()) == {2027}          # 2019 E.C., the first forecast year
     assert df["interval_low"].le(df["unconstrained_demand"]).all()
     assert df["unconstrained_demand"].le(df["interval_high"]).all()
 

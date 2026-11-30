@@ -19,7 +19,7 @@ from typing import Any, Optional
 
 # Mirrors backend/services/_datasets.py::DATASET_LABEL. Duplicated on purpose
 # so this module stays importable without pandas.
-DATASET_LABEL = "Simulated Ethiopian structure, calibrated · 2016–2025"
+DATASET_LABEL = "Simulated Ethiopian structure, calibrated · 2016–2026 (2008–2018 E.C.)"
 
 TIERS = ("simulated", "official", "derived")
 
@@ -48,7 +48,7 @@ def default_provenance() -> Provenance:
     return Provenance(
         source="Simulated Ethiopian structure, calibrated to published figures",
         tier="simulated",
-        as_of="2016–2025",
+        as_of="2016–2026 (2008–2018 E.C.)",
         method="seeded generator calibrated to data/ethiopia/reference/calibration.yaml (source and confidence per figure)",
         caveat=(
             "Simulated Ethiopian structure (real regions, HEIs, MoE bands), calibrated to "
