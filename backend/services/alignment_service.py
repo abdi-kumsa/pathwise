@@ -73,8 +73,44 @@ def alternatives(current_field: str | None = None, horizon: int = 1) -> dict:
     }
 
 
+def _pay_and_growth(df: pd.DataFrame, institution: str | None) -> pd.DataFrame:
+    """Add what graduates earn (median, latest year, this institution where
+    given) and how fast graduate-entry openings in the field are growing
+    (Model 2 forecast three years ahead against the latest observed year). Context
+    columns only: neither enters status, severity or action."""
+    if df.empty:
+        return df
+    out = df.copy()
+    try:
+        from ml.features.model1 import c7_outcomes
+        o = c7_outcomes.frame()
+        if institution and "institution" in o.columns:
+            o = o[o["institution"] == institution]
+        if not o.empty:
+            o = o[o["year"] == o["year"].max()]
+            pay = (o.groupby("program")["median_earnings_etb"].median() / 12).round(0)
+            out["median_pay_etb_month"] = out["program"].map(pay)
+    except Exception:
+        pass
+    try:
+        from ml.features.model2 import c4_vacancies
+        from ml.forecasting import forecast
+        v = c4_vacancies.frame()
+        last = int(v["year"].max())
+        now = v[v["year"] == last].groupby("field")["vacancy_count"].sum()
+        # Three years ahead: one year ahead the backtest picks "last value", so
+        # next-year growth would read 0% for every field by construction.
+        fc = forecast("M2.vacancies", 3)
+        nxt = fc[fc["year"] == last + 3].groupby("field")["point"].sum()
+        growth = ((nxt / now - 1) * 100).round(1)
+        out["field_jobs_growth_pct"] = out["field"].map(growth)
+    except Exception:
+        pass
+    return out
+
+
 def program_health(horizon: int = 1, institution: str | None = None) -> dict:
-    df = institution_actions(horizon=horizon, institution=institution)
+    df = _pay_and_growth(institution_actions(horizon=horizon, institution=institution), institution)
     return {
         "n": int(len(df)),
         "severity_buckets": ["shortage", "balanced", "oversupply"],
@@ -86,7 +122,8 @@ def program_health(horizon: int = 1, institution: str | None = None) -> dict:
             "Status is the sign of labour demand minus expected graduates. "
             "Severity is the quartile of |gap| (not a fixed coverage threshold). "
             "Actions follow severity: expand / maintain / review / consolidate. "
-            "Graduate fit classification does not enter."
+            "Graduate fit classification does not enter. Pay and job growth are shown "
+            "for context and do not change status or action."
         ),
         "rows": as_records(df),
     }

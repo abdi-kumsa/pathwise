@@ -8,22 +8,56 @@ import DataNote from '../../components/DataNote'
 import useFetch from '../../hooks/useFetch'
 import { getAuditLog } from '../../api/admin'
 
+// Plain-language names for the logged actions; the code is shown under each.
+const ACTION_LABEL = {
+  login: 'Signed in', page_view: 'Opened a page', query: 'Searched', report_export: 'Exported a report',
+  scenario_run: 'Ran a policy scenario', model_run: 'Re-ran a model', institution_drilldown: 'Opened a university',
+  cross_institution_read: 'Viewed another university', cross_institution_grant: 'Granted cross-university access',
+  cross_institution_revoke: 'Revoked cross-university access', user_create: 'Created an account',
+  user_update: 'Edited an account', user_delete: 'Deleted an account', user_deactivate: 'Deactivated an account',
+  user_role_change: 'Changed a role', user_password_reset: 'Reset a password', password_change: 'Changed own password',
+  audit_retention: 'Removed old audit rows', scenario_retention: 'Removed old draft scenarios',
+}
+const ROLE_LABEL = {
+  ADMIN: 'Administrator', MOE: 'Ministry of Education', MOL: 'Ministry of Labour and Skills',
+  UNIVERSITY: 'University', STUDENT: 'Student', SYSTEM: 'System',
+}
+
+/** Merge back-to-back rows with the same actor, action and resource into one. */
+function collapse(rows) {
+  const out = []
+  for (const r of rows) {
+    const last = out[out.length - 1]
+    if (last && last.actor === r.actor && last.action === r.action && (last.resource || '') === (r.resource || '')) {
+      last.count += 1
+      last.first_at = r.created_at        // rows arrive newest first
+    } else {
+      out.push({ ...r, count: 1, first_at: r.created_at })
+    }
+  }
+  return out
+}
+
+const when = iso => iso?.replace('T', ' ').slice(0, 16) ?? '—'
+
 export default function AdminAuditLogPage() {
   const [draft, setDraft] = useState({ actor: '', action: '', resource: '', since: '', until: '' })
   const [query, setQuery] = useState({})
   const [search, setSearch] = useState('')
+  const [grouped, setGrouped] = useState(true)
   const { data, loading, error, refetch } = useFetch(
     () => getAuditLog(clean(query)),
     [query.actor, query.action, query.resource, query.since, query.until],
   )
-  const rows = data?.rows ?? []
+  const rows = useMemo(() => data?.rows ?? [], [data])
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase()
-    if (!q) return rows
-    return rows.filter(r =>
-      `${r.actor} ${r.action} ${r.resource || ''} ${r.created_at || ''}`.toLowerCase().includes(q)
+    const hit = !q ? rows : rows.filter(r =>
+      `${r.actor} ${r.role || ''} ${ROLE_LABEL[r.role] || ''} ${r.action} ${ACTION_LABEL[r.action] || ''} ${r.resource || ''} ${r.created_at || ''}`
+        .toLowerCase().includes(q)
     )
-  }, [rows, search])
+    return grouped ? collapse(hit) : hit.map(r => ({ ...r, count: 1, first_at: r.created_at }))
+  }, [rows, search, grouped])
 
   const submit = (e) => {
     e.preventDefault()
@@ -65,16 +99,22 @@ export default function AdminAuditLogPage() {
         </div>
       </form>
 
-      <label style={{ ...lab, marginTop: 12, display: 'block' }}>
-        Filter this page
-        <input
-          data-testid="audit-search"
-          placeholder="actor, action, resource or date"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          style={{ width: '100%', marginTop: 4 }}
-        />
-      </label>
+      <div style={{ display: 'flex', gap: 16, alignItems: 'end', marginTop: 12, flexWrap: 'wrap' }}>
+        <label style={{ ...lab, flex: 1, minWidth: 260 }}>
+          Filter this page
+          <input
+            data-testid="audit-search"
+            placeholder="who, role, what (e.g. “exported”), resource or date"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            style={{ width: '100%', marginTop: 4 }}
+          />
+        </label>
+        <label style={{ fontSize: 12.5, color: 'var(--navy)', display: 'flex', gap: 6, alignItems: 'center', paddingBottom: 6 }}>
+          <input type="checkbox" checked={grouped} onChange={e => setGrouped(e.target.checked)} />
+          Collapse repeated rows
+        </label>
+      </div>
 
       {error && <ErrorBanner message={error} onRetry={refetch} />}
       {loading && <LoadingSpinner message="Loading audit log…" height={240} />}
@@ -92,18 +132,33 @@ export default function AdminAuditLogPage() {
             <thead>
               <tr style={{ textAlign: 'left', color: 'var(--text-secondary)' }}>
                 <th style={th}>When</th>
-                <th style={th}>Actor</th>
-                <th style={th}>Action</th>
-                <th style={th}>Resource</th>
+                <th style={th}>Who</th>
+                <th style={th}>What</th>
+                <th style={th}>On</th>
+                <th style={{ ...th, textAlign: 'right' }}>Times</th>
               </tr>
             </thead>
             <tbody>
               {visible.map(row => (
                 <tr key={row.id} data-testid="audit-row">
-                  <td style={td}>{row.created_at?.replace('T', ' ').slice(0, 19)}</td>
-                  <td style={td}>{row.actor}</td>
-                  <td style={td}>{row.action}</td>
+                  <td style={td}>
+                    {when(row.created_at)}
+                    {row.count > 1 && when(row.first_at) !== when(row.created_at) && (
+                      <div style={sub}>from {when(row.first_at)}</div>
+                    )}
+                  </td>
+                  <td style={td}>
+                    {row.actor}
+                    {row.role && <div style={sub}>{ROLE_LABEL[row.role] ?? row.role}</div>}
+                  </td>
+                  <td style={td}>
+                    {ACTION_LABEL[row.action] ?? row.action}
+                    {ACTION_LABEL[row.action] && <div style={sub}><code>{row.action}</code></div>}
+                  </td>
                   <td style={td}>{row.resource || '—'}</td>
+                  <td style={{ ...td, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                    {row.count > 1 ? <b>×{row.count}</b> : '1'}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -124,4 +179,5 @@ function clean(q) {
 
 const lab = { fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: 4 }
 const th = { padding: '8px 10px', borderBottom: '1px solid var(--border)', fontWeight: 600, fontSize: 11, textTransform: 'uppercase' }
-const td = { padding: '10px', borderBottom: '1px solid var(--border)' }
+const td = { padding: '10px', borderBottom: '1px solid var(--border)', verticalAlign: 'top' }
+const sub = { fontSize: 11, color: 'var(--text-secondary)', marginTop: 2 }

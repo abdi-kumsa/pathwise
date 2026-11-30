@@ -9,6 +9,7 @@ import ErrorBanner from '../../components/ErrorBanner'
 import useFetch from '../../hooks/useFetch'
 import { getPortfolio, getProgramHealth } from '../../api/roles'
 import DataNote from '../../components/DataNote'
+import DataTable, { StatusWord } from '../../components/DataTable'
 import {
   SERIES, STATUS, axisProps, gridProps, tooltipProps, RADIUS_H,
   fmtCompact, fmtMoney, fmtPct, fmtNum,
@@ -59,20 +60,34 @@ export default function ProgramPortfolioPage() {
           </DataNote>
           <div className="panel" style={{ marginBottom: 20 }} data-testid="program-health">
             <p className="panel-title">Programme health</p>
-            <p className="panel-sub">shortage · balanced · oversupply — colour plus the word</p>
-            {flags.map(f => (
-              <div key={`${f.program || ''}-${f.field || ''}`} data-testid="health-row" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
-                <span>{f.program || f.field}</span>
-                <span>
-                  <span data-testid="health-status" style={{ color: STATUS_COLOR[f.status] || STATUS.warning, fontWeight: 600 }}>
-                    {f.status}
-                  </span>
-                  {' · '}
-                  <span style={{ color: ACTION_COLOR[f.action] || STATUS.warning }}>{f.action}</span>
-                  {` · Q${f.severity}`}
-                </span>
-              </div>
-            ))}
+            <p className="panel-sub">
+              Graduates expected next year against graduate-entry jobs in the field, with what graduates
+              earn and how fast those jobs are growing. Pay and growth are context; they do not change the flag.
+            </p>
+            <DataTable
+              rowKey={f => `${f.program || ''}-${f.field || ''}`}
+              rows={flags}
+              rowProps={() => ({ 'data-testid': 'health-row' })}
+              columns={[
+                { key: 'program', label: 'Programme', render: f => (
+                  <span>{f.program || f.field}<span className="pp-level">{f.field}</span></span>) },
+                { key: 'status', label: 'Status', render: f => (
+                  <StatusWord color={STATUS_COLOR[f.status] || STATUS.warning}>
+                    <span data-testid="health-status">{f.status}</span>
+                  </StatusWord>) },
+                { key: 'action', label: 'Suggested', render: f => (
+                  <span style={{ color: ACTION_COLOR[f.action] || STATUS.warning, fontWeight: 600 }}>{f.action}</span>) },
+                { key: 'severity', label: 'Severity', align: 'right', render: f => `Q${f.severity}` },
+                { key: 'expected_graduates', label: 'Graduates', align: 'right', render: f => fmtNum(Math.round(f.expected_graduates)) },
+                { key: 'labour_demand', label: 'Jobs', align: 'right', render: f => fmtNum(Math.round(f.labour_demand)) },
+                { key: 'median_pay_etb_month', label: 'Pay / month', align: 'right',
+                  render: f => (f.median_pay_etb_month != null ? `${fmtNum(f.median_pay_etb_month)} ETB` : '—') },
+                { key: 'field_jobs_growth_pct', label: 'Jobs, 3 yrs', align: 'right', title: 'Graduate-entry openings in the field: Model 2 forecast three years ahead against the latest year',
+                  render: f => (f.field_jobs_growth_pct == null ? '—'
+                    : <span style={{ color: f.field_jobs_growth_pct >= 0 ? 'var(--green)' : 'var(--red)' }}>
+                        {f.field_jobs_growth_pct > 0 ? '+' : ''}{f.field_jobs_growth_pct}%</span>) },
+              ]}
+            />
           </div>
           <div className="panel" style={{ marginBottom: 20 }}>
             <div className="pp-head">

@@ -68,3 +68,12 @@ def test_scenario_is_unofficial_and_records_assumptions():
     assert set(out["delta"]) == {
         "unconstrained_demand", "constrained_enrollment", "expected_graduates",
     }
+
+
+def test_national_priority_reflects_the_strategic_flag():
+    """The strategic-programme flag must reach the ranking: a factor that is
+    the same for every field carries no information and silently drops a
+    published 25% weight."""
+    policy = policy_priority(horizon=1)
+    assert policy["national_priority"].nunique() > 1, policy[["field", "national_priority"]]
+    assert policy["national_priority"].between(0, 1).all()
