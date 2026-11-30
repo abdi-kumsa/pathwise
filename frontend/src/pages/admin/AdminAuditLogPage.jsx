@@ -10,7 +10,7 @@ import { getAuditLog } from '../../api/admin'
 
 // Plain-language names for the logged actions; the code is shown under each.
 const ACTION_LABEL = {
-  login: 'Signed in', page_view: 'Opened a page', query: 'Searched', report_export: 'Exported a report',
+  login: 'Signed in', login_failed: 'Failed sign-in', page_view: 'Opened a page', query: 'Searched', report_export: 'Exported a report',
   scenario_run: 'Ran a policy scenario', model_run: 'Re-ran a model', institution_drilldown: 'Opened a university',
   cross_institution_read: 'Viewed another university', cross_institution_grant: 'Granted cross-university access',
   cross_institution_revoke: 'Revoked cross-university access', user_create: 'Created an account',
@@ -38,6 +38,16 @@ function collapse(rows) {
   return out
 }
 
+const browser = ua => (!ua ? null : /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome'
+  : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : /curl|python|httpx/i.test(ua) ? 'Script' : 'Other')
+
+/** Security metadata recorded on sign-in rows: session id, address, browser. */
+function sessionMeta(row) {
+  const p = row.payload || {}
+  const bits = [p.session_id && `session ${p.session_id}`, p.ip, browser(p.user_agent)].filter(Boolean)
+  return bits.length ? bits.join(' · ') : null
+}
+
 const when = iso => iso?.replace('T', ' ').slice(0, 16) ?? '—'
 
 export default function AdminAuditLogPage() {
@@ -53,7 +63,7 @@ export default function AdminAuditLogPage() {
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase()
     const hit = !q ? rows : rows.filter(r =>
-      `${r.actor} ${r.role || ''} ${ROLE_LABEL[r.role] || ''} ${r.action} ${ACTION_LABEL[r.action] || ''} ${r.resource || ''} ${r.created_at || ''}`
+      `${r.actor} ${r.role || ''} ${ROLE_LABEL[r.role] || ''} ${r.action} ${ACTION_LABEL[r.action] || ''} ${r.resource || ''} ${r.created_at || ''} ${r.payload?.ip || ''} ${r.payload?.session_id || ''}`
         .toLowerCase().includes(q)
     )
     return grouped ? collapse(hit) : hit.map(r => ({ ...r, count: 1, first_at: r.created_at }))
@@ -155,7 +165,10 @@ export default function AdminAuditLogPage() {
                     {ACTION_LABEL[row.action] ?? row.action}
                     {ACTION_LABEL[row.action] && <div style={sub}><code>{row.action}</code></div>}
                   </td>
-                  <td style={td}>{row.resource || '—'}</td>
+                  <td style={td}>
+                    {row.resource || '—'}
+                    {sessionMeta(row) && <div style={sub} title={row.payload?.user_agent}>{sessionMeta(row)}</div>}
+                  </td>
                   <td style={{ ...td, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                     {row.count > 1 ? <b>×{row.count}</b> : '1'}
                   </td>

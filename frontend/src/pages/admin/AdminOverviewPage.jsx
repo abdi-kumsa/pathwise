@@ -209,6 +209,19 @@ export default function AdminOverviewPage() {
                   <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
                 </PieChart>
               </ResponsiveContainer>
+              <p className="ph-sub-title">Errors by kind</p>
+              {(m.errors_by_kind ?? []).length === 0 ? (
+                <p className="ph-meter-note">No refused or failed requests in this window.</p>
+              ) : (
+                <ul className="ph-errors">
+                  {m.errors_by_kind.map(e => (
+                    <li key={e.code}><span><code>{e.code}</code> {e.kind}</span><b>{fmtNum(e.count)}</b></li>
+                  ))}
+                </ul>
+              )}
+              <p className="ph-meter-note">
+                Slower than {m.slow_threshold_ms / 1000} s (timeout risk): <b>{fmtNum(m.slow_requests ?? 0)}</b>
+              </p>
             </div>
           </div>
 
@@ -297,6 +310,10 @@ export default function AdminOverviewPage() {
         .ph-meter-track i { display: block; height: 100%; border-radius: 99px; }
         .ph-meter-note { font-size: 11.5px; color: var(--text-secondary); margin-top: 4px; }
         .ph-code { font-size: 12px; color: var(--navy); }
+        .ph-sub-title { font-size: 12.5px; font-weight: 600; color: var(--navy); margin-top: 8px; }
+        .ph-errors { list-style: none; margin: 6px 0; padding: 0; font-size: 12.5px; }
+        .ph-errors li { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--border); color: var(--navy); }
+        .ph-errors code { font-size: 11.5px; color: var(--text-secondary); margin-right: 4px; }
         .ao-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
         .ao-role {
           display: block; text-decoration: none; border: 1px solid var(--border); border-left-width: 3px;

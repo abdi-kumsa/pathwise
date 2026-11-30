@@ -23,6 +23,13 @@ export default function InstitutionPicker() {
     getInstitutionOptions().then(setOptions).catch(() => setOptions([]))
   }, [show, options.length])
 
+  if (user?.role === 'ADMIN' && pathname.startsWith('/student')) {
+    return (
+      <span className="inst-picker" title="The student pages use the demo student's record when an administrator opens them">
+        Viewing as the demo student
+      </span>
+    )
+  }
   if (!show || !options.length) return null
   const value = getViewInstitution() || options[0].name
 

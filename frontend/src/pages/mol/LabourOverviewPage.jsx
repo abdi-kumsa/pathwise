@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts'
@@ -8,7 +9,9 @@ import LoadingSpinner from '../../components/LoadingSpinner'
 import ErrorBanner from '../../components/ErrorBanner'
 import DataNote from '../../components/DataNote'
 import useFetch from '../../hooks/useFetch'
-import { getLabourOverview } from '../../api/roles'
+import { getLabourOverview, getPayProspects } from '../../api/roles'
+import DataTable from '../../components/DataTable'
+import { ecLabel } from '../../config/calendar'
 import {
   SERIES, axisProps, gridProps, tooltipProps, RADIUS_H,
   fmtCompact, fmtPct, fmtDelta, deltaDirection, fmtNum,
@@ -17,6 +20,10 @@ import {
 export default function LabourOverviewPage() {
   const { data: o, loading, error, refetch } = useFetch(getLabourOverview)
   const fields = o?.field_openings ?? []
+  const { data: pay } = useFetch(getPayProspects)
+  const [payBy, setPayBy] = useState('field')
+  const payRows = payBy === 'field' ? (pay?.by_field ?? []) : (pay?.by_department ?? [])
+  const payKey = payBy === 'field' ? 'field' : 'program'
 
   return (
     <div>
@@ -82,10 +89,53 @@ export default function LabourOverviewPage() {
               </BarChart>
             </ResponsiveContainer>
           </div>
+          {pay && (
+            <div className="panel" style={{ marginBottom: 20 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                <div>
+                  <p className="panel-title">Salary prospects</p>
+                  <p className="panel-sub">
+                    Median monthly pay of graduates, {ecLabel(pay.year)}, and the change since {ecLabel(pay.compared_with)}
+                    {pay.inflation_over_period_pct != null ? ` (prices rose ${pay.inflation_over_period_pct}% over the same years)` : ''}
+                  </p>
+                </div>
+                <div className="lo-toggle" role="group" aria-label="Show by">
+                  {[['field', 'By field'], ['department', 'By department']].map(([id, label]) => (
+                    <button key={id} type="button" className={payBy === id ? 'on' : ''} onClick={() => setPayBy(id)}>{label}</button>
+                  ))}
+                </div>
+              </div>
+              <ResponsiveContainer width="100%" height={Math.max(240, payRows.length * 24 + 30)}>
+                <BarChart data={payRows} layout="vertical" margin={{ top: 4, right: 24, left: 8, bottom: 0 }}>
+                  <CartesianGrid {...gridProps} horizontal={false} vertical />
+                  <XAxis type="number" {...axisProps} tickFormatter={fmtCompact} />
+                  <YAxis type="category" dataKey={payKey} {...axisProps} width={220} interval={0} tick={{ fontSize: 11, fill: '#475569' }} />
+                  <Tooltip {...tooltipProps} formatter={v => [`${fmtNum(v)} ETB / month`, 'Median pay']} />
+                  <Bar isAnimationActive={false} dataKey="median_pay_etb_month" fill="#eda100" radius={RADIUS_H} barSize={13} />
+                </BarChart>
+              </ResponsiveContainer>
+              <DataTable
+                rowKey={payKey}
+                rows={payRows}
+                defaultSort={{ key: 'median_pay_etb_month', dir: 'desc' }}
+                columns={[
+                  { key: payKey, label: payBy === 'field' ? 'Field' : 'Department' },
+                  { key: 'median_pay_etb_month', label: 'Pay / month', align: 'right', render: r => `${fmtNum(r.median_pay_etb_month)} ETB` },
+                  { key: 'pay_change_pct', label: 'Change in birr', align: 'right', render: r => (r.pay_change_pct == null ? '—' : `${r.pay_change_pct > 0 ? '+' : ''}${r.pay_change_pct}%`) },
+                  { key: 'real_pay_change_pct', label: 'After inflation', align: 'right', render: r => (r.real_pay_change_pct == null ? '—'
+                    : <span style={{ color: r.real_pay_change_pct >= 0 ? 'var(--green)' : 'var(--red)' }}>{r.real_pay_change_pct > 0 ? '+' : ''}{r.real_pay_change_pct}%</span>) },
+                  { key: 'employment_rate_pct', label: 'In work', align: 'right', render: r => fmtPct(r.employment_rate_pct) },
+                ]}
+              />
+            </div>
+          )}
         </>
       )}
 
       <style>{`
+        .lo-toggle { display: flex; gap: 6px; align-self: flex-start; }
+        .lo-toggle button { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 12px; color: var(--navy); cursor: pointer; }
+        .lo-toggle button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
         .legend-row {
           display: flex; flex-wrap: wrap; gap: 14px;
           margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);

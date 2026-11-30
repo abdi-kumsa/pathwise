@@ -575,3 +575,44 @@ def _report_pdf(payload: dict, prov: dict, breakdowns: dict) -> bytes:
                 parts.append(f"{k}={v}")
             _line(pdf, " ; ".join(parts) or "-", 4)
     return bytes(pdf.output())
+
+
+@ttl_cache
+def pay_prospects() -> dict:
+    """What graduates earn, by field and by department (latest year), with the
+    change over five years in birr and after inflation. Field and department
+    medians across universities; no institution singled out (SCOPE.MOL.R2)."""
+    o = ds.ethiopia("graduate_outcomes")
+    macro = ds.ethiopia("macro_financial").set_index("year")["cpi_index"]
+    latest = int(o["year"].max())
+    base = latest - 5
+    infl = float(macro.get(latest, float("nan")) / macro.get(base, float("nan")))
+
+    def table(key: str) -> list[dict]:
+        rows = []
+        for name, g in o.groupby(key):
+            now = g[g["year"] == latest]
+            then = g[g["year"] == base]
+            if now.empty:
+                continue
+            pay = float(now["median_earnings_etb"].median()) / 12
+            pay_then = float(then["median_earnings_etb"].median()) / 12 if not then.empty else None
+            rows.append({
+                key: name,
+                "field": g["field"].iloc[0],
+                "median_pay_etb_month": int(round(pay)),
+                "pay_change_pct": round((pay / pay_then - 1) * 100, 1) if pay_then else None,
+                "real_pay_change_pct": round((pay / pay_then / infl - 1) * 100, 1) if pay_then and infl == infl else None,
+                "employment_rate_pct": round(float(now["graduate_employment_rate_pct"].mean()), 1),
+            })
+        rows.sort(key=lambda r: -r["median_pay_etb_month"])
+        return rows
+
+    return {
+        "year": latest, "compared_with": base,
+        "inflation_over_period_pct": round((infl - 1) * 100, 1) if infl == infl else None,
+        "by_field": table("field"),
+        "by_department": table("program"),
+        "note": ("Median monthly earnings of graduates, simulated from the civil-service entry scale and field "
+                 "premiums. Real change removes consumer-price inflation over the same years."),
+    }

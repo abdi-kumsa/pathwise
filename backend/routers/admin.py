@@ -23,15 +23,16 @@ def platform_health():
 
 @router.get("/dashboard")  # /admin/dashboard
 def dashboard(
-    year: int | None = Query(None, ge=2016, le=2025),
+    year: int | None = Query(None, ge=2016, le=2026),
     region: str | None = Query(None, max_length=64),
     institution: str | None = Query(None, max_length=120),
     field: str | None = Query(None, max_length=80),
+    group: str = Query("field", pattern="^(field|department)$"),
 ):
     """Management dashboard: students, intake, fields, universities, regions, graduates vs jobs, exam pipeline."""
     from services import dashboard_service
     try:
-        return dashboard_service.dashboard(year, region or None, institution or None, field or None)
+        return dashboard_service.dashboard(year, region or None, institution or None, field or None, group)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 

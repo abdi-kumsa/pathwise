@@ -1,3 +1,4 @@
+import hashlib
 import logging
 import re
 
@@ -33,6 +34,13 @@ def _user_out(user: dict) -> UserOut:
         institution  = user.get("institution_name") or user.get("institution"),
         home         = auth_service.ROLE_HOME.get(role, "/"),
     )
+
+
+def _session_meta(request: Request) -> dict:
+    return {
+        "ip": rate_limit.client_ip(request),
+        "user_agent": (request.headers.get("user-agent") or "")[:160],
+    }
 
 
 @router.post("/login", response_model=LoginResponse)
@@ -76,6 +84,8 @@ def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
     if user is None:
         rate_limit.record(fail_key)
         rate_limit.record(ip_fail_key)
+        auth_service.log_audit({"username": form.username.strip()[:60] or "unknown", "role": None},
+                               "login_failed", "session", _session_meta(request))
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",
@@ -91,7 +101,10 @@ def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
 
     log.info("Login: %s (%s)", user["username"], user["role"])
     # One row per sign-in, so the admin dashboard can show usage by role.
-    auth_service.log_audit({"username": user["username"], "role": user["role"]}, "login", "session")
+    # Session metadata for security review: a short session id (a hash, never
+    # the token), the client address and the browser.
+    auth_service.log_audit({"username": user["username"], "role": user["role"]}, "login", "session",
+                           {**_session_meta(request), "session_id": hashlib.sha256(token.encode()).hexdigest()[:12]})
 
     return LoginResponse(
         access_token = token,

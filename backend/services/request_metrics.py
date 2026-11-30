@@ -18,6 +18,13 @@ import time
 from collections import deque
 
 MAX_EVENTS = 50_000
+SLOW_MS = 2000          # a request this slow is counted as a timeout risk
+ERROR_KIND = {
+    400: "Bad request", 401: "Sign-in required or expired", 403: "Not allowed for this role",
+    404: "Not found", 405: "Wrong method", 409: "Conflict", 422: "Invalid input",
+    429: "Too many requests (rate limit)", 500: "Server error", 502: "Bad gateway",
+    503: "Service unavailable", 504: "Timed out upstream",
+}
 _events: deque = deque(maxlen=MAX_EVENTS)
 _lock = threading.Lock()
 _STARTED = time.time()
@@ -162,8 +169,14 @@ def snapshot(minutes: int = 60) -> dict:
     by_group: dict[str, list[float]] = {}
     by_group_err: dict[str, int] = {}
     by_route: dict[str, list[float]] = {}
+    by_code: dict[int, int] = {}
+    slow = 0
     for _, grp, route, code, ms in window:
         status_mix[_status_class(code)] += 1
+        if code >= 400:
+            by_code[code] = by_code.get(code, 0) + 1
+        if ms >= SLOW_MS:
+            slow += 1
         by_group.setdefault(grp, []).append(ms)
         by_route.setdefault(route, []).append(ms)
         if code >= 500:
@@ -200,6 +213,12 @@ def snapshot(minutes: int = 60) -> dict:
         "error_rate_pct": round((status_mix["4xx"] + status_mix["5xx"]) / total * 100, 2) if total else 0.0,
         "server_error_rate_pct": round(status_mix["5xx"] / total * 100, 2) if total else 0.0,
         "status_mix": status_mix,
+        "errors_by_kind": [
+            {"code": c, "kind": ERROR_KIND.get(c, "Other client error" if c < 500 else "Other server error"),
+             "count": n} for c, n in sorted(by_code.items(), key=lambda t: -t[1])
+        ],
+        "slow_requests": slow,
+        "slow_threshold_ms": SLOW_MS,
         "by_group": groups[:12],
         "slowest_routes": slow[:8],
         "per_minute": per_min[-minutes:],

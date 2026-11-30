@@ -278,3 +278,18 @@ export const globalSearch = async (q, limit = 15) => {
   const { data } = await client.get('/api/search', { params: { q, limit } })
   return data
 }
+
+export const getPayProspects = async () => {
+  const { data } = await client.get('/api/labour/pay')
+  return data
+}
+
+export const getSectorSplit = async () => {
+  const { data } = await client.get('/api/education/sector-split')
+  return data
+}
+
+export const getPolicyTimeline = async (ministry = 'MOE') => {
+  const { data } = await client.get(ministry === 'MOE' ? '/api/education/policy-timeline' : '/api/labour/policy-timeline')
+  return data
+}

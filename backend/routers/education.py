@@ -24,6 +24,25 @@ def get_overview():
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@router.get("/policy-timeline")  # /education/policy-timeline
+def policy_timeline():
+    """Each dated education policy with the figures before and after it."""
+    from services import policy_service
+    try:
+        return policy_service.timeline("MOE")
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.get("/sector-split")  # /education/sector-split
+def sector_split():
+    """Public and private universities side by side: students over time and private share by field."""
+    try:
+        return education_service.sector_split()
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
 @router.get("/field-trends")
 def get_field_trends():
     """Enrolment and applications per field per year — the supply trajectory."""

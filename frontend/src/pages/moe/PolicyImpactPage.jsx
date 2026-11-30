@@ -7,19 +7,24 @@ import LoadingSpinner from '../../components/LoadingSpinner'
 import ErrorBanner from '../../components/ErrorBanner'
 import DataNote from '../../components/DataNote'
 import useFetch from '../../hooks/useFetch'
-import { getPolicyImpact } from '../../api/roles'
+import { getPolicyImpact, getPolicyTimeline } from '../../api/roles'
+import PolicyTimeline from '../../components/PolicyTimeline'
 import { SERIES, axisProps, gridProps, tooltipProps, fmtNum, fmtPct } from '../../config/chartTheme'
 
-export default function PolicyImpactPage() {
-  const { data, loading, error, refetch } = useFetch(getPolicyImpact)
+export default function PolicyImpactPage({ ministry = 'MOE' }) {
+  const { data: timeline } = useFetch(() => getPolicyTimeline(ministry), [ministry])
+  const { data, loading, error, refetch } = useFetch(ministry === 'MOE' ? getPolicyImpact : () => Promise.resolve(null))
   const series = data?.series ?? []
 
   return (
     <div>
       <SectionHeader
         title="What past policy changed"
-        subtitle="Simulated quota and capacity against subsequent enrolment and employment"
+        subtitle={ministry === 'MOE'
+          ? 'Each education policy, when it took effect, and the figures before and after it'
+          : 'Each labour and economic policy, when it took effect, and the figures before and after it'}
       />
+      {timeline && <PolicyTimeline data={timeline} />}
       {error && <ErrorBanner message={error} onRetry={refetch} />}
       {loading && <LoadingSpinner message="Loading policy impact…" height={280} />}
       {data && (

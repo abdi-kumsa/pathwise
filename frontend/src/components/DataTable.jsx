@@ -15,16 +15,28 @@ import { useMemo, useState } from 'react'
  */
 export default function DataTable({
   columns, rows, rowKey, defaultSort, rowProps, emptyText = 'No rows', caption, className = '',
+  searchable,
 }) {
   const [sort, setSort] = useState(defaultSort ?? null)
+  const [query, setQuery] = useState('')
+  // A filter box on every table long enough to need one (more than 8 rows),
+  // matching any cell's text, so each page can be searched in place.
+  const showSearch = searchable ?? rows.length > 8
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return rows
+    return rows.filter(r => Object.values(r).some(v =>
+      v != null && typeof v !== 'object' && String(v).toLowerCase().includes(q)))
+  }, [rows, query])
 
   const sorted = useMemo(() => {
-    if (!sort) return rows
+    if (!sort) return filtered
     const col = columns.find(c => c.key === sort.key)
-    if (!col) return rows
+    if (!col) return filtered
     const val = col.sortValue ?? (r => r[col.key])
     const dir = sort.dir === 'desc' ? -1 : 1
-    return [...rows].sort((a, b) => {
+    return [...filtered].sort((a, b) => {
       const x = val(a)
       const y = val(b)
       if (x == null && y == null) return 0
@@ -33,7 +45,7 @@ export default function DataTable({
       if (typeof x === 'number' && typeof y === 'number') return (x - y) * dir
       return String(x).localeCompare(String(y)) * dir
     })
-  }, [rows, sort, columns])
+  }, [filtered, sort, columns])
 
   const toggle = (c) => setSort(s => (
     s?.key === c.key
@@ -43,6 +55,14 @@ export default function DataTable({
   const keyOf = typeof rowKey === 'function' ? rowKey : (r => r[rowKey])
 
   return (
+    <>
+    {showSearch && (
+      <div className="table-search">
+        <input type="search" value={query} onChange={e => setQuery(e.target.value)}
+               placeholder={`Filter ${rows.length} rows…`} aria-label="Filter this table" />
+        {query && <span>{sorted.length} of {rows.length}</span>}
+      </div>
+    )}
     <div className="table-scroll">
       <table className={`data-table ${className}`.trim()}>
         {caption && <caption>{caption}</caption>}
@@ -72,7 +92,7 @@ export default function DataTable({
         </thead>
         <tbody>
           {sorted.length === 0 && (
-            <tr><td colSpan={columns.length} className="empty">{emptyText}</td></tr>
+            <tr><td colSpan={columns.length} className="empty">{query ? 'Nothing matches the filter' : emptyText}</td></tr>
           )}
           {sorted.map(r => (
             <tr key={keyOf(r)} {...(rowProps?.(r) ?? {})}>
@@ -86,6 +106,7 @@ export default function DataTable({
         </tbody>
       </table>
     </div>
+    </>
   )
 }
 

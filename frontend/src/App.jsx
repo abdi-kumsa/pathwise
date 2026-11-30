@@ -20,6 +20,7 @@ import CareerExplorerPage from './pages/student/CareerExplorerPage'
 import SkillRoadmapPage from './pages/SkillRoadmapPage'
 import EscapeRoutePage from './pages/EscapeRoutePage'
 import ProfilePage from './pages/student/ProfilePage'
+import StudyOptionsPage from './pages/student/StudyOptionsPage'
 import LabourOutlookPage from './pages/student/LabourOutlookPage'
 import DemandComparisonPage from './pages/student/DemandComparisonPage'
 import FieldAlignmentPage from './pages/student/FieldAlignmentPage'
@@ -98,7 +99,8 @@ function Legacy({ children }) {
 // Injected by vite.config.js from VITE_BUILD_SHA, the host's git commit, or 'dev'.
 const BUILD = typeof __BUILD_SHA__ === 'string' ? __BUILD_SHA__ : 'dev'
 
-const STUDENT    = ['STUDENT']
+// ADMIN opens the student pages as the demo student (the API falls back to it).
+const STUDENT    = ['STUDENT', 'ADMIN']
 const MOL        = ['MOL', 'ADMIN']
 const MOE        = ['MOE', 'ADMIN']
 const MOL_OR_MOE = ['MOL', 'MOE', 'ADMIN']
@@ -185,6 +187,7 @@ function AppRoutes() {
       <Route path="/student/skill-roadmap"      element={<Protected allow={STUDENT}><SkillRoadmapPage /></Protected>} />
       <Route path="/student/alternatives"       element={<Protected allow={STUDENT}><EscapeRoutePage /></Protected>} />
       <Route path="/student/profile"            element={<Protected allow={STUDENT}><ProfilePage /></Protected>} />
+      <Route path="/student/study-options"      element={<Protected allow={STUDENT}><StudyOptionsPage /></Protected>} />
       <Route path="/student/outlook"            element={<Protected allow={STUDENT}><LabourOutlookPage /></Protected>} />
       <Route path="/student/demand-comparison"  element={<Protected allow={STUDENT}><DemandComparisonPage /></Protected>} />
       <Route path="/student/alignment"          element={<Protected allow={STUDENT}><FieldAlignmentPage /></Protected>} />
@@ -206,6 +209,7 @@ function AppRoutes() {
       <Route path="/mol/absorption"       element={<Protected allow={MOL}><GraduateAbsorptionPage /></Protected>} />
       <Route path="/mol/migration"        element={<Protected allow={MOL}><MigrationPage /></Protected>} />
       <Route path="/mol/report"           element={<Protected allow={MOL}><WorkforceReportPage /></Protected>} />
+      <Route path="/mol/policy"           element={<Protected allow={MOL}><PolicyImpactPage ministry="MOL" /></Protected>} />
 
       {/* ── Ministry of Education ────────────────────────────────────────── */}
       <Route path="/moe/overview"      element={<Protected allow={MOE}><EducationOverviewPage /></Protected>} />

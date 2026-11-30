@@ -9,7 +9,9 @@ import LoadingSpinner from '../../components/LoadingSpinner'
 import ErrorBanner from '../../components/ErrorBanner'
 import DataNote from '../../components/DataNote'
 import useFetch from '../../hooks/useFetch'
-import { getEducationOverview, getFieldTrends } from '../../api/roles'
+import DataTable from '../../components/DataTable'
+import { ecLabel, ecFull, ecTick } from '../../config/calendar'
+import { getEducationOverview, getFieldTrends, getSectorSplit } from '../../api/roles'
 import {
   SERIES, axisProps, gridProps, tooltipProps, RADIUS_H,
   fmtCompact, fmtPct, fmtDelta, deltaDirection, fmtNum,
@@ -23,6 +25,7 @@ export default function EducationOverviewPage() {
 
   const o = data?.overview
   const trends = data?.trends ?? []
+  const { data: split } = useFetch(getSectorSplit)
 
   // National enrolment by year, summed across fields.
   const years = [...new Set(trends.flatMap(t => t.series.map(s => s.year)))].sort()
@@ -92,9 +95,9 @@ export default function EducationOverviewPage() {
               <ResponsiveContainer width="100%" height={280}>
                 <LineChart data={national} margin={{ top: 4, right: 20, left: 0, bottom: 0 }}>
                   <CartesianGrid {...gridProps} />
-                  <XAxis dataKey="year" {...axisProps} />
+                  <XAxis dataKey="year" {...axisProps} tickFormatter={ecTick} />
                   <YAxis {...axisProps} tickFormatter={fmtCompact} width={50} />
-                  <Tooltip {...tooltipProps} formatter={v => fmtNum(v)} />
+                  <Tooltip {...tooltipProps} labelFormatter={ecFull} formatter={v => fmtNum(v)} />
                   <Line isAnimationActive={false} name="Applications" type="monotone" dataKey="applications"
                         stroke={SERIES[1]} strokeWidth={2}
                         dot={{ r: 3, strokeWidth: 0, fill: SERIES[1] }} />
@@ -112,7 +115,7 @@ export default function EducationOverviewPage() {
             <div className="panel">
               <p className="panel-title">Enrolment growth by field</p>
               <p className="panel-sub">
-                Compound annual growth 2016–2025.
+                Compound annual growth 2008–2018 E.C. (2016–2026).
               </p>
               <ResponsiveContainer width="100%" height={280}>
                 <BarChart
@@ -130,6 +133,48 @@ export default function EducationOverviewPage() {
               </ResponsiveContainer>
             </div>
           </div>
+
+          {split && (
+            <div className="card-grid-2" style={{ marginBottom: 20 }}>
+              <div className="panel">
+                <p className="panel-title">Public and private universities</p>
+                <p className="panel-sub">
+                  Students on roll at the {split.institutions.public} public and {split.institutions.private} private
+                  universities modelled. Nationally, private institutions took about half of all enrolment after the
+                  2014 E.C. exam reform.
+                </p>
+                <ResponsiveContainer width="100%" height={260}>
+                  <BarChart data={split.by_year} margin={{ top: 4, right: 12, left: 0, bottom: 0 }}>
+                    <CartesianGrid {...gridProps} />
+                    <XAxis dataKey="year" {...axisProps} tickFormatter={ecTick} />
+                    <YAxis {...axisProps} tickFormatter={fmtCompact} width={50} />
+                    <Tooltip {...tooltipProps} labelFormatter={ecFull} formatter={v => fmtNum(v)} />
+                    <Bar isAnimationActive={false} dataKey="public_students" name="Public" stackId="s" fill="#2a78d6" />
+                    <Bar isAnimationActive={false} dataKey="private_students" name="Private" stackId="s" fill="#eb6834" radius={[3, 3, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+                <div className="ov-legend">
+                  <span><i style={{ background: '#2a78d6' }} /> Public</span>
+                  <span><i style={{ background: '#eb6834' }} /> Private</span>
+                </div>
+              </div>
+              <div className="panel">
+                <p className="panel-title">Private share and graduate employment, by field</p>
+                <p className="panel-sub">{ecLabel(split.year)}: where private universities invest, and how their graduates fare</p>
+                <DataTable
+                  rowKey="field"
+                  rows={split.by_field}
+                  defaultSort={{ key: 'private_share_pct', dir: 'desc' }}
+                  columns={[
+                    { key: 'field', label: 'Field' },
+                    { key: 'private_share_pct', label: 'Private share', align: 'right', render: r => `${r.private_share_pct}%` },
+                    { key: 'public_employment_pct', label: 'In work (public)', align: 'right', render: r => (r.public_employment_pct != null ? `${r.public_employment_pct}%` : '—') },
+                    { key: 'private_employment_pct', label: 'In work (private)', align: 'right', render: r => (r.private_employment_pct != null ? `${r.private_employment_pct}%` : 'not taught') },
+                  ]}
+                />
+              </div>
+            </div>
+          )}
         </>
       )}
 

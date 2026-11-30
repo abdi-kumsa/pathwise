@@ -13,6 +13,7 @@ import { GAP_STATUS_COLOR } from '../../components/GapTable'
 import useFetch from '../../hooks/useFetch'
 import { getDashboard, getUsage, getModelRegistry } from '../../api/admin'
 import { axisProps, gridProps, tooltipProps, fmtNum, fmtCompact, STATUS } from '../../config/chartTheme'
+import { ecLabel, ecFull, ecTick } from '../../config/calendar'
 
 /**
  * Admin home — the management view Dr. Endris presents the project from.
@@ -71,13 +72,16 @@ function Panel({ title, sub, children, wide, action }) {
 }
 
 export default function AdminDashboardPage() {
-  const [filters, setFilters] = useState({ year: 2025, region: '', institution: '', field: '' })
-  const { data, loading, error, refetch } = useFetch(() => getDashboard(filters), [JSON.stringify(filters)])
+  const [filters, setFilters] = useState({ year: 2026, region: '', institution: '', field: '' })
+  const [group, setGroup] = useState('field')
+  const { data, loading, error, refetch } = useFetch(() => getDashboard({ ...filters, group }), [JSON.stringify(filters), group])
   const { data: usage } = useFetch(() => getUsage(30), [])
   const { data: registry } = useFetch(getModelRegistry, [])
 
   const set = (k, v) => setFilters(f => ({ ...f, [k]: f[k] === v ? '' : v }))
   const fieldOrder = data?.options?.fields ?? []
+  const byDept = group === 'department'
+  const lastObserved = data?.trend?.length ? data.trend[data.trend.length - 1].year : 2026
   const colorOf = f => FIELD_COLORS[Math.max(0, fieldOrder.indexOf(f)) % FIELD_COLORS.length]
 
   const trend = useMemo(() => {
@@ -105,13 +109,13 @@ export default function AdminDashboardPage() {
     <div className="db">
       <SectionHeader
         title="Dashboard"
-        subtitle="Students, programmes, graduates and the labour market across the modelled universities"
+        subtitle={`Students, departments, graduates and the labour market across ${data?.tiles?.institutions ?? 50} universities (46 public, 4 private) · years in the Ethiopian calendar`}
       />
 
       <div className="db-filters" role="group" aria-label="Filters">
         <label>Year
           <select value={filters.year} onChange={e => setFilters(f => ({ ...f, year: Number(e.target.value) }))}>
-            {(data?.options?.years ?? [2025]).map(y => <option key={y} value={y}>{y}</option>)}
+            {(data?.options?.years ?? [2026]).map(y => <option key={y} value={y}>{ecFull(y)}</option>)}
           </select>
         </label>
         <label>Region
@@ -126,12 +130,18 @@ export default function AdminDashboardPage() {
             {(data?.options?.institutions ?? []).map(r => <option key={r} value={r}>{r}</option>)}
           </select>
         </label>
-        <label>{data?.options?.group_label ?? 'Field'}
+        <label>Field
           <select value={filters.field} onChange={e => setFilters(f => ({ ...f, field: e.target.value }))}>
             <option value="">All fields</option>
             {fieldOrder.map(r => <option key={r} value={r}>{r}</option>)}
           </select>
         </label>
+        <div className="db-toggle" role="group" aria-label="Break down by">
+          <span>Break down by</span>
+          {[['field', 'Field'], ['department', 'Department']].map(([id, label]) => (
+            <button key={id} type="button" className={group === id ? 'on' : ''} onClick={() => setGroup(id)}>{label}</button>
+          ))}
+        </div>
         {active.length > 0 && (
           <div className="db-chips">
             {active.map(([k, v]) => (
@@ -151,20 +161,39 @@ export default function AdminDashboardPage() {
         <div className={loading ? 'db-body busy' : 'db-body'}>
           <div className="db-tiles">
             <Tile label="Students on roll" value={fmtNum(t.students_on_roll)}
-                  note={t.students_change_pct != null ? `${t.students_change_pct > 0 ? '+' : ''}${t.students_change_pct}% on ${filters.year - 1}` : null}
+                  note={t.students_change_pct != null ? `${t.students_change_pct > 0 ? '+' : ''}${t.students_change_pct}% on ${ecLabel(filters.year - 1)}` : null}
                   tone={t.students_change_pct > 0 ? 'up' : t.students_change_pct < 0 ? 'down' : ''} />
-            <Tile label="First-year intake" value={fmtNum(t.first_year_intake)} note={`${filters.year}`} />
+            <Tile label="First-year intake" value={fmtNum(t.first_year_intake)} note={ecFull(filters.year)} />
             <Tile label="Applications" value={fmtNum(t.applications)}
                   note={t.applicants_per_place != null ? `${t.applicants_per_place} per first-year place` : null} />
             <Tile label="Graduates employed" value={t.graduate_employment_pct != null ? `${t.graduate_employment_pct}%` : '—'}
                   note="within six months" />
             <Tile label="Expected graduates" value={fmtNum(t.expected_graduates_next_year)}
-                  note={`vs ${fmtNum(t.labour_demand_next_year)} graduate-entry jobs, ${filters.year + 1}`} />
+                  note={`vs ${fmtNum(t.labour_demand_next_year)} graduate-entry jobs, ${ecLabel(lastObserved + 1)}`} />
             <Tile label="Models loaded" value={totalModels ? `${loaded} / ${totalModels}` : '—'}
                   note={<Link to="/admin/overview">see platform health</Link>} />
           </div>
 
           <div className="db-grid">
+            {byDept ? (
+            <Panel title="Students on roll by department" sub="Coloured by field; click a bar to filter the page by its field">
+              <ResponsiveContainer width="100%" height={Math.max(300, data.by_field.length * 24 + 30)}>
+                <BarChart data={data.by_field} layout="vertical" margin={{ left: 4, right: 30, top: 4, bottom: 4 }}>
+                  <CartesianGrid {...gridProps} horizontal={false} vertical />
+                  <XAxis type="number" {...axisProps} tickFormatter={fmtCompact} />
+                  <YAxis type="category" dataKey="field" width={230} interval={0} {...axisProps} tick={{ fontSize: 11, fill: '#475569' }} />
+                  <Tooltip {...tooltipProps} formatter={(v, n, p) => [`${fmtNum(v)} students · ${p.payload.share_pct}% · ${p.payload.parent_field}`, p.payload.field]} />
+                  <Bar dataKey="students" radius={[0, 4, 4, 0]} barSize={13} isAnimationActive={false} cursor="pointer"
+                       onClick={(d) => set('field', d?.parent_field ?? d?.payload?.parent_field)}>
+                    {data.by_field.map(r => (
+                      <Cell key={r.field} fill={colorOf(r.parent_field)}
+                            opacity={filters.field && filters.field !== r.parent_field ? 0.35 : 1} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </Panel>
+            ) : (
             <Panel title="Students on roll by field" sub="Click a slice to filter the page">
               <div className="db-donut">
                 <ResponsiveContainer width="100%" height={260}>
@@ -197,6 +226,7 @@ export default function AdminDashboardPage() {
                 ))}
               </ul>
             </Panel>
+            )}
 
             <Panel title="Students on roll by university" sub="Click a bar to filter the page">
               <ResponsiveContainer width="100%" height={Math.max(300, data.by_institution.length * 26 + 30)}>
@@ -220,15 +250,16 @@ export default function AdminDashboardPage() {
             </Panel>
 
             <Panel wide title="Applications and first-year intake"
-                   sub="Observed 2016–2025; dashed lines are the Model 1 forecast. Shaded: where applications could land if every programme reaches the edge of its own 90% range — wide because exam-cohort swings (157k → 402k → 279k) cannot be foreseen">
+                   sub={`Observed 2008–${lastObserved - 8} E.C.; dashed lines are the Model 1 forecast from ${ecLabel(lastObserved + 1)}, the current year. Shaded: where applications could land if every department reaches the edge of its own 90% range — wide because national exam-cohort swings cannot be foreseen`}>
               <ResponsiveContainer width="100%" height={300}>
                 <ComposedChart data={trend} margin={{ top: 8, right: 24, left: 0, bottom: 0 }}>
                   <CartesianGrid {...gridProps} />
-                  <XAxis dataKey="year" {...axisProps} />
+                  <XAxis dataKey="year" {...axisProps} tickFormatter={ecTick} />
                   <YAxis {...axisProps} tickFormatter={fmtCompact} width={56} />
-                  <Tooltip {...tooltipProps} formatter={(v, n) => [Array.isArray(v) ? `${fmtNum(v[0])} – ${fmtNum(v[1])}` : fmtNum(v), n]} />
+                  <Tooltip {...tooltipProps} labelFormatter={ecFull}
+                           formatter={(v, n) => [Array.isArray(v) ? `${fmtNum(v[0])} – ${fmtNum(v[1])}` : fmtNum(v), n]} />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <ReferenceLine x={2025} stroke="#CBD5E1" strokeDasharray="4 3" label={{ value: 'forecast →', position: 'insideTopRight', fontSize: 11, fill: '#94A3B8' }} />
+                  <ReferenceLine x={lastObserved} stroke="#CBD5E1" strokeDasharray="4 3" label={{ value: 'forecast →', position: 'insideTopRight', fontSize: 11, fill: '#94A3B8' }} />
                   <Area dataKey="range" name="90% range" stroke="none" fill="rgba(235,104,52,0.12)" isAnimationActive={false} legendType="none" />
                   <Line dataKey="applications" name="Applications" stroke="#eb6834" strokeWidth={2} dot={false} isAnimationActive={false} />
                   <Line dataKey="applicationsF" name="Applications (forecast)" stroke="#eb6834" strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} legendType="none" />
@@ -238,7 +269,7 @@ export default function AdminDashboardPage() {
               </ResponsiveContainer>
             </Panel>
 
-            <Panel wide title={`Graduates and labour demand by field, ${filters.year + 1}`}
+            <Panel wide title={`Graduates and labour demand by field, ${ecLabel(lastObserved + 1)}`}
                    sub="Expected graduates (Model 3) against graduate-entry openings (Model 2). The word says the status; colour repeats it">
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={data.gap_by_field} margin={{ top: 8, right: 16, left: 0, bottom: 56 }}>
@@ -258,7 +289,7 @@ export default function AdminDashboardPage() {
               </div>
             </Panel>
 
-            <Panel title="Employment and pay by field" sub={`Graduates employed within six months, and median monthly earnings, ${filters.year}`}>
+            <Panel title={`Employment and pay by ${byDept ? 'department' : 'field'}`} sub={`Graduates employed within six months, and median monthly earnings, ${ecLabel(filters.year)}`}>
               <DataTable
                 rowKey="field"
                 defaultSort={{ key: 'employment_rate_pct', dir: 'desc' }}
@@ -272,7 +303,7 @@ export default function AdminDashboardPage() {
               />
             </Panel>
 
-            <Panel title={`Exam to university, ${data.exam?.year ?? filters.year}`} sub="Grade 12 candidates, passers and placements into public universities">
+            <Panel title={`Exam to university, ${ecLabel(data.exam?.year ?? filters.year)}`} sub="Grade 12 national exam candidates, passers and placements into public universities">
               {data.exam?.candidates ? (
                 <div className="db-funnel">
                   {[
@@ -291,7 +322,7 @@ export default function AdminDashboardPage() {
               ) : <p className="panel-sub">No exam figures for this selection.</p>}
             </Panel>
 
-            <Panel wide title="Regions" sub={`Expected graduates against graduate-entry jobs, ${filters.year + 1}, with the disruption years behind each region`}>
+            <Panel wide title="Regions" sub={`Expected graduates against graduate-entry jobs, ${ecLabel(lastObserved + 1)}, with the disruption years (G.C.) behind each region`}>
               <DataTable
                 rowKey="region"
                 defaultSort={{ key: 'expected_graduates', dir: 'desc' }}
@@ -352,6 +383,27 @@ export default function AdminDashboardPage() {
               ) : <LoadingSpinner message="Loading usage…" height={160} />}
             </Panel>
 
+            {usage?.by_user?.length > 0 && (
+              <Panel wide title="Activity by account, last 30 days"
+                     sub="What each user did on the platform: sign-ins, pages opened, searches and analyses run, reports downloaded">
+                <DataTable
+                  rowKey="user"
+                  rows={usage.by_user}
+                  defaultSort={{ key: 'events', dir: 'desc' }}
+                  columns={[
+                    { key: 'user', label: 'Account', render: u => <b>{u.user}</b> },
+                    { key: 'role', label: 'Role', render: u => ROLE_LABEL[u.role] ?? u.role },
+                    { key: 'sign_ins', label: 'Sign-ins', align: 'right', render: u => fmtNum(u.sign_ins) },
+                    { key: 'page_views', label: 'Pages opened', align: 'right', render: u => fmtNum(u.page_views) },
+                    { key: 'queries', label: 'Searches and analyses', align: 'right', render: u => fmtNum(u.queries) },
+                    { key: 'exports', label: 'Reports downloaded', align: 'right', render: u => fmtNum(u.exports) },
+                    { key: 'top_page', label: 'Most-used page', render: u => (u.top_page ? <code className="db-code">{u.top_page}</code> : '—') },
+                    { key: 'last_active', label: 'Last active', render: u => (u.last_active ? u.last_active.replace('T', ' ').slice(0, 16) : '—') },
+                  ]}
+                />
+              </Panel>
+            )}
+
             <Panel title="Models" sub="What is loaded and how each forecast is chosen"
                    action={<Link className="db-link" to="/admin/monitoring">Details →</Link>}>
               {registry ? (
@@ -389,6 +441,10 @@ export default function AdminDashboardPage() {
         .db-tile-note { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
         .db-tile-note.up { color: var(--green); } .db-tile-note.down { color: var(--red); }
         .db-tile-note a { color: var(--blue); }
+        .db-code { font-size: 11.5px; color: var(--navy); }
+        .db-toggle { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); align-self: flex-end; padding-bottom: 2px; }
+        .db-toggle button { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 12px; color: var(--navy); cursor: pointer; }
+        .db-toggle button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
         .db-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
         .db-panel.wide { grid-column: 1 / -1; }
         .db-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }

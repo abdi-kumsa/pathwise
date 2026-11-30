@@ -8,8 +8,9 @@ Built for a non-technical audience (Dr. Endris presents the project from the
 admin account). Every figure comes from the calibrated simulated tables or the
 models that already serve the role dashboards; nothing is computed only here.
 
-Breakdown is by field today. `GROUP` names the column, so moving to
-departments later is a one-line change once the data carries them.
+Breakdown is by field (8 MoE fields) or by department (19 programmes), the
+`group` argument; the labour side (jobs, gap) stays by field because job
+openings are classified by field, not department.
 """
 from __future__ import annotations
 
@@ -20,7 +21,8 @@ import pandas as pd
 from services import _datasets as ds
 from services._cache import ttl_cache
 
-GROUP = "field_of_study"          # becomes the department column when the data has one
+GROUPS = {"field": ("field_of_study", "Field"), "department": ("program_name", "Department")}
+GROUP = GROUPS["field"][0]
 YEAR_MIN, YEAR_MAX = ds.YEAR_MIN, ds.YEAR_MAX
 
 
@@ -45,8 +47,10 @@ def _round(v, nd=1):
 
 @ttl_cache
 def dashboard(year: int | None = None, region: str | None = None,
-              institution: str | None = None, field: str | None = None) -> dict:
+              institution: str | None = None, field: str | None = None,
+              group: str = "field") -> dict:
     year = int(year or YEAR_MAX)
+    gcol, glabel = GROUPS.get(group, GROUPS["field"])
     base = ds.enrollment()
     e = _filtered(year, region, institution, field)
     roll = _roll(e)
@@ -68,12 +72,14 @@ def dashboard(year: int | None = None, region: str | None = None,
     prev_students = float(prev[roll].sum()) if not prev.empty else None
 
     # ── by field (donut) and by university (bars) ────────────────────────────
-    earnings = o.groupby("field")["median_earnings_etb"].median() if not o.empty else pd.Series(dtype=float)
+    okey = "field" if gcol == "field_of_study" else "program"
+    earnings = o.groupby(okey)["median_earnings_etb"].median() if not o.empty else pd.Series(dtype=float)
     by_field = []
     total = students or 1.0
-    for f, g in now.groupby(GROUP):
+    for f, g in now.groupby(gcol):
         by_field.append({
             "field": f,
+            "parent_field": g["field_of_study"].iloc[0],
             "students": int(g[roll].sum()),
             "intake": int(g["enrollment_count"].sum()),
             "applications": int(g["applications_count"].sum()),
@@ -112,13 +118,14 @@ def dashboard(year: int | None = None, region: str | None = None,
     exam = _exam(year, field)
 
     return {
-        "filters": {"year": year, "region": region, "institution": institution, "field": field},
+        "filters": {"year": year, "region": region, "institution": institution, "field": field, "group": group},
         "options": {
             "years": list(range(YEAR_MIN, YEAR_MAX + 1)),
             "regions": sorted(base["institution_state"].dropna().unique().tolist()),
             "institutions": sorted(base["institution_name"].dropna().unique().tolist()),
             "fields": sorted(base[GROUP].dropna().unique().tolist()),
-            "group_label": "Field",
+            "group_label": glabel,
+            "groups": [{"id": k, "label": v[1]} for k, v in GROUPS.items()],
         },
         "tiles": {
             "students_on_roll": int(students),
@@ -287,8 +294,37 @@ def usage(days: int = 30) -> dict:
                  .group_by(day).order_by(day).all())
         actors = (session.query(func.count(func.distinct(AuditLog.actor)))
                   .filter(AuditLog.created_at >= since, AuditLog.role != "SYSTEM").scalar())
+        # Per account: what each user did, and what they looked at most.
+        per_user = (session.query(AuditLog.actor, AuditLog.role, AuditLog.action,
+                                  func.count(AuditLog.id), func.max(AuditLog.created_at))
+                    .filter(AuditLog.created_at >= since, AuditLog.role != "SYSTEM")
+                    .group_by(AuditLog.actor, AuditLog.role, AuditLog.action).all())
+        pages = (session.query(AuditLog.actor, AuditLog.resource, func.count(AuditLog.id))
+                 .filter(AuditLog.created_at >= since, AuditLog.action == "page_view")
+                 .group_by(AuditLog.actor, AuditLog.resource).all())
     finally:
         session.close()
+    users: dict[str, dict] = {}
+    for actor, role, action, n, last in per_user:
+        u = users.setdefault(actor, {"user": actor, "role": role or "unknown", "sign_ins": 0, "page_views": 0,
+                                     "queries": 0, "exports": 0, "events": 0, "last_active": None})
+        u["events"] += int(n)
+        if action == "login":
+            u["sign_ins"] += int(n)
+        elif action == "page_view":
+            u["page_views"] += int(n)
+        elif action in ("query", "institution_drilldown", "scenario_run"):
+            u["queries"] += int(n)
+        elif action == "report_export":
+            u["exports"] += int(n)
+        if last and (u["last_active"] is None or last.isoformat() > u["last_active"]):
+            u["last_active"] = last.isoformat(timespec="minutes")
+    top: dict[str, tuple[str, int]] = {}
+    for actor, resource, n in pages:
+        if resource and (actor not in top or n > top[actor][1]):
+            top[actor] = (resource, int(n))
+    for actor, u in users.items():
+        u["top_page"] = top.get(actor, (None, 0))[0]
     actions = {a: int(n) for a, n in by_action}
     return {
         "days": days,
@@ -299,6 +335,7 @@ def usage(days: int = 30) -> dict:
         "by_role": [{"role": r or "unknown", "events": int(n)} for r, n in sorted(by_role, key=lambda t: -t[1])],
         "by_action": [{"action": a, "events": n} for a, n in sorted(actions.items(), key=lambda t: -t[1])][:8],
         "daily": _fill_days(since, {d.date(): int(n) for d, n in daily}),
+        "by_user": sorted(users.values(), key=lambda u: -u["events"])[:25],
     }
 
 
