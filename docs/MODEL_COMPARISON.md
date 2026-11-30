@@ -11,59 +11,61 @@ Every Ethiopia forecast target is scored on a **rolling-origin backtest**: from 
 | `seasonal_naive` | Last observed value (baseline) |
 | `historical_mean` | Mean of the series up to the origin (baseline) |
 | `drift` | The series' own linear trend, extrapolated |
-| `pooled_ridge` | One ridge model shared by every series of a target: the change from the last value, from the latest change and the distance from the series' mean |
+| `damped_trend` | The recent average step (last three years), each further year damped to 80% of the previous one, so a trend is followed but not extrapolated for ever |
+| `pooled_ridge` | One ridge model shared by every series of a target: the change from the last value, from the latest change and the distance from the series' mean; the predicted change is clipped to the range seen in training |
+| `ensemble` | The average of `seasonal_naive`, `damped_trend` and `pooled_ridge` |
 
 The request path uses, at each horizon, the candidate with the lowest backtest RMSE. The choice is recorded on every forecast row as `selected_model`.
 
-Prediction intervals are the 5th–95th percentiles of the selected candidate's backtest residuals at that horizon. Their coverage is measured leave-one-origin-out: the percentiles from all other origins are applied to the held-out one.
+Prediction intervals start from the 5th–95th percentiles of the selected candidate's backtest residuals at that horizon. National shocks hit every series in the same year, so those percentiles are too narrow for a year they have not seen; the band is widened around its median by the smallest factor (×1.00–×3.00) that brings leave-one-origin-out coverage to 90%. The coverage reported is **nested**: for each held-out origin the factor is chosen on the other origins only, so no year is scored with a factor tuned on it. The raw coverage before widening is shown alongside.
 
 ## M1.applications — Unconstrained student demand (applications) by HEI × programme
 
 Target `applications_count` on a log scale. rolling origin 2019–2024, horizons 1–5; a candidate never sees data after its origin. 2,468 backtest forecasts per candidate.
 
-| Horizon | `seasonal_naive` RMSE | `historical_mean` RMSE | `drift` RMSE | `pooled_ridge` RMSE | Selected | Skill vs naive | 90% interval coverage |
-|---|---|---|---|---|---|---|---|
-| 1 | 1,089 | 1,858 | 1,684 | 2,060 | `seasonal_naive` | 0 | 0.788 |
-| 2 | 1,956 | 2,204 | 2,517 | 15,736 | `seasonal_naive` | 0 | 0.772 |
-| 3 | 2,383 | 2,459 | 2,781 | 12,496 | `seasonal_naive` | 0 | 0.669 |
-| 4 | 1,904 | 2,148 | 1,826 | — | `drift` | 0.041 | 0.642 |
-| 5 | 1,507 | 1,690 | 1,052 | — | `drift` | 0.301 | 0.849 |
+| Horizon | `seasonal_naive` RMSE | `historical_mean` RMSE | `drift` RMSE | `damped_trend` RMSE | `pooled_ridge` RMSE | `ensemble` RMSE | Selected | Skill vs naive | Coverage before → after calibration | Widening |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1,089 | 1,858 | 1,684 | 1,513 | 2,060 | 1,280 | `seasonal_naive` | 0 | 0.788 → 0.964 | ×1.3 |
+| 2 | 1,956 | 2,204 | 2,517 | 3,247 | 9,008 | 3,555 | `seasonal_naive` | 0 | 0.772 → 0.897 | ×1.4 |
+| 3 | 2,383 | 2,459 | 2,781 | 4,286 | 11,949 | 4,165 | `seasonal_naive` | 0 | 0.669 → 1 | ×1.55 |
+| 4 | 1,904 | 2,148 | 1,826 | 2,403 | — | 1,973 | `drift` | 0.041 | 0.642 → 0.992 | ×1.4 |
+| 5 | 1,507 | 1,690 | 1,052 | 1,218 | — | 1,362 | `drift` | 0.301 | 0.849 → 0.911 | ×1.15 |
 
 ## M2.employment_demand — Employment level by region × sector
 
 Target `employment_level` on a log scale. rolling origin 2019–2024, horizons 1–5; a candidate never sees data after its origin. 2,240 backtest forecasts per candidate.
 
-| Horizon | `seasonal_naive` RMSE | `historical_mean` RMSE | `drift` RMSE | `pooled_ridge` RMSE | Selected | Skill vs naive | 90% interval coverage |
-|---|---|---|---|---|---|---|---|
-| 1 | 60,853 | 76,579 | 55,555 | 73,875 | `drift` | 0.087 | 0.9 |
-| 2 | 71,445 | 91,213 | 65,899 | 87,332 | `drift` | 0.078 | 0.9 |
-| 3 | 75,601 | 95,493 | 73,190 | 86,082 | `drift` | 0.032 | 0.897 |
-| 4 | 87,239 | 107,302 | 82,415 | — | `drift` | 0.055 | 0.89 |
-| 5 | 92,525 | 115,104 | 71,352 | — | `drift` | 0.229 | 0.862 |
+| Horizon | `seasonal_naive` RMSE | `historical_mean` RMSE | `drift` RMSE | `damped_trend` RMSE | `pooled_ridge` RMSE | `ensemble` RMSE | Selected | Skill vs naive | Coverage before → after calibration | Widening |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 60,853 | 76,579 | 55,555 | 67,475 | 73,875 | 66,260 | `drift` | 0.087 | 0.9 → 0.908 | ×1 |
+| 2 | 71,445 | 91,213 | 65,899 | 81,681 | 87,332 | 76,999 | `drift` | 0.078 | 0.9 → 0.911 | ×1 |
+| 3 | 75,601 | 95,493 | 73,190 | 85,105 | 86,082 | 79,557 | `drift` | 0.032 | 0.897 → 0.913 | ×1.1 |
+| 4 | 87,239 | 107,302 | 82,415 | 98,174 | — | 87,824 | `drift` | 0.055 | 0.89 → 0.911 | ×1.1 |
+| 5 | 92,525 | 115,104 | 71,352 | 69,293 | — | 78,848 | `damped_trend` | 0.251 | 0.754 → 0.902 | ×1.4 |
 
 ## M2.vacancies — Vacancies by region × occupation
 
 Target `vacancy_count` on a log scale. rolling origin 2019–2024, horizons 1–5; a candidate never sees data after its origin. 2,240 backtest forecasts per candidate.
 
-| Horizon | `seasonal_naive` RMSE | `historical_mean` RMSE | `drift` RMSE | `pooled_ridge` RMSE | Selected | Skill vs naive | 90% interval coverage |
-|---|---|---|---|---|---|---|---|
-| 1 | 77.1 | 100 | 84.4 | 88.9 | `seasonal_naive` | 0 | 0.869 |
-| 2 | 97.7 | 116 | 96.7 | 110 | `drift` | 0.01 | 0.873 |
-| 3 | 104 | 128 | 118 | 97.7 | `pooled_ridge` | 0.065 | 0.71 |
-| 4 | 116 | 141 | 157 | — | `seasonal_naive` | 0 | 0.801 |
-| 5 | 152 | 154 | 250 | — | `seasonal_naive` | 0 | 0.402 |
+| Horizon | `seasonal_naive` RMSE | `historical_mean` RMSE | `drift` RMSE | `damped_trend` RMSE | `pooled_ridge` RMSE | `ensemble` RMSE | Selected | Skill vs naive | Coverage before → after calibration | Widening |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 77.1 | 100 | 84.4 | 87.4 | 88.7 | 81.6 | `seasonal_naive` | 0 | 0.869 → 0.894 | ×1.85 |
+| 2 | 97.7 | 116 | 96.7 | 106 | 110 | 97.2 | `drift` | 0.01 | 0.873 → 0.916 | ×1.1 |
+| 3 | 104 | 128 | 118 | 109 | 98.1 | 101 | `pooled_ridge` | 0.061 | 0.705 → 0.902 | ×2.85 |
+| 4 | 116 | 141 | 157 | 115 | — | 109 | `ensemble` | 0.063 | 0.78 → 0.961 | ×1.55 |
+| 5 | 152 | 154 | 250 | 168 | — | 152 | `seasonal_naive` | 0 | 0.402 → 0.906 | ×2.7 |
 
 ## M2.skill_shortages — Skill-shortage index by field (0–1)
 
 Target `skill_shortage_index` on a level scale. rolling origin 2019–2024, horizons 1–5; a candidate never sees data after its origin. 160 backtest forecasts per candidate.
 
-| Horizon | `seasonal_naive` RMSE | `historical_mean` RMSE | `drift` RMSE | `pooled_ridge` RMSE | Selected | Skill vs naive | 90% interval coverage |
-|---|---|---|---|---|---|---|---|
-| 1 | 0.0405 | 0.0585 | 0.0497 | 0.0394 | `pooled_ridge` | 0.028 | 0.825 |
-| 2 | 0.055 | 0.0683 | 0.0665 | 0.0525 | `pooled_ridge` | 0.046 | 0.75 |
-| 3 | 0.0633 | 0.0742 | 0.0826 | 0.0673 | `seasonal_naive` | 0 | 0.875 |
-| 4 | 0.0721 | 0.0797 | 0.0993 | — | `seasonal_naive` | 0 | 0.792 |
-| 5 | 0.076 | 0.0821 | 0.122 | — | `seasonal_naive` | 0 | — |
+| Horizon | `seasonal_naive` RMSE | `historical_mean` RMSE | `drift` RMSE | `damped_trend` RMSE | `pooled_ridge` RMSE | `ensemble` RMSE | Selected | Skill vs naive | Coverage before → after calibration | Widening |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0.0405 | 0.0585 | 0.0497 | 0.0437 | 0.0394 | 0.0414 | `pooled_ridge` | 0.028 | 0.825 → 0.95 | ×1.05 |
+| 2 | 0.055 | 0.0683 | 0.0665 | 0.0622 | 0.0525 | 0.056 | `pooled_ridge` | 0.046 | 0.75 → 0.75 | ×1.25 |
+| 3 | 0.0633 | 0.0742 | 0.0826 | 0.0748 | 0.0673 | 0.0657 | `seasonal_naive` | 0 | 0.875 → 0.906 | ×1.15 |
+| 4 | 0.0721 | 0.0797 | 0.0993 | 0.0828 | — | 0.0743 | `seasonal_naive` | 0 | 0.792 → 0.792 | ×1.35 |
+| 5 | 0.076 | 0.0821 | 0.122 | 0.093 | — | 0.0814 | `seasonal_naive` | 0 | — → — | ×1 |
 
 ## Derived targets
 

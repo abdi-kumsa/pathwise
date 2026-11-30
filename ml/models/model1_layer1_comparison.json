@@ -7,7 +7,9 @@
     "seasonal_naive",
     "historical_mean",
     "drift",
-    "pooled_ridge"
+    "damped_trend",
+    "pooled_ridge",
+    "ensemble"
   ],
   "baselines": [
     "seasonal_naive",
@@ -28,22 +30,56 @@
       "rmse": 1684.0188,
       "mae": 910.2647
     },
+    "damped_trend": {
+      "rmse": 1513.1365,
+      "mae": 805.7713
+    },
     "pooled_ridge": {
       "rmse": 2060.2934,
       "mae": 798.5522
+    },
+    "ensemble": {
+      "rmse": 1279.7478,
+      "mae": 654.2823
     }
   },
   "by_horizon": {
     "1": {
+      "damped_trend": {
+        "rmse": 1513.1365,
+        "mae": 805.7713,
+        "mape": 30.3248,
+        "n": 742,
+        "origins": 6,
+        "coverage": 0.908,
+        "coverage_n": 742,
+        "coverage_uncalibrated": 0.77,
+        "interval_scale": 1.4,
+        "skill_vs_naive": -0.39
+      },
       "drift": {
         "rmse": 1684.0188,
         "mae": 910.2647,
         "mape": 35.0884,
         "n": 742,
         "origins": 6,
-        "coverage": 0.836,
+        "coverage": 1.0,
         "coverage_n": 742,
+        "coverage_uncalibrated": 0.836,
+        "interval_scale": 1.1,
         "skill_vs_naive": -0.547
+      },
+      "ensemble": {
+        "rmse": 1279.7478,
+        "mae": 654.2823,
+        "mape": 24.4262,
+        "n": 742,
+        "origins": 6,
+        "coverage": 0.871,
+        "coverage_n": 742,
+        "coverage_uncalibrated": 0.782,
+        "interval_scale": 1.55,
+        "skill_vs_naive": -0.175
       },
       "historical_mean": {
         "rmse": 1857.6176,
@@ -51,8 +87,10 @@
         "mape": 38.2736,
         "n": 742,
         "origins": 6,
-        "coverage": 0.836,
+        "coverage": 0.889,
         "coverage_n": 742,
+        "coverage_uncalibrated": 0.836,
+        "interval_scale": 1.25,
         "skill_vs_naive": -0.706
       },
       "pooled_ridge": {
@@ -61,8 +99,10 @@
         "mape": 28.3764,
         "n": 742,
         "origins": 6,
-        "coverage": 0.713,
+        "coverage": 0.889,
         "coverage_n": 742,
+        "coverage_uncalibrated": 0.713,
+        "interval_scale": 2.3,
         "skill_vs_naive": -0.892
       },
       "seasonal_naive": {
@@ -71,21 +111,49 @@
         "mape": 22.8828,
         "n": 742,
         "origins": 6,
-        "coverage": 0.788,
+        "coverage": 0.964,
         "coverage_n": 742,
+        "coverage_uncalibrated": 0.788,
+        "interval_scale": 1.3,
         "skill_vs_naive": 0.0
       }
     },
     "2": {
+      "damped_trend": {
+        "rmse": 3246.6626,
+        "mae": 1790.744,
+        "mape": 68.1689,
+        "n": 613,
+        "origins": 5,
+        "coverage": 0.874,
+        "coverage_n": 613,
+        "coverage_uncalibrated": 0.768,
+        "interval_scale": 1.2,
+        "skill_vs_naive": -0.66
+      },
       "drift": {
         "rmse": 2517.1464,
         "mae": 1470.0133,
         "mape": 54.3137,
         "n": 613,
         "origins": 5,
-        "coverage": 0.744,
+        "coverage": 0.902,
         "coverage_n": 613,
+        "coverage_uncalibrated": 0.744,
+        "interval_scale": 1.45,
         "skill_vs_naive": -0.287
+      },
+      "ensemble": {
+        "rmse": 3555.2774,
+        "mae": 1962.2284,
+        "mape": 74.5983,
+        "n": 613,
+        "origins": 5,
+        "coverage": 0.943,
+        "coverage_n": 613,
+        "coverage_uncalibrated": 0.768,
+        "interval_scale": 1.25,
+        "skill_vs_naive": -0.817
       },
       "historical_mean": {
         "rmse": 2203.7367,
@@ -93,19 +161,23 @@
         "mape": 46.6457,
         "n": 613,
         "origins": 5,
-        "coverage": 0.821,
+        "coverage": 0.928,
         "coverage_n": 613,
+        "coverage_uncalibrated": 0.821,
+        "interval_scale": 1.3,
         "skill_vs_naive": -0.126
       },
       "pooled_ridge": {
-        "rmse": 15736.4169,
-        "mae": 7035.8587,
-        "mape": 257.6557,
+        "rmse": 9007.8997,
+        "mae": 4835.6536,
+        "mape": 183.0035,
         "n": 484,
         "origins": 4,
-        "coverage": 0.643,
+        "coverage": 0.769,
         "coverage_n": 484,
-        "skill_vs_naive": -7.044
+        "coverage_uncalibrated": 0.694,
+        "interval_scale": 1.65,
+        "skill_vs_naive": -3.604
       },
       "seasonal_naive": {
         "rmse": 1956.3467,
@@ -113,21 +185,49 @@
         "mape": 42.7751,
         "n": 613,
         "origins": 5,
-        "coverage": 0.772,
+        "coverage": 0.897,
         "coverage_n": 613,
+        "coverage_uncalibrated": 0.772,
+        "interval_scale": 1.4,
         "skill_vs_naive": 0.0
       }
     },
     "3": {
+      "damped_trend": {
+        "rmse": 4285.5032,
+        "mae": 2351.889,
+        "mape": 85.383,
+        "n": 484,
+        "origins": 4,
+        "coverage": 1.0,
+        "coverage_n": 484,
+        "coverage_uncalibrated": 0.688,
+        "interval_scale": 1.5,
+        "skill_vs_naive": -0.798
+      },
       "drift": {
         "rmse": 2780.9325,
         "mae": 1599.4961,
         "mape": 54.4133,
         "n": 484,
         "origins": 4,
-        "coverage": 0.7,
+        "coverage": 1.0,
         "coverage_n": 484,
+        "coverage_uncalibrated": 0.7,
+        "interval_scale": 1.65,
         "skill_vs_naive": -0.167
+      },
+      "ensemble": {
+        "rmse": 4164.6569,
+        "mae": 2256.7594,
+        "mape": 81.328,
+        "n": 484,
+        "origins": 4,
+        "coverage": 1.0,
+        "coverage_n": 484,
+        "coverage_uncalibrated": 0.655,
+        "interval_scale": 1.75,
+        "skill_vs_naive": -0.748
       },
       "historical_mean": {
         "rmse": 2458.947,
@@ -135,19 +235,23 @@
         "mape": 50.1207,
         "n": 484,
         "origins": 4,
-        "coverage": 0.779,
+        "coverage": 0.981,
         "coverage_n": 484,
+        "coverage_uncalibrated": 0.779,
+        "interval_scale": 1.25,
         "skill_vs_naive": -0.032
       },
       "pooled_ridge": {
-        "rmse": 12495.941,
-        "mae": 5985.628,
-        "mape": 251.7034,
+        "rmse": 11948.566,
+        "mae": 5812.1397,
+        "mape": 243.9671,
         "n": 258,
         "origins": 2,
-        "coverage": 0.508,
+        "coverage": 0.57,
         "coverage_n": 258,
-        "skill_vs_naive": -4.244
+        "coverage_uncalibrated": 0.508,
+        "interval_scale": 3.0,
+        "skill_vs_naive": -4.014
       },
       "seasonal_naive": {
         "rmse": 2383.0785,
@@ -155,21 +259,49 @@
         "mape": 46.2133,
         "n": 484,
         "origins": 4,
-        "coverage": 0.669,
+        "coverage": 1.0,
         "coverage_n": 484,
+        "coverage_uncalibrated": 0.669,
+        "interval_scale": 1.55,
         "skill_vs_naive": 0.0
       }
     },
     "4": {
+      "damped_trend": {
+        "rmse": 2403.4883,
+        "mae": 1521.3602,
+        "mape": 57.1627,
+        "n": 371,
+        "origins": 3,
+        "coverage": 0.984,
+        "coverage_n": 371,
+        "coverage_uncalibrated": 0.585,
+        "interval_scale": 1.5,
+        "skill_vs_naive": -0.262
+      },
       "drift": {
         "rmse": 1826.3167,
         "mae": 1145.0543,
         "mape": 42.4456,
         "n": 371,
         "origins": 3,
-        "coverage": 0.642,
+        "coverage": 0.992,
         "coverage_n": 371,
+        "coverage_uncalibrated": 0.642,
+        "interval_scale": 1.4,
         "skill_vs_naive": 0.041
+      },
+      "ensemble": {
+        "rmse": 1973.3964,
+        "mae": 1266.7504,
+        "mape": 46.0017,
+        "n": 371,
+        "origins": 3,
+        "coverage": 0.908,
+        "coverage_n": 371,
+        "coverage_uncalibrated": 0.596,
+        "interval_scale": 1.4,
+        "skill_vs_naive": -0.036
       },
       "historical_mean": {
         "rmse": 2147.5265,
@@ -177,8 +309,10 @@
         "mape": 50.3361,
         "n": 371,
         "origins": 3,
-        "coverage": 0.73,
+        "coverage": 0.911,
         "coverage_n": 371,
+        "coverage_uncalibrated": 0.73,
+        "interval_scale": 1.45,
         "skill_vs_naive": -0.128
       },
       "seasonal_naive": {
@@ -187,21 +321,49 @@
         "mape": 41.9246,
         "n": 371,
         "origins": 3,
-        "coverage": 0.625,
+        "coverage": 0.992,
         "coverage_n": 371,
+        "coverage_uncalibrated": 0.625,
+        "interval_scale": 1.4,
         "skill_vs_naive": 0.0
       }
     },
     "5": {
+      "damped_trend": {
+        "rmse": 1217.8592,
+        "mae": 833.3302,
+        "mape": 36.4778,
+        "n": 258,
+        "origins": 2,
+        "coverage": 0.922,
+        "coverage_n": 258,
+        "coverage_uncalibrated": 0.86,
+        "interval_scale": 1.15,
+        "skill_vs_naive": 0.192
+      },
       "drift": {
         "rmse": 1052.4515,
         "mae": 719.4979,
         "mape": 34.2465,
         "n": 258,
         "origins": 2,
-        "coverage": 0.849,
+        "coverage": 0.911,
         "coverage_n": 258,
+        "coverage_uncalibrated": 0.849,
+        "interval_scale": 1.15,
         "skill_vs_naive": 0.301
+      },
+      "ensemble": {
+        "rmse": 1361.5907,
+        "mae": 937.3419,
+        "mape": 39.2934,
+        "n": 258,
+        "origins": 2,
+        "coverage": 0.93,
+        "coverage_n": 258,
+        "coverage_uncalibrated": 0.822,
+        "interval_scale": 1.25,
+        "skill_vs_naive": 0.096
       },
       "historical_mean": {
         "rmse": 1690.4469,
@@ -209,8 +371,10 @@
         "mape": 47.5596,
         "n": 258,
         "origins": 2,
-        "coverage": 0.845,
+        "coverage": 0.907,
         "coverage_n": 258,
+        "coverage_uncalibrated": 0.845,
+        "interval_scale": 1.15,
         "skill_vs_naive": -0.122
       },
       "seasonal_naive": {
@@ -219,8 +383,10 @@
         "mape": 42.588,
         "n": 258,
         "origins": 2,
-        "coverage": 0.81,
+        "coverage": 0.922,
         "coverage_n": 258,
+        "coverage_uncalibrated": 0.81,
+        "interval_scale": 1.3,
         "skill_vs_naive": 0.0
       }
     }
@@ -235,8 +401,8 @@
   "selected_for_request_path": "lowest backtest RMSE at each horizon: h1 seasonal_naive, h2 seasonal_naive, h3 seasonal_naive, h4 drift, h5 drift",
   "interval": {
     "level": 0.9,
-    "method": "empirical 5th/95th percentile of the selected candidate's backtest residuals",
-    "coverage_method": "leave-one-origin-out"
+    "method": "empirical 5th/95th percentile of the selected candidate's backtest residuals, widened around the median by the smallest factor giving 90% leave-one-origin-out coverage",
+    "coverage_method": "nested leave-one-origin-out (factor chosen without the scored year)"
   },
   "not_compared": [
     "US LSTM (ml/models/enrollment_lstm.keras) \u2014 univariate US enrollment path",

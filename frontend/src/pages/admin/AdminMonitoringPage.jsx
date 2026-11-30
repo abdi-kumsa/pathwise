@@ -8,8 +8,9 @@ import LoadingSpinner from '../../components/LoadingSpinner'
 import ErrorBanner from '../../components/ErrorBanner'
 import EmptyState from '../../components/EmptyState'
 import DataNote from '../../components/DataNote'
+import ModelEvidence from '../../components/ModelEvidence'
 import useFetch from '../../hooks/useFetch'
-import { getDrift } from '../../api/admin'
+import { getDrift, getModelComparison } from '../../api/admin'
 import client from '../../api/client'
 import {
   SERIES, axisProps, gridProps, tooltipProps, fmtNum,
@@ -53,8 +54,8 @@ function DriftTable({ report }) {
 
 export default function AdminMonitoringPage() {
   const { data, loading, error, refetch } = useFetch(() =>
-    Promise.all([getDrift(), getPredictions(50)])
-      .then(([drift, predictions]) => ({ drift, predictions }))
+    Promise.all([getDrift(), getPredictions(50), getModelComparison().catch(() => null)])
+      .then(([drift, predictions, comparison]) => ({ drift, predictions, comparison }))
   )
 
   const drift = data?.drift
@@ -108,6 +109,18 @@ export default function AdminMonitoringPage() {
               icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 6 9 17l-5-5"/></svg>}
             />
           </div>
+
+          {data?.comparison?.targets?.length > 0 && (
+            <div className="panel" style={{ marginBottom: 20 }}>
+              <p className="panel-title">How each forecast is chosen</p>
+              <p className="panel-sub">
+                Six methods are tested on every past year from 2019, each using only the data before
+                that year. At each horizon the platform uses the one with the smallest error, and the
+                90% range is widened until it holds the actual value nine times in ten.
+              </p>
+              <ModelEvidence comparison={data.comparison} />
+            </div>
+          )}
 
           <div className="panel" style={{ marginBottom: 20 }}>
             <p className="panel-title">Recommendation</p>

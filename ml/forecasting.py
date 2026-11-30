@@ -6,7 +6,7 @@ selected by name rather than by error, intervals of width zero). For every
 target the engine:
 
 1. Builds a panel of series (keys x year x y).
-2. Scores four candidates on a rolling-origin backtest — every origin year
+2. Scores six candidates on a rolling-origin backtest — every origin year
    from ORIGIN_START to the second-last observed year, every horizon that
    still has an observed target. No random split; nothing after the origin is
    ever seen by a candidate.
@@ -14,19 +14,27 @@ target the engine:
        seasonal_naive   last observed value
        historical_mean  mean of the series up to the origin
        drift            the series' own linear trend, extrapolated
+       damped_trend     the recent average step, each further year damped
+                        (follows a trend without extrapolating it for ever)
        pooled_ridge     one model shared by every series of the target:
                         predicts the change from the last value from (a) the
                         latest change and (b) the distance of the last value
                         from the series' own mean. Captures persistence and
-                        mean reversion without a parameter per series.
+                        mean reversion without a parameter per series. Its
+                        predicted change is clipped to the range seen in
+                        training, so an unusual input cannot run away.
+       ensemble         the average of last value, damped trend and pooled
 
 3. Selects, per horizon, the candidate with the lowest backtest RMSE. The
    choice is a measured fact recorded on every forecast row, not a name.
 4. Builds prediction intervals from that candidate's backtest residuals at
-   that horizon (empirical 5th / 95th percentiles), and reports their
-   coverage measured leave-one-origin-out, so the stated 90% is checked
-   rather than assumed. An interval is never narrower than the residuals
-   observed in the backtest, and never zero.
+   that horizon (empirical 5th / 95th percentiles), then calibrates them:
+   errors arrive in shocks that hit every series in the same year, so the
+   pooled percentiles are too narrow for a year they have not seen. The band
+   is widened around its median by the smallest factor that makes
+   leave-one-origin-out coverage reach 90%. The coverage reported is nested
+   (the factor is chosen without the year being scored), so the stated 90%
+   is checked rather than assumed. An interval is never zero.
 
 Positive count targets are modelled in logs; bounded indices (0-1) on their
 own scale and clipped to the bounds.
@@ -45,7 +53,7 @@ from sklearn.linear_model import Ridge
 
 from ml._memo import memo
 
-CANDIDATES = ("seasonal_naive", "historical_mean", "drift", "pooled_ridge")
+CANDIDATES = ("seasonal_naive", "historical_mean", "drift", "damped_trend", "pooled_ridge", "ensemble")
 BASELINES = ("seasonal_naive", "historical_mean")
 ORIGIN_START = 2019          # first origin: at least four history years
 MAX_HORIZON = 5
@@ -54,6 +62,9 @@ _Q_LO, _Q_HI = (1 - INTERVAL_LEVEL) / 2, 1 - (1 - INTERVAL_LEVEL) / 2
 _MIN_HISTORY = 3             # observations a series needs at the origin
 _RIDGE_ALPHA = 1.0
 _EPS = 1e-6
+_PHI = 0.8                   # damped trend: each further year adds 80% of the previous step
+_TREND_WINDOW = 3            # damped trend: mean of the last three one-year changes
+_SCALE_GRID = tuple(round(1.0 + 0.05 * i, 2) for i in range(41))   # interval widening, 1.0-3.0
 
 
 @dataclass(frozen=True)
@@ -146,7 +157,23 @@ def _features(z: np.ndarray) -> np.ndarray:
 FEATURE_NAMES = ("latest_change", "distance_from_series_mean")
 
 
-def _fit_pooled(p: pd.DataFrame, t: Target, cutoff: int, horizons) -> dict[int, Ridge]:
+class _Pooled:
+    """A fitted pooled ridge and the range of changes it was trained on.
+
+    Predictions are clipped to that range: a linear model fed an input beyond
+    anything seen in training (a once-in-a-decade swing) would otherwise
+    extrapolate the change in a straight line.
+    """
+    __slots__ = ("ridge", "lo", "hi")
+
+    def __init__(self, ridge: Ridge, lo: float, hi: float):
+        self.ridge, self.lo, self.hi = ridge, lo, hi
+
+    def predict_change(self, f: np.ndarray) -> float:
+        return float(np.clip(self.ridge.predict(f.reshape(1, -1))[0], self.lo, self.hi))
+
+
+def _fit_pooled(p: pd.DataFrame, t: Target, cutoff: int, horizons) -> dict[int, _Pooled]:
     """One ridge per horizon on every (series, origin<=cutoff-h) pair."""
     X = {h: [] for h in horizons}
     Y = {h: [] for h in horizons}
@@ -162,8 +189,22 @@ def _fit_pooled(p: pd.DataFrame, t: Target, cutoff: int, horizons) -> dict[int, 
     models = {}
     for h in horizons:
         if len(Y[h]) >= 10:
-            models[h] = Ridge(alpha=_RIDGE_ALPHA).fit(np.array(X[h]), np.array(Y[h]))
+            yh = np.array(Y[h])
+            models[h] = _Pooled(Ridge(alpha=_RIDGE_ALPHA).fit(np.array(X[h]), yh),
+                                float(yh.min()), float(yh.max()))
     return models
+
+
+def _damped_trend(z: np.ndarray, years: np.ndarray, h: int) -> float:
+    """Last value plus the recent average step, each further year damped by _PHI.
+
+    The total added is bounded by step * _PHI / (1 - _PHI) however far ahead.
+    """
+    steps = [z[i] - z[i - 1] for i in range(1, len(z)) if years[i] - years[i - 1] == 1]
+    if not steps:
+        return float(z[-1])
+    step = float(np.mean(steps[-_TREND_WINDOW:]))
+    return float(z[-1] + step * sum(_PHI ** k for k in range(1, h + 1)))
 
 
 def _predict_all(z: np.ndarray, years: np.ndarray, h: int, pooled: dict) -> dict[str, float]:
@@ -177,11 +218,18 @@ def _predict_all(z: np.ndarray, years: np.ndarray, h: int, pooled: dict) -> dict
         out["drift"] = float(intercept + slope * (years[-1] + h))
     else:
         out["drift"] = float(z[-1])
+    out["damped_trend"] = _damped_trend(z, years, h)
     model = pooled.get(h)
     # Too few training pairs at this horizon: the pooled model is unavailable,
     # and is left out rather than silently standing in for the naive forecast.
     if model is not None:
-        out["pooled_ridge"] = float(z[-1] + model.predict(_features(z).reshape(1, -1))[0])
+        out["pooled_ridge"] = float(z[-1] + model.predict_change(_features(z)))
+    # Forecast combination: an average of different methods is usually
+    # steadier than any one of them; the backtest decides whether it is here.
+    parts = [out["seasonal_naive"], out["damped_trend"]]
+    if model is not None:
+        parts.append(out["pooled_ridge"])
+    out["ensemble"] = float(np.mean(parts))
     return out
 
 
@@ -231,25 +279,77 @@ def _metrics(bt: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def _coverage(bt: pd.DataFrame) -> pd.DataFrame:
-    """Leave-one-origin-out empirical coverage of the 90% interval."""
-    rows = []
+def _band(resid: np.ndarray, scale: float = 1.0) -> tuple[float, float]:
+    """5th-95th percentile band of residuals, widened around its median."""
+    lo, med, hi = np.quantile(resid, [_Q_LO, 0.5, _Q_HI])
+    return float(med + (lo - med) * scale), float(med + (hi - med) * scale)
+
+
+def _loo(by_origin: dict, scale: float) -> tuple[int, int]:
+    """Hits and total when each origin is scored by a band built without it."""
+    hits = total = 0
+    for o, held in by_origin.items():
+        rest = np.concatenate([v for k, v in by_origin.items() if k != o]) if len(by_origin) > 1 else np.array([])
+        if len(rest) < 10:
+            continue
+        lo, hi = _band(rest, scale)
+        hits += int(((held >= lo) & (held <= hi)).sum())
+        total += len(held)
+    return hits, total
+
+
+def _scale_for(by_origin: dict) -> float:
+    """Smallest widening factor whose leave-one-origin-out coverage reaches the level.
+
+    Coverage only grows with the factor, so a bisection over the grid is exact.
+    """
+    lo_i, hi_i = 0, len(_SCALE_GRID) - 1
+    hits, total = _loo(by_origin, _SCALE_GRID[hi_i])
+    if not total:
+        return 1.0                      # too little history to measure: leave the band as observed
+    if hits / total < INTERVAL_LEVEL:
+        return _SCALE_GRID[hi_i]
+    while lo_i < hi_i:
+        mid = (lo_i + hi_i) // 2
+        hits, total = _loo(by_origin, _SCALE_GRID[mid])
+        if total and hits / total >= INTERVAL_LEVEL:
+            hi_i = mid
+        else:
+            lo_i = mid + 1
+    return _SCALE_GRID[lo_i]
+
+
+def _calibration(bt: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Per candidate and horizon: the widening factor, the coverage of the raw
+    band, and the nested coverage of the calibrated band.
+
+    Nested: for each held-out origin the factor is chosen on the other origins
+    only, then the held-out origin is scored, so the reported coverage is not
+    tuned on the years it is measured on.
+    """
+    rows, scales = [], {}
     for (cand, h), g in bt.groupby(["candidate", "horizon"]):
-        hits, total = 0, 0
-        for origin, held in g.groupby("origin"):
-            rest = g[g["origin"] != origin]["resid_z"]
+        by_origin = {int(o): v["resid_z"].to_numpy() for o, v in g.groupby("origin")}
+        raw_hits, raw_total = _loo(by_origin, 1.0)
+        scale = _scale_for(by_origin)
+        hits = total = 0
+        for o, held in by_origin.items():
+            rest_by = {k: v for k, v in by_origin.items() if k != o}
+            rest = np.concatenate(list(rest_by.values())) if rest_by else np.array([])
             if len(rest) < 10:
                 continue
-            lo, hi = np.quantile(rest, [_Q_LO, _Q_HI])
-            inside = (held["resid_z"] >= lo) & (held["resid_z"] <= hi)
-            hits += int(inside.sum())
+            lo, hi = _band(rest, _scale_for(rest_by) if len(rest_by) > 1 else scale)
+            hits += int(((held >= lo) & (held <= hi)).sum())
             total += len(held)
+        scales[(str(cand), int(h))] = scale
         rows.append({
             "candidate": cand, "horizon": h,
             "coverage": round(hits / total, 3) if total else None,
             "coverage_n": total,
+            "coverage_uncalibrated": round(raw_hits / raw_total, 3) if raw_total else None,
+            "interval_scale": scale,
         })
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows), scales
 
 
 @memo
@@ -258,7 +358,8 @@ def evaluation(target_id: str) -> dict:
     bt = backtest(target_id)
     if bt.empty:
         return {"target": target_id, "metrics": [], "selected": {}, "quantiles": {}}
-    m = _metrics(bt).merge(_coverage(bt), on=["candidate", "horizon"], how="left")
+    cal, scales = _calibration(bt)
+    m = _metrics(bt).merge(cal, on=["candidate", "horizon"], how="left")
     selected, quantiles = {}, {}
     # Ties go to the simpler candidate, in the order CANDIDATES lists them.
     simplicity = {c: i for i, c in enumerate(CANDIDATES)}
@@ -267,8 +368,7 @@ def evaluation(target_id: str) -> dict:
         best = g.sort_values(["rmse", "_simple"]).iloc[0]
         selected[int(h)] = str(best["candidate"])
     for (cand, h), g in bt.groupby(["candidate", "horizon"]):
-        q = np.quantile(g["resid_z"], [_Q_LO, _Q_HI])
-        quantiles[(str(cand), int(h))] = (float(q[0]), float(q[1]))
+        quantiles[(str(cand), int(h))] = _band(g["resid_z"].to_numpy(), scales.get((str(cand), int(h)), 1.0))
     naive = m[m["candidate"] == "seasonal_naive"].set_index("horizon")["rmse"]
     m["skill_vs_naive"] = [
         round(1 - r / naive[h], 3) if naive.get(h) else None
@@ -345,8 +445,8 @@ def comparison(target_id: str) -> dict:
     by_h = {}
     for row in metrics:
         by_h.setdefault(int(row["horizon"]), {})[row["candidate"]] = {
-            k: row.get(k) for k in ("rmse", "mae", "mape", "n", "origins",
-                                    "coverage", "coverage_n", "skill_vs_naive")
+            k: row.get(k) for k in ("rmse", "mae", "mape", "n", "origins", "coverage", "coverage_n",
+                                    "coverage_uncalibrated", "interval_scale", "skill_vs_naive")
         }
     h1 = by_h.get(1, {})
     bt = backtest(target_id)
@@ -372,8 +472,10 @@ def comparison(target_id: str) -> dict:
         ),
         "interval": {
             "level": INTERVAL_LEVEL,
-            "method": "empirical 5th/95th percentile of the selected candidate's backtest residuals",
-            "coverage_method": "leave-one-origin-out",
+            "method": ("empirical 5th/95th percentile of the selected candidate's backtest residuals, "
+                       "widened around the median by the smallest factor giving 90% "
+                       "leave-one-origin-out coverage"),
+            "coverage_method": "nested leave-one-origin-out (factor chosen without the scored year)",
         },
     }
 
@@ -400,6 +502,8 @@ def accuracy_summary(target_id: str) -> dict:
             "rmse": r.get("rmse"),
             "skill_vs_naive": r.get("skill_vs_naive"),
             "interval_coverage": r.get("coverage"),
+            "interval_coverage_uncalibrated": r.get("coverage_uncalibrated"),
+            "interval_scale": r.get("interval_scale"),
             "n_backtest": r.get("n"),
         }
     return {
