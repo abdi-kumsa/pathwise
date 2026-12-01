@@ -9,21 +9,53 @@ verified; both build from the `main` branch of `abdi-kumsa/pathwise`.
 | Piece | AletCloud resource | Source | Public address |
 |---|---|---|---|
 | React frontend | app `pathwise-web` (static, Vite) | `frontend/` on `main` | https://pathwise-et.com (and www) |
-| FastAPI backend | app `pathwise-api` (Dockerfile) | repo root `Dockerfile` on `main` | https://api.pathwise-et.com |
+| FastAPI backend | app `pathwise-backend` (Dockerfile, project `pathwise-api`) | repo root `Dockerfile` on `main` | https://api.pathwise-et.com |
 | PostgreSQL | managed database `pathwise-db` | AletCloud-managed, private | not public |
 | DNS | domain `pathwise-et.com` | AletCloud zone editor | — |
 
-All three live in the hosting project `pathwise`. TLS certificates are issued
-and renewed by the platform.
+The frontend and the database live in the hosting project `pathwise`; the API
+has its own project, `pathwise-api`, because apps that share a project share
+one domain routed by path, and the API is served on its own hostname instead.
+TLS certificates are issued and renewed by the platform.
+
+The API was created through the MCP with the framework hint `PYTHON`; the
+repository Dockerfile then takes precedence over stack detection. An app
+created with no hint is treated as a static site and never builds the
+Dockerfile.
+
+On first start against an empty database the log shows `Startup seed failed:
+No module named 'load_to_db'`. That seed fills the four leftover US tables
+from `data/*.csv`, which the image does not ship; nothing on the Ethiopia
+request path reads them, so the message is expected.
 
 The backend image is built from the repository root so that `ml/`,
 `data/ethiopia/` and `docs/spec/` sit beside `backend/`, which is how the
 services resolve them. The frontend build reads `frontend/.env.production`
 for the API origin; the same variable set on the app overrides it.
 
+## Domain and DNS
+
+pathwise-et.com is registered at AletCloud, so its zone is edited in the
+AletCloud console (Domains → pathwise-et.com → DNS) or with the MCP DNS tools
+[`getDnsRecords`, `addDnsRecord`, `updateDnsRecord`]. The hosting edge is
+**196.190.212.130**; every hosted app resolves to it and the edge routes by
+hostname.
+
+| Host | Type | Value | Purpose |
+|---|---|---|---|
+| `@` | A | 196.190.212.130 | frontend (written at registration) |
+| `www` | CNAME | pathwise-et.com | frontend |
+| `api` | A | 196.190.212.130 | API (added 1 Dec 2026) |
+
+The registrar rejects TTLs under 7200 seconds. Each app has its custom
+hostname set in its settings (console → app → Domains) [`configureAppDomain`];
+that step does not write DNS records. Certificates are issued by Let's
+Encrypt once the record resolves (re-checked every ten minutes) and renewed
+automatically. HTTP is redirected to HTTPS at the edge.
+
 ## Secrets
 
-Set as environment variables on `pathwise-api` only. None of them are in git.
+Set as environment variables on `pathwise-backend` only. None of them are in git.
 
 | Variable | Where it comes from |
 |---|---|
@@ -42,8 +74,11 @@ Everything below can be done in the AletCloud console (App hosting →
 project `pathwise`) or through the AletCloud MCP tools from Claude Code in
 this folder. The MCP tool names are given in brackets.
 
-**Deploy.** Merge to `main`. Every push to `main` rebuilds and releases both
-apps; the old version keeps serving until the new one passes its health check.
+**Deploy.** Merge to `main`. With GitHub authorised in the AletCloud console
+(App hosting → Connect GitHub, once per account) every push to `main` rebuilds
+and releases both apps; the old version keeps serving until the new one passes
+its health check. Until GitHub is authorised, pushes do not trigger builds and
+each deploy is a manual *Redeploy*.
 To force a rebuild without a commit: console → app → *Redeploy*
 [`redeployApp`].
 
@@ -90,7 +125,7 @@ one, which **replaces** the current contents, so take a manual backup first.
 Apps and the database are billed by the minute against a monthly price and
 draw from the one wallet (console → Billing) [`getBalance`, `getUsage`]. If
 the API runs out of memory (restarts in the logs, 502s under load), move
-`pathwise-api` up one plan in the console; the database resizes the same way
+`pathwise-backend` up one plan in the console; the database resizes the same way
 and keeps its host and credentials.
 
 ## Local production rehearsal
