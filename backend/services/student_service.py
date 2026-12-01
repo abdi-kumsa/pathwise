@@ -218,3 +218,112 @@ def opportunities(field: str | None, program: str | None) -> dict:
             "This feed is assembled from the simulated finance and vacancy tables."
         ),
     }
+
+
+# ── What should I study? (student enters exam score and stream) ───────────────
+
+STUDY_WEIGHTS = {"employment": 0.35, "job_outlook": 0.25, "pay": 0.20, "competition": 0.10, "near_home": 0.10}
+_OUTLOOK_SCORE = {"shortage": 1.0, "balanced": 0.6, "oversupply": 0.2}
+PASS_MARK, REMEDIAL_MARK = 50.0, 40.0          # 2019 E.C.: remedial entry 240/600 (men), 228/600 (women)
+
+
+def study_options(stream: str, score_pct: float, region: str | None = None,
+                  interest: str | None = None, female: bool = False, top: int = 20) -> dict:
+    """Departments a student can enter with their national exam score, ranked
+    by what happens to graduates: employment, the jobs outlook for the field
+    (Model 3), pay, how crowded the department is, and distance from home.
+
+    Transparent weights (STUDY_WEIGHTS), every factor returned. Not a fit
+    classification and not a placement guarantee: placement is decided by the
+    Ministry from all applicants' scores and choices.
+    """
+    from services import _datasets as ds
+    from services import alignment_service as m3
+
+    remedial_mark = REMEDIAL_MARK - (2.0 if female else 0.0)
+    if score_pct >= PASS_MARK:
+        route = "direct"
+        route_text = "You passed the 50% mark: you can be placed directly into a degree programme."
+    elif score_pct >= remedial_mark:
+        route = "remedial"
+        route_text = ("Below the 50% pass mark but above the remedial entry mark: you would join a "
+                      "university's remedial programme first, and enter the department after passing it.")
+    else:
+        route = "not_eligible"
+        route_text = ("Below the remedial entry mark: university entry is not open this year. Options are "
+                      "TVET, a private institution's own admission, or retaking the exam.")
+
+    if route == "not_eligible":
+        return {"route": route, "route_text": route_text, "rows": [], "weights": STUDY_WEIGHTS,
+                "score_pct": score_pct, "stream": stream, "n": 0}
+    e = ds.enrollment()
+    latest = int(e["year"].max())
+    now = e[e["year"] == latest]
+    # Natural-science stream fields are the STEM-designated ones (MoE bands).
+    stem = now.groupby("field_of_study")["stem_designated"].max()
+    natural = set(stem[stem == 1].index)
+    band_fields = natural if stream == "natural" else set(now["field_of_study"]) - natural
+    now = now[now["field_of_study"].isin(band_fields)]
+    if interest:
+        now = now[now["field_of_study"] == interest]
+    o = ds.ethiopia("graduate_outcomes")
+    o = o[o["year"] == o["year"].max()]
+    pay = o.groupby(["institution", "program"])["median_earnings_etb"].median() / 12
+    gap = m3.gap(horizon=1, group=("field", "period"))
+    status = dict(zip(gap["field"], gap["status"])) if gap is not None and not gap.empty else {}
+
+    rows = []
+    for r in now.itertuples(index=False):
+        if r.enrollment_count <= 0:
+            continue                                      # not admitting this year (e.g. closed campus)
+        per_place = float(r.applications_count) / max(float(r.enrollment_count), 1.0)
+        rows.append({
+            "institution": r.institution_name, "type": r.institution_type, "region": r.institution_state,
+            "program": r.program_name, "field": r.field_of_study,
+            "employment_rate_pct": round(float(r.employment_rate_6mo_pct), 1) if pd.notna(r.employment_rate_6mo_pct) else None,
+            "median_pay_etb_month": int(round(float(pay.get((r.institution_name, r.program_name), float("nan")))))
+            if (r.institution_name, r.program_name) in pay.index else None,
+            "job_outlook": status.get(r.field_of_study, "balanced"),
+            "applicants_per_place": round(per_place, 1),
+            "competition": "high" if per_place >= 8 else "medium" if per_place >= 4 else "low",
+            "tuition_etb_year": int(r.tuition_etb) if r.institution_type == "private" and pd.notna(r.tuition_etb) else None,
+            "seats": int(r.enrollment_count),
+        })
+    if not rows:
+        return {"route": route, "route_text": route_text, "rows": [], "weights": STUDY_WEIGHTS}
+    df = pd.DataFrame(rows)
+
+    def norm(s: pd.Series) -> pd.Series:
+        s = s.astype(float)
+        lo, hi = s.min(), s.max()
+        return (s - lo) / (hi - lo) if hi > lo else s * 0 + 0.5
+
+    df["f_employment"] = norm(df["employment_rate_pct"].fillna(df["employment_rate_pct"].median()))
+    df["f_pay"] = norm(df["median_pay_etb_month"].fillna(df["median_pay_etb_month"].median()))
+    df["f_job_outlook"] = df["job_outlook"].map(_OUTLOOK_SCORE).fillna(0.6)
+    df["f_competition"] = 1 - norm(df["applicants_per_place"].clip(upper=df["applicants_per_place"].quantile(0.95)))
+    df["f_near_home"] = (df["region"] == region).astype(float) if region else 0.5
+    df["score"] = sum(df[f"f_{k}"] * w for k, w in STUDY_WEIGHTS.items()) * 100
+    df = df.sort_values("score", ascending=False).head(top)
+    out = []
+    for r in df.to_dict(orient="records"):
+        r["score"] = round(r["score"], 1)
+        out.append(r)
+    for r, (_, src) in zip(out, df.iterrows()):
+        r["factors"] = [{"factor": k, "weight": w, "points": round(float(src[f"f_{k}"]) * w * 100, 1)}
+                        for k, w in STUDY_WEIGHTS.items()]
+        for k in STUDY_WEIGHTS:
+            r.pop(f"f_{k}", None)
+    import math
+    for r in out:
+        for k, v in list(r.items()):
+            if isinstance(v, float) and not math.isfinite(v):
+                r[k] = None
+    return {
+        "route": route, "route_text": route_text, "year": latest, "stream": stream,
+        "score_pct": score_pct, "weights": STUDY_WEIGHTS, "n": len(out), "rows": out,
+        "method": ("Departments open to your stream at public and private universities, ranked by graduate "
+                   "employment (35%), the jobs outlook for the field (25%), pay (20%), how crowded the "
+                   "department is (10%) and closeness to home (10%). Placement itself is decided by the "
+                   "Ministry from every applicant's score and choices."),
+    }

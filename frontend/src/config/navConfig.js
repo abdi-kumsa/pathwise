@@ -51,6 +51,7 @@ const STUDENT = [
   {
     title: 'Your options',
     links: [
+      { to: '/student/study-options',  label: 'What should I study?',          icon: ICONS.compass },
       { to: '/student/alternatives',   label: 'Alternative fields',            icon: ICONS.route },
       { to: '/student/skill-roadmap',  label: 'Skills to add',                 icon: ICONS.check },
       { to: '/student/pathways',       label: 'Programme to occupation paths', icon: ICONS.map },
@@ -77,6 +78,7 @@ const MOL = [
       { to: '/mol/absorption', label: 'How fast graduates find work',    icon: ICONS.check },
       { to: '/mol/migration',  label: 'Migration and labour pressure',   icon: ICONS.route },
       { to: '/mol/report',     label: 'Workforce planning report',       icon: ICONS.activity },
+      { to: '/mol/policy',     label: 'What past policy changed',        icon: ICONS.alert },
     ],
   },
 ]
@@ -129,6 +131,7 @@ const ADMIN = [
   {
     title: 'Platform',
     links: [
+      { to: '/admin/dashboard',  label: 'Dashboard',         icon: ICONS.bars },
       { to: '/admin/overview',   label: 'Platform health',   icon: ICONS.grid },
       { to: '/admin/pipeline',   label: 'Data pipeline',     icon: ICONS.activity },
       { to: '/admin/quality',    label: 'Data quality',      icon: ICONS.alert },
@@ -159,6 +162,8 @@ const ADMIN = [
       { to: '/moe/overview',      label: 'National snapshot',              icon: ICONS.building },
       { to: '/moe/priorities',    label: 'Which fields to grow first',     icon: ICONS.trend },
       { to: '/moe/simulator',     label: 'Test a policy change',           icon: ICONS.target },
+      { to: '/moe/impact',        label: 'What past policy changed (MoE)', icon: ICONS.alert },
+      { to: '/mol/policy',        label: 'What past policy changed (MoLS)', icon: ICONS.alert },
     ],
   },
   {
@@ -168,6 +173,7 @@ const ADMIN = [
       { to: '/university/portfolio', label: 'Which programmes are healthy',  icon: ICONS.grid },
       { to: '/university/three-way', label: 'Do programmes match jobs',      icon: ICONS.scales },
       { to: '/student/profile',      label: 'Student profile',               icon: ICONS.student },
+      { to: '/student/study-options', label: 'What should I study?',          icon: ICONS.compass },
       { to: '/student/alternatives', label: 'Alternative fields',            icon: ICONS.route },
     ],
   },

@@ -24,6 +24,25 @@ def get_overview():
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@router.get("/policy-timeline")  # /education/policy-timeline
+def policy_timeline():
+    """Each dated education policy with the figures before and after it."""
+    from services import policy_service
+    try:
+        return policy_service.timeline("MOE")
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.get("/sector-split")  # /education/sector-split
+def sector_split():
+    """Public and private universities side by side: students over time and private share by field."""
+    try:
+        return education_service.sector_split()
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
 @router.get("/field-trends")
 def get_field_trends():
     """Enrolment and applications per field per year — the supply trajectory."""
@@ -159,18 +178,8 @@ def policy_impact():
 
 
 def _regional_disruptions() -> dict:
-    """Conflict and drought years per region (COVID applies everywhere, so it
-    is left out). Lets the page say why a region's figures look the way they do."""
-    from ml.features.model2 import c10_shocks
-    s = c10_shocks.frame()
-    if s.empty or "shock_type" not in s.columns:
-        return {}
-    out: dict[str, dict[str, list[int]]] = {}
-    for r in s.itertuples(index=False):
-        for kind in str(r.shock_type or "").split(","):
-            if kind and kind != "covid":
-                out.setdefault(r.region, {}).setdefault(kind, []).append(int(r.year))
-    return {reg: {k: sorted(v) for k, v in kinds.items()} for reg, kinds in out.items()}
+    from services.dashboard_service import regional_disruptions
+    return regional_disruptions()
 
 
 @router.get("/regional-alignment")  # /education/regional-alignment

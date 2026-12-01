@@ -14,9 +14,9 @@ replace the parquets.
 | Attribute | Value |
 |-----------|-------|
 | Task | Layer 1: forecast applications (unconstrained demand) per HEI × campus × programme × year. Layer 2: turn demand into enrolment |
-| Request-path estimator | Lowest backtest RMSE per horizon among `seasonal_naive`, `historical_mean`, `drift`, `pooled_ridge` (`ml/forecasting.py`) |
+| Request-path estimator | Lowest backtest RMSE per horizon among `seasonal_naive`, `historical_mean`, `drift`, `damped_trend`, `pooled_ridge`, `ensemble` (`ml/forecasting.py`) |
 | Validation | Rolling-origin backtest, origins 2019–2024, horizons 1–5 |
-| Intervals | 90%, empirical residual quantiles; coverage measured leave-one-origin-out |
+| Intervals | 90%, empirical residual quantiles widened to reach 90% leave-one-origin-out coverage; coverage reported nested |
 | Constraint layer | Exam eligibility, placement rules, intake quotas, priority fields, capacity (`ml/model1/layer2_constraints.py`) |
 | Collection-priority yaml | `docs/spec/model1_attributes.yaml` (not used as weights) |
 

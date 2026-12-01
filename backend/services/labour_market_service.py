@@ -362,11 +362,40 @@ def graduate_absorption() -> dict:
         'fit_classification_used': False,
         'n': len(series),
         'series': series,
+        'by_field': _absorption_by_field(out, e),
         'note': (
             'Aggregate graduate outcomes and labour-force employment type. '
             'Not fit classification. Not an institution-level table (SCOPE.MOL.R2).'
         ),
     }
+
+
+def _absorption_by_field(out, e) -> dict:
+    """Latest year by field, with the change over five years: the numbers
+    behind the national lines. Field aggregates only (SCOPE.MOL.R2)."""
+    if out.empty or 'field' not in out.columns:
+        return {'year': None, 'rows': []}
+    latest = int(out['year'].max())
+    base = latest - 5
+    rows = []
+    for field, g in out.groupby('field'):
+        now, then = g[g['year'] == latest], g[g['year'] == base]
+        en = e[(e['year'] == latest) & (e['field_of_study'] == field)] if 'field_of_study' in e.columns else e.iloc[0:0]
+        rate = float(now['graduate_employment_rate_pct'].mean()) if not now.empty else None
+        rate_then = float(then['graduate_employment_rate_pct'].mean()) if not then.empty else None
+        pay = float(now['median_earnings_etb'].median()) if not now.empty else None
+        pay_then = float(then['median_earnings_etb'].median()) if not then.empty else None
+        rows.append({
+            'field': field,
+            'employment_rate_pct': round(rate, 1) if rate is not None else None,
+            'employment_change_pts': round(rate - rate_then, 1) if rate is not None and rate_then is not None else None,
+            'unemployment_rate_pct': round(float(now['graduate_unemployment_rate_pct'].mean()), 1) if not now.empty else None,
+            'employed_within_6mo_pct': round(float(en['employment_rate_6mo_pct'].mean()), 1) if not en.empty else None,
+            'median_pay_etb_month': round(pay / 12) if pay else None,
+            'pay_change_pct': round((pay - pay_then) / pay_then * 100, 1) if pay and pay_then else None,
+        })
+    rows.sort(key=lambda r: -(r['employment_rate_pct'] or 0))
+    return {'year': latest, 'compared_with': base, 'rows': rows}
 
 
 def workforce_report(horizon: int = 3) -> dict:
@@ -546,3 +575,44 @@ def _report_pdf(payload: dict, prov: dict, breakdowns: dict) -> bytes:
                 parts.append(f"{k}={v}")
             _line(pdf, " ; ".join(parts) or "-", 4)
     return bytes(pdf.output())
+
+
+@ttl_cache
+def pay_prospects() -> dict:
+    """What graduates earn, by field and by department (latest year), with the
+    change over five years in birr and after inflation. Field and department
+    medians across universities; no institution singled out (SCOPE.MOL.R2)."""
+    o = ds.ethiopia("graduate_outcomes")
+    macro = ds.ethiopia("macro_financial").set_index("year")["cpi_index"]
+    latest = int(o["year"].max())
+    base = latest - 5
+    infl = float(macro.get(latest, float("nan")) / macro.get(base, float("nan")))
+
+    def table(key: str) -> list[dict]:
+        rows = []
+        for name, g in o.groupby(key):
+            now = g[g["year"] == latest]
+            then = g[g["year"] == base]
+            if now.empty:
+                continue
+            pay = float(now["median_earnings_etb"].median()) / 12
+            pay_then = float(then["median_earnings_etb"].median()) / 12 if not then.empty else None
+            rows.append({
+                key: name,
+                "field": g["field"].iloc[0],
+                "median_pay_etb_month": int(round(pay)),
+                "pay_change_pct": round((pay / pay_then - 1) * 100, 1) if pay_then else None,
+                "real_pay_change_pct": round((pay / pay_then / infl - 1) * 100, 1) if pay_then and infl == infl else None,
+                "employment_rate_pct": round(float(now["graduate_employment_rate_pct"].mean()), 1),
+            })
+        rows.sort(key=lambda r: -r["median_pay_etb_month"])
+        return rows
+
+    return {
+        "year": latest, "compared_with": base,
+        "inflation_over_period_pct": round((infl - 1) * 100, 1) if infl == infl else None,
+        "by_field": table("field"),
+        "by_department": table("program"),
+        "note": ("Median monthly earnings of graduates, simulated from the civil-service entry scale and field "
+                 "premiums. Real change removes consumer-price inflation over the same years."),
+    }

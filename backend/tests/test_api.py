@@ -242,7 +242,7 @@ class TestAuth:
     def test_me_returns_role_and_home(self, role_clients):
         body = role_clients["mol"].get("/api/auth/me").json()
         assert body["role"] == "MOL"
-        assert body["role_label"] == "Ministry of Labour"
+        assert body["role_label"] == "Ministry of Labour and Skills"
         assert body["home"] == "/mol/overview"
 
     def test_university_token_carries_institution(self, role_clients):
@@ -527,7 +527,7 @@ class TestUserManagement:
 
     def test_institution_options_are_available(self, scratch):
         body = scratch.get("/api/users/meta/institutions").json()
-        assert len(body) == 19          # registered Ethiopian HEIs in the seed
+        assert len(body) == 50          # 46 public + 4 private universities in the data
         assert "Addis Ababa University" in {i["name"] for i in body}
         assert {"name", "type", "state"} <= set(body[0])
 
@@ -864,7 +864,7 @@ class TestLabour:
     def test_occupation_detail(self, role_clients):
         b = role_clients["mol"].get("/api/labour/occupation/Accountant").json()
         assert b["job_family"] == "Business & Economics"
-        assert len(b["series"]) == 10     # 2016-2025
+        assert len(b["series"]) == 11     # 2016-2026 (2008-2018 E.C.)
 
 
 # =============================================================================
@@ -875,8 +875,8 @@ class TestEducation:
 
     def test_overview_counts(self, role_clients):
         b = role_clients["moe"].get("/api/education/overview").json()
-        assert b["institutions"] == 19
-        assert b["programs"] == 8
+        assert b["institutions"] == 50      # 46 public + 4 private
+        assert b["programs"] == 19          # departments
         assert b["fields"] == 8
 
     def test_investment_quadrant_partitions_all_fields(self, role_clients):
@@ -985,9 +985,10 @@ class TestInstitution:
         r = role_clients["admin"].patch("/api/users/moe", json={"cross_institution": True})
         assert r.status_code == 422
 
-    def test_portfolio_has_eight_programs(self, role_clients):
+    def test_portfolio_lists_every_department_taught(self, role_clients):
         b = role_clients["university"].get("/api/institution/portfolio").json()
-        assert len(b["programs"]) == 8
+        names = [p["program"] for p in b["programs"]]
+        assert len(names) == len(set(names)) >= 15       # AAU teaches most of the 19 departments
 
     def test_expansion_recommendations_valid(self, role_clients):
         b = role_clients["university"].get("/api/institution/expansion").json()
@@ -1405,7 +1406,7 @@ class TestMonitoring:
                 "M2.skill_shortages"} <= set(targets)
         for t in targets.values():
             assert t["error"]["selected_model"] in {
-                "seasonal_naive", "historical_mean", "drift", "pooled_ridge"}
+                "seasonal_naive", "historical_mean", "drift", "damped_trend", "pooled_ridge", "ensemble"}
         assert body["placement"]["enabled"] is LEGACY
         if not LEGACY:
             assert body["baseline"] is None, "no hard-coded placement baseline"
@@ -1441,3 +1442,108 @@ class TestDataConsistency:
     def test_top_program_in_known_list(self, client):
         body = client.get("/api/enrollment/summary").json()
         assert body["top_program"] in KNOWN_PROGRAMS
+
+
+# =============================================================================
+# Admin management dashboard, model registry, request metrics, usage
+# =============================================================================
+
+class TestAdminDashboard:
+
+    def test_admin_lands_on_the_dashboard(self, tokens, client):
+        assert client.get("/api/auth/me").json()["home"] == "/admin/dashboard"
+
+    def test_dashboard_has_every_section(self, client):
+        body = client.get("/api/admin/dashboard").json()
+        for key in ("filters", "options", "tiles", "by_field", "by_institution", "trend",
+                    "forecast", "gap_by_field", "regions", "exam"):
+            assert key in body, key
+        t = body["tiles"]
+        assert t["students_on_roll"] > 0 and t["first_year_intake"] > 0
+        assert t["applications"] >= t["first_year_intake"]
+        assert abs(sum(f["share_pct"] for f in body["by_field"]) - 100) < 1.0
+
+    def test_field_filter_narrows_every_figure(self, client):
+        everything = client.get("/api/admin/dashboard").json()
+        field = everything["options"]["fields"][0]
+        one = client.get("/api/admin/dashboard", params={"field": field}).json()
+        assert one["filters"]["field"] == field
+        assert [f["field"] for f in one["by_field"]] == [field]
+        assert one["tiles"]["students_on_roll"] < everything["tiles"]["students_on_roll"]
+
+    def test_year_outside_the_data_is_refused(self, client):
+        assert client.get("/api/admin/dashboard", params={"year": 2040}).status_code == 422
+
+    def test_dashboard_is_admin_only(self, role_clients, anon):
+        assert anon.get("/api/admin/dashboard").status_code == 401
+        for user in ("student", "moe", "mol", "university"):
+            assert role_clients[user].get("/api/admin/dashboard").status_code == 403, user
+
+    def test_model_registry_names_every_model_and_never_says_na(self, client):
+        body = client.get("/api/admin/models").json()
+        assert body["total"] == len(body["models"]) >= 8
+        assert 0 <= body["loaded"] <= body["total"]
+        for m in body["models"]:
+            assert m["status"] in ("loaded", "warming", "not configured"), m
+            assert m["name"] and m["predicts"]
+
+    def test_platform_health_counts_the_registry(self, client):
+        body = client.get("/api/admin/platform-health").json()
+        assert body["models_total"] >= 8
+        assert body["models_loaded"] >= 1
+
+    def test_metrics_record_requests(self, client):
+        client.get("/health")
+        body = client.get("/api/admin/metrics", params={"minutes": 15}).json()
+        assert body["overall"]["requests"] >= 1
+        assert set(body["status_mix"]) == {"2xx", "3xx", "4xx", "5xx"}
+        assert body["process"]["cpu_cores"] >= 1
+        o = body["overall"]
+        assert o["p50_ms"] <= o["p95_ms"] <= o["p99_ms"] <= o["max_ms"]
+
+    def test_usage_counts_sign_ins_by_role(self, client):
+        body = client.get("/api/admin/usage", params={"days": 30}).json()
+        assert body["sign_ins"] >= 1          # this session signed in
+        assert len(body["daily"]) == 31        # one row per day, quiet days included
+        assert all(r["role"] != "SYSTEM" for r in body["by_role"])
+
+
+class TestFeedbackFixes:
+    """Points from the 30 Nov review: student input page, policy timeline,
+    salary prospects, public/private split, session metadata, error kinds."""
+
+    def test_study_options_ranks_departments_for_a_passing_score(self, role_clients):
+        r = role_clients["student"].get("/api/student/study-options",
+                                        params={"stream": "natural", "score_pct": 58, "region": "Oromia"})
+        assert r.status_code == 200
+        body = r.json()
+        assert body["route"] == "direct" and body["n"] > 0
+        fields = {row["field"] for row in body["rows"]}
+        assert fields <= {"Engineering & Technology", "Medicine & Health Sciences",
+                          "Natural & Computational Sciences", "Agriculture & Life Sciences"}
+        assert abs(sum(body["weights"].values()) - 1.0) < 1e-9
+
+    def test_study_options_below_the_remedial_mark_lists_nothing(self, role_clients):
+        body = role_clients["student"].get("/api/student/study-options",
+                                           params={"stream": "social", "score_pct": 20}).json()
+        assert body["route"] == "not_eligible" and body["rows"] == []
+
+    def test_policy_timelines_for_both_ministries(self, role_clients):
+        for user, path in (("moe", "/api/education/policy-timeline"), ("mol", "/api/labour/policy-timeline")):
+            body = role_clients[user].get(path).json()
+            assert len(body["items"]) >= 4, user
+            assert all(it["ec_year"] == it["year"] - 8 for it in body["items"])
+
+    def test_pay_prospects_by_department(self, role_clients):
+        body = role_clients["mol"].get("/api/labour/pay").json()
+        assert len(body["by_department"]) == 19 and len(body["by_field"]) == 8
+
+    def test_sign_in_records_session_metadata(self, client):
+        rows = client.get("/api/admin/audit-log", params={"action": "login", "limit": 5}).json()["rows"]
+        assert rows and rows[0]["payload"].get("session_id")
+
+    def test_dashboard_department_view(self, client):
+        body = client.get("/api/admin/dashboard", params={"group": "department"}).json()
+        assert body["options"]["group_label"] == "Department"
+        assert len(body["by_field"]) == 19
+        assert all(r["parent_field"] for r in body["by_field"])

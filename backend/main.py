@@ -169,6 +169,31 @@ async def stamp_provenance(request: Request, call_next):
     )
 
 # ── Routers ───────────────────────────────────────────────────────────────────
+
+# ── Request metrics (Platform health) ─────────────────────────────────────────
+# Registered last, so it is the outermost layer and times the whole request,
+# headers and provenance stamp included. In memory only; see request_metrics.
+@app.middleware("http")
+async def record_request_metrics(request: Request, call_next):
+    import time as _time
+    from services import request_metrics
+
+    started = _time.perf_counter()
+    status = 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        route = request.scope.get("route")
+        request_metrics.record(
+            request.url.path,
+            getattr(route, "path", None),
+            status,
+            (_time.perf_counter() - started) * 1000,
+        )
+
+
 from services.feature_flags import LEGACY_US_MODELS  # noqa: E402
 from routers import (  # noqa: E402
     admin,
@@ -324,6 +349,7 @@ def on_startup() -> None:
         from startup_seed import (
             apply_wave5_user_columns,
             patch_demo_student_profile,
+            rename_labour_ministry,
             seed_if_empty,
             seed_users_if_empty,
         )
@@ -331,6 +357,7 @@ def on_startup() -> None:
         seed_if_empty()
         seed_users_if_empty()
         patch_demo_student_profile()
+        rename_labour_ministry()
     except Exception as exc:
         log.error("Startup seed raised an unexpected error: %s", exc)
 

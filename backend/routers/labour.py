@@ -10,7 +10,7 @@ from services.auth_service import ROLE_MOE, ROLE_MOL, log_audit, require_roles
 # so both ministries are admitted here. Education supply data is MoE-only.
 router = APIRouter(
     prefix="/labour",
-    tags=["Labour Market (MoL)"],
+    tags=["Labour Market (MoLS)"],
     dependencies=[Depends(require_roles(ROLE_MOL, ROLE_MOE))],
 )
 
@@ -76,6 +76,25 @@ def get_regional(
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/policy-timeline")  # /labour/policy-timeline
+def policy_timeline():
+    """Each dated labour and economic policy with the figures before and after it."""
+    from services import policy_service
+    try:
+        return policy_service.timeline("MOL")
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.get("/pay")  # /labour/pay
+def pay():
+    """What graduates earn by field and department, with nominal and real change over five years."""
+    try:
+        return labour_market_service.pay_prospects()
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
 @router.get("/graduate-absorption")  # /labour/graduate-absorption

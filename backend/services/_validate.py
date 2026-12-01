@@ -7,7 +7,7 @@ W.ADM.06 later; `generate.py --validate` raises, and `_datasets.py` logs
 them on first load so a missing ministry replacement cannot fail silently.
 
 Official replacement files (provenance tier `official`) are allowed. They
-must declare a `source` and are not required to span the simulated 2016–2025
+must declare a `source` and are not required to span the simulated 2016–2026
 window.
 """
 from __future__ import annotations
@@ -27,7 +27,7 @@ ETHIOPIA_CANDIDATES = (
     _HERE.parents[2] / "data" / "ethiopia",
 )
 ETHIOPIA = next((p for p in ETHIOPIA_CANDIDATES if p.exists()), ETHIOPIA_CANDIDATES[-1])
-YEAR_MIN, YEAR_MAX = 2016, 2025
+YEAR_MIN, YEAR_MAX = 2016, 2026
 
 KEY_CANDIDATES = (
     "year",

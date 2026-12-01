@@ -6,6 +6,7 @@ jobs_compat backed by data/ethiopia/). Model 3 policy-priority is the W.MOE.05
 ranker. get_investment_priority() remains on its own route and is not the
 widget page.
 """
+import pandas as pd
 from . import _datasets as ds
 from . import labour_market_service as labour
 from ._cache import ttl_cache
@@ -495,3 +496,37 @@ def policy_impact() -> dict:
             "Not a real MoE circular or an official impact evaluation."
         ),
     }
+
+
+def sector_split() -> dict:
+    """Public and private universities side by side: students over time, and
+    each field's private share in the latest year. The 2022 exam reform moved
+    demand towards private universities (HESAA: private 49% of all enrolment
+    by 2023); this shows the modelled universities' share."""
+    e = ds.enrollment()
+    roll = "students_on_roll_count" if "students_on_roll_count" in e.columns else "enrollment_count"
+    by_year = []
+    for y, g in e.groupby("year"):
+        pub = g[g["institution_type"] == "public"]
+        prv = g[g["institution_type"] == "private"]
+        by_year.append({
+            "year": int(y),
+            "public_students": int(pub[roll].sum()), "private_students": int(prv[roll].sum()),
+            "public_intake": int(pub["enrollment_count"].sum()), "private_intake": int(prv["enrollment_count"].sum()),
+        })
+    latest = e[e["year"] == e["year"].max()]
+    fields = []
+    for f, g in latest.groupby("field_of_study"):
+        prv = float(g.loc[g["institution_type"] == "private", roll].sum())
+        tot = float(g[roll].sum()) or 1.0
+        pub_emp = g.loc[g["institution_type"] == "public", "employment_rate_6mo_pct"].mean()
+        prv_emp = g.loc[g["institution_type"] == "private", "employment_rate_6mo_pct"].mean()
+        fields.append({
+            "field": f, "private_share_pct": round(prv / tot * 100, 1),
+            "public_employment_pct": None if pd.isna(pub_emp) else round(float(pub_emp), 1),
+            "private_employment_pct": None if pd.isna(prv_emp) else round(float(prv_emp), 1),
+        })
+    fields.sort(key=lambda r: -r["private_share_pct"])
+    inst = latest.groupby("institution_type")["institution_name"].nunique().to_dict()
+    return {"by_year": by_year, "by_field": fields, "institutions": {k: int(v) for k, v in inst.items()},
+            "year": int(e["year"].max())}

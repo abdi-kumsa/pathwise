@@ -3,6 +3,20 @@ import client from './client'
 export const getPlatformHealth = () =>
   client.get('/api/admin/platform-health').then(r => r.data)
 
+export const getDashboard = (filters = {}) => {
+  const params = Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== '' && v != null))
+  return client.get('/api/admin/dashboard', { params }).then(r => r.data)
+}
+
+export const getUsage = (days = 30) =>
+  client.get('/api/admin/usage', { params: { days } }).then(r => r.data)
+
+export const getMetrics = (minutes = 60) =>
+  client.get('/api/admin/metrics', { params: { minutes } }).then(r => r.data)
+
+export const getModelRegistry = () =>
+  client.get('/api/admin/models').then(r => r.data)
+
 export const getPipelineStatus = () =>
   client.get('/api/admin/pipeline-status').then(r => r.data)
 

@@ -33,6 +33,10 @@ export default function InvestmentPriorityPage() {
     score: f.score,
     ...Object.fromEntries((f.factors || []).map(x => [x.factor, x.contribution])),
   }))
+  // A field can rank high on national priority, demand and feasibility while
+  // graduates already outnumber jobs. Say so next to the ranking, so "grow
+  // first" is never read as "jobs are waiting".
+  const cautions = rows.filter(f => f.rank <= 4 && f.status === 'oversupply')
   const matrix = rows.map(f => ({
     field: f.field,
     labour_shortage: Number(f.signed_gap || 0),
@@ -54,6 +58,25 @@ export default function InvestmentPriorityPage() {
           <DataNote tone="simulated">
             {data.method} Fit classification is not used.
           </DataNote>
+          {cautions.length > 0 && (
+            <div className="panel ip-caution" data-testid="priority-caution">
+              <p className="panel-title">Read the ranking with the jobs gap</p>
+              <p className="panel-sub" style={{ marginBottom: 6 }}>
+                These fields rank high on national priority, student demand and capacity, not on labour
+                shortage: graduates already outnumber graduate-entry jobs. Growing them adds graduates
+                faster than jobs unless hiring grows too.
+              </p>
+              <ul>
+                {cautions.map(f => (
+                  <li key={f.field}>
+                    <b>{f.field}</b> (rank {f.rank}): about {fmtNum(Math.round(f.expected_graduates))} graduates
+                    expected for {fmtNum(Math.round(f.labour_demand))} jobs
+                    {f.coverage_pct != null ? ` (${Math.round(f.coverage_pct)}% of demand)` : ''}.
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <p style={{ fontSize: 12, color: STATUS.good, margin: '12px 0' }}>
             Ranking factors: {(data.ranking_factors || FACTOR_ORDER).join(', ')}
             {data.fit_classification_used === false ? ' · fit_classification_used: false' : ''}
@@ -135,6 +158,8 @@ export default function InvestmentPriorityPage() {
         </>
       )}
       <style>{`
+        .ip-caution { margin-top: 14px; border-left: 3px solid ${STATUS.warning}; }
+        .ip-caution ul { margin: 0 0 0 18px; font-size: 13px; color: var(--navy); line-height: 1.7; }
         .table-scroll th {
           text-align: right; padding: 8px 12px; font-size: 11px; font-weight: 600;
           color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em;

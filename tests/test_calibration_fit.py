@@ -105,7 +105,7 @@ def test_programmes_exist_only_where_institutions_teach_them():
     for inst in ("Unity University", "St. Mary's University"):
         fields = set(hist[hist["institution"] == inst]["field"])
         assert not fields & {"Law", "Education"}, inst       # MoE ban on private law/teacher education
-    assert hist["institution"].nunique() == 19
+    assert hist["institution"].nunique() == 50          # 46 public + 4 private
 
 
 def test_urban_unemployment_tracks_the_survey_series():
@@ -141,3 +141,34 @@ def test_every_table_is_still_labelled_simulated():
     for path in ETH.glob("*.parquet"):
         df = pd.read_parquet(path, columns=["provenance"])
         assert set(df["provenance"].unique()) == {"simulated"}, path.name
+
+
+def test_2018_ec_exam_matches_the_published_result():
+    """2018 E.C. (2026): 550,210 sat, 70,544 passed (12.8%); NS 16.6%, SS 8.35%."""
+    ex = _t("exam_placement")
+    y = ex[ex["year"] == 2026]
+    assert y["exam_candidates_count"].sum() == 550210
+    passed = (y["exam_candidates_count"] * y["exam_pass_rate_pct"] / 100).sum()
+    assert abs(passed - 70544) / 70544 < 0.03, passed
+
+
+def test_every_region_with_a_university_is_covered():
+    hist = _t("enrollment_history")
+    regions = set(hist["region"])
+    assert len(regions) == 13 and "Harari" not in regions        # Harari has no university of its own
+    assert hist["program"].nunique() == 19
+    small = hist[hist["institution"] == "Debark University"]
+    assert "MD Medicine" not in set(small["program"])           # no medical school at fourth generation
+
+
+def test_announced_tigray_suspension_closes_the_first_forecast_year():
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from ml.model1.layer2_constraints import announced_suspensions, apply_constraints
+    from ml.model1.layer1_demand import forecast_unconstrained
+    closed = announced_suspensions()[2027]
+    assert {"Mekelle University", "Aksum University"} <= closed
+    c = apply_constraints(forecast_unconstrained(horizon=1))
+    tg = c[c["institution"].isin(closed)]
+    assert not tg.empty and (tg["constrained_enrollment"] == 0).all()
+    assert (tg["binding_constraint"] == "program_suspension").all()

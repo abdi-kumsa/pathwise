@@ -160,6 +160,18 @@ def policy_priority(horizon: int = 1) -> pd.DataFrame:
         1.0 - (loss["unconstrained_demand"] - loss["constrained_enrollment"]).clip(lower=0)
         / loss["unconstrained_demand"].replace(0, pd.NA)
     ).fillna(0.5)
+    if "strategic_priority_flag" not in now.columns:
+        # The constraint layer joins the flag but does not return it, so read
+        # it from the quota table (latest year). Without this every field had
+        # national_priority 0, which min-max scales to a constant 0.5: a
+        # published 25% factor that silently ranked nothing.
+        from ml.features.model1 import c4_quota
+        q = c4_quota.frame()
+        keys = [k for k in ("institution", "campus", "region", "program") if k in q.columns and k in now.columns]
+        if keys and "strategic_priority_flag" in q.columns:
+            flags = (q[q["year"] == q["year"].max()][[*keys, "strategic_priority_flag"]]
+                     .drop_duplicates(keys))
+            now = now.merge(flags, on=keys, how="left")
     if "strategic_priority_flag" in now.columns and "field" in now.columns:
         flag = now["strategic_priority_flag"].fillna(False).astype(bool)
         tagged = now[flag].groupby("field")["constrained_enrollment"].sum()

@@ -64,14 +64,14 @@ ROLE_LABELS = {
     ROLE_ADMIN:      "Administrator",
     ROLE_STUDENT:    "Student",
     ROLE_MOE:        "Ministry of Education",
-    ROLE_MOL:        "Ministry of Labour",
+    ROLE_MOL:        "Ministry of Labour and Skills",
     ROLE_UNIVERSITY: "University",
 }
 
 # Where each role lands after login. The frontend reads this from /api/auth/me
 # so the landing route is defined once, on the server.
 ROLE_HOME = {
-    ROLE_ADMIN:      "/admin/overview",
+    ROLE_ADMIN:      "/admin/dashboard",
     ROLE_STUDENT:    "/student/profile",
     ROLE_MOE:        "/moe/overview",
     ROLE_MOL:        "/mol/overview",

@@ -1,141 +1,155 @@
 region,year,agricultural_season,hiring_season_index,commodity_price_index,external_shock_flag,shock_type,provenance
-Addis Ababa,2016,meher,0.662,100.0,False,,simulated
-Addis Ababa,2017,meher,0.693,110.7,False,,simulated
-Addis Ababa,2018,meher,0.724,125.98,False,,simulated
-Addis Ababa,2019,meher,0.707,145.88,False,,simulated
+Addis Ababa,2016,meher,0.712,100.0,False,,simulated
+Addis Ababa,2017,meher,0.745,110.7,False,,simulated
+Addis Ababa,2018,meher,0.7,125.98,False,,simulated
+Addis Ababa,2019,meher,0.696,145.88,False,,simulated
 Addis Ababa,2020,meher,0.701,175.64,True,covid,simulated
-Addis Ababa,2021,meher,0.668,222.71,False,,simulated
-Addis Ababa,2022,meher,0.777,298.21,True,trade_shock,simulated
-Addis Ababa,2023,meher,0.675,388.27,False,,simulated
-Addis Ababa,2024,meher,0.704,472.53,False,,simulated
-Addis Ababa,2025,meher,0.73,534.9,False,,simulated
-Dire Dawa,2016,meher,0.701,100.0,False,,simulated
-Dire Dawa,2017,meher,0.676,110.7,False,,simulated
-Dire Dawa,2018,meher,0.724,125.98,False,,simulated
-Dire Dawa,2019,meher,0.66,145.88,False,,simulated
-Dire Dawa,2020,meher,0.752,175.64,True,covid,simulated
-Dire Dawa,2021,meher,0.708,222.71,False,,simulated
-Dire Dawa,2022,meher,0.692,298.21,False,,simulated
-Dire Dawa,2023,meher,0.658,388.27,False,,simulated
-Dire Dawa,2024,meher,0.665,472.53,False,,simulated
-Dire Dawa,2025,meher,0.698,534.9,False,,simulated
-Amhara,2016,meher,0.757,112.0,True,drought,simulated
-Amhara,2017,meher,0.707,110.7,False,,simulated
+Addis Ababa,2021,meher,0.727,222.71,False,,simulated
+Addis Ababa,2022,meher,0.739,298.21,True,trade_shock,simulated
+Addis Ababa,2023,meher,0.637,388.27,False,,simulated
+Addis Ababa,2024,meher,0.726,472.53,False,,simulated
+Addis Ababa,2025,meher,0.711,534.9,False,,simulated
+Addis Ababa,2026,meher,0.71,597.48,False,,simulated
+Dire Dawa,2016,meher,0.658,100.0,False,,simulated
+Dire Dawa,2017,meher,0.721,110.7,False,,simulated
+Dire Dawa,2018,meher,0.734,125.98,False,,simulated
+Dire Dawa,2019,meher,0.692,145.88,False,,simulated
+Dire Dawa,2020,meher,0.701,175.64,True,covid,simulated
+Dire Dawa,2021,meher,0.686,222.71,False,,simulated
+Dire Dawa,2022,meher,0.719,298.21,False,,simulated
+Dire Dawa,2023,meher,0.679,388.27,False,,simulated
+Dire Dawa,2024,meher,0.709,472.53,False,,simulated
+Dire Dawa,2025,meher,0.722,534.9,False,,simulated
+Dire Dawa,2026,meher,0.662,597.48,False,,simulated
+Amhara,2016,meher,0.7,112.0,True,drought,simulated
+Amhara,2017,meher,0.698,110.7,False,,simulated
 Amhara,2018,meher,0.71,125.98,False,,simulated
-Amhara,2019,meher,0.712,145.88,False,,simulated
-Amhara,2020,meher,0.771,175.64,True,covid,simulated
-Amhara,2021,meher,0.537,222.71,True,conflict,simulated
-Amhara,2022,meher,0.747,298.21,False,,simulated
-Amhara,2023,meher,0.538,388.27,True,conflict,simulated
-Amhara,2024,meher,0.529,472.53,True,conflict,simulated
-Amhara,2025,meher,0.548,534.9,True,conflict,simulated
-Oromia,2016,meher,0.697,112.0,True,drought,simulated
-Oromia,2017,meher,0.717,110.7,False,,simulated
-Oromia,2018,meher,0.63,125.98,False,,simulated
-Oromia,2019,meher,0.704,145.88,False,,simulated
-Oromia,2020,meher,0.682,175.64,True,covid,simulated
-Oromia,2021,meher,0.678,249.44,True,drought,simulated
-Oromia,2022,meher,0.661,334.0,True,drought,simulated
-Oromia,2023,meher,0.689,388.27,False,,simulated
-Oromia,2024,meher,0.685,472.53,False,,simulated
-Oromia,2025,meher,0.687,534.9,False,,simulated
-Tigray,2016,meher,0.651,112.0,True,drought,simulated
-Tigray,2017,meher,0.703,110.7,False,,simulated
-Tigray,2018,meher,0.676,125.98,False,,simulated
-Tigray,2019,meher,0.651,145.88,False,,simulated
-Tigray,2020,meher,0.684,175.64,True,covid,simulated
-Tigray,2021,meher,0.527,222.71,True,conflict,simulated
-Tigray,2022,meher,0.551,298.21,True,"conflict,trade_shock",simulated
-Tigray,2023,meher,0.533,388.27,True,conflict,simulated
-Tigray,2024,meher,0.657,472.53,False,,simulated
-Tigray,2025,meher,0.673,534.9,False,,simulated
-Sidama,2016,meher,0.648,100.0,False,,simulated
-Sidama,2017,meher,0.734,110.7,False,,simulated
-Sidama,2018,meher,0.739,125.98,False,,simulated
-Sidama,2019,meher,0.743,145.88,False,,simulated
-Sidama,2020,meher,0.682,175.64,True,covid,simulated
-Sidama,2021,meher,0.739,222.71,False,,simulated
-Sidama,2022,meher,0.712,298.21,True,trade_shock,simulated
-Sidama,2023,meher,0.675,388.27,False,,simulated
-Sidama,2024,meher,0.681,472.53,False,,simulated
-Sidama,2025,meher,0.695,534.9,False,,simulated
-South Ethiopia,2016,meher,0.703,100.0,False,,simulated
-South Ethiopia,2017,meher,0.711,110.7,False,,simulated
-South Ethiopia,2018,meher,0.7,125.98,False,,simulated
-South Ethiopia,2019,meher,0.69,145.88,False,,simulated
+Amhara,2019,meher,0.691,145.88,False,,simulated
+Amhara,2020,meher,0.715,175.64,True,covid,simulated
+Amhara,2021,meher,0.521,222.71,True,conflict,simulated
+Amhara,2022,meher,0.728,298.21,False,,simulated
+Amhara,2023,meher,0.545,388.27,True,conflict,simulated
+Amhara,2024,meher,0.573,472.53,True,conflict,simulated
+Amhara,2025,meher,0.515,534.9,True,conflict,simulated
+Amhara,2026,meher,0.578,597.48,True,conflict,simulated
+Oromia,2016,meher,0.75,112.0,True,drought,simulated
+Oromia,2017,meher,0.73,110.7,False,,simulated
+Oromia,2018,meher,0.705,125.98,False,,simulated
+Oromia,2019,meher,0.692,145.88,False,,simulated
+Oromia,2020,meher,0.71,175.64,True,covid,simulated
+Oromia,2021,meher,0.673,249.44,True,drought,simulated
+Oromia,2022,meher,0.716,334.0,True,drought,simulated
+Oromia,2023,meher,0.685,388.27,False,,simulated
+Oromia,2024,meher,0.694,472.53,False,,simulated
+Oromia,2025,meher,0.7,534.9,False,,simulated
+Oromia,2026,meher,0.672,597.48,False,,simulated
+Tigray,2016,meher,0.731,112.0,True,drought,simulated
+Tigray,2017,meher,0.737,110.7,False,,simulated
+Tigray,2018,meher,0.675,125.98,False,,simulated
+Tigray,2019,meher,0.711,145.88,False,,simulated
+Tigray,2020,meher,0.725,175.64,True,covid,simulated
+Tigray,2021,meher,0.57,222.71,True,conflict,simulated
+Tigray,2022,meher,0.561,298.21,True,"conflict,trade_shock",simulated
+Tigray,2023,meher,0.522,388.27,True,conflict,simulated
+Tigray,2024,meher,0.689,472.53,False,,simulated
+Tigray,2025,meher,0.685,534.9,False,,simulated
+Tigray,2026,meher,0.724,597.48,False,,simulated
+Sidama,2016,meher,0.649,100.0,False,,simulated
+Sidama,2017,meher,0.691,110.7,False,,simulated
+Sidama,2018,meher,0.7,125.98,False,,simulated
+Sidama,2019,meher,0.704,145.88,False,,simulated
+Sidama,2020,meher,0.719,175.64,True,covid,simulated
+Sidama,2021,meher,0.648,222.71,False,,simulated
+Sidama,2022,meher,0.704,298.21,True,trade_shock,simulated
+Sidama,2023,meher,0.714,388.27,False,,simulated
+Sidama,2024,meher,0.667,472.53,False,,simulated
+Sidama,2025,meher,0.741,534.9,False,,simulated
+Sidama,2026,meher,0.766,597.48,False,,simulated
+South Ethiopia,2016,meher,0.697,100.0,False,,simulated
+South Ethiopia,2017,meher,0.691,110.7,False,,simulated
+South Ethiopia,2018,meher,0.637,125.98,False,,simulated
+South Ethiopia,2019,meher,0.694,145.88,False,,simulated
 South Ethiopia,2020,meher,0.741,175.64,True,covid,simulated
-South Ethiopia,2021,meher,0.697,222.71,False,,simulated
-South Ethiopia,2022,meher,0.695,298.21,False,,simulated
-South Ethiopia,2023,meher,0.693,388.27,False,,simulated
-South Ethiopia,2024,meher,0.697,472.53,False,,simulated
-South Ethiopia,2025,meher,0.659,534.9,False,,simulated
-South West Ethiopia,2016,meher,0.67,100.0,False,,simulated
-South West Ethiopia,2017,meher,0.773,110.7,False,,simulated
-South West Ethiopia,2018,meher,0.65,125.98,False,,simulated
-South West Ethiopia,2019,meher,0.708,145.88,False,,simulated
-South West Ethiopia,2020,meher,0.71,175.64,True,covid,simulated
-South West Ethiopia,2021,meher,0.73,222.71,False,,simulated
-South West Ethiopia,2022,meher,0.711,298.21,False,,simulated
-South West Ethiopia,2023,meher,0.757,388.27,False,,simulated
-South West Ethiopia,2024,meher,0.707,472.53,False,,simulated
-South West Ethiopia,2025,meher,0.74,534.9,False,,simulated
-Central Ethiopia,2016,meher,0.731,100.0,False,,simulated
-Central Ethiopia,2017,meher,0.746,110.7,False,,simulated
-Central Ethiopia,2018,meher,0.701,125.98,False,,simulated
-Central Ethiopia,2019,meher,0.712,145.88,False,,simulated
-Central Ethiopia,2020,meher,0.689,175.64,True,covid,simulated
-Central Ethiopia,2021,meher,0.705,222.71,False,,simulated
-Central Ethiopia,2022,meher,0.706,298.21,False,,simulated
-Central Ethiopia,2023,meher,0.638,388.27,False,,simulated
-Central Ethiopia,2024,meher,0.696,472.53,False,,simulated
-Central Ethiopia,2025,meher,0.727,534.9,False,,simulated
-Somali,2016,meher,0.659,112.0,True,drought,simulated
-Somali,2017,meher,0.67,123.98,True,drought,simulated
-Somali,2018,meher,0.735,125.98,False,,simulated
-Somali,2019,meher,0.74,145.88,False,,simulated
-Somali,2020,meher,0.681,175.64,True,covid,simulated
-Somali,2021,meher,0.705,249.44,True,drought,simulated
-Somali,2022,meher,0.698,334.0,True,drought,simulated
-Somali,2023,meher,0.735,388.27,False,,simulated
-Somali,2024,meher,0.684,472.53,False,,simulated
-Somali,2025,meher,0.689,534.9,False,,simulated
-Afar,2016,meher,0.74,112.0,True,drought,simulated
-Afar,2017,meher,0.67,110.7,False,,simulated
-Afar,2018,meher,0.685,125.98,False,,simulated
-Afar,2019,meher,0.704,145.88,False,,simulated
-Afar,2020,meher,0.746,175.64,True,covid,simulated
-Afar,2021,meher,0.514,249.44,True,"conflict,drought",simulated
-Afar,2022,meher,0.529,334.0,True,"conflict,drought",simulated
-Afar,2023,meher,0.718,388.27,False,,simulated
-Afar,2024,meher,0.722,472.53,False,,simulated
-Afar,2025,meher,0.706,534.9,False,,simulated
-Benishangul-Gumuz,2016,meher,0.696,100.0,False,,simulated
-Benishangul-Gumuz,2017,meher,0.704,110.7,False,,simulated
-Benishangul-Gumuz,2018,meher,0.655,125.98,False,,simulated
-Benishangul-Gumuz,2019,meher,0.703,145.88,False,,simulated
-Benishangul-Gumuz,2020,meher,0.594,175.64,True,"conflict,covid",simulated
-Benishangul-Gumuz,2021,meher,0.51,222.71,True,conflict,simulated
-Benishangul-Gumuz,2022,meher,0.676,298.21,False,,simulated
-Benishangul-Gumuz,2023,meher,0.688,388.27,False,,simulated
-Benishangul-Gumuz,2024,meher,0.69,472.53,False,,simulated
-Benishangul-Gumuz,2025,meher,0.755,534.9,False,,simulated
-Gambela,2016,meher,0.672,100.0,False,,simulated
-Gambela,2017,meher,0.666,110.7,False,,simulated
-Gambela,2018,meher,0.723,125.98,False,,simulated
-Gambela,2019,meher,0.681,145.88,False,,simulated
-Gambela,2020,meher,0.724,175.64,True,covid,simulated
-Gambela,2021,meher,0.694,222.71,False,,simulated
-Gambela,2022,meher,0.714,298.21,False,,simulated
-Gambela,2023,meher,0.653,388.27,False,,simulated
-Gambela,2024,meher,0.714,472.53,False,,simulated
-Gambela,2025,meher,0.707,534.9,False,,simulated
-Harari,2016,meher,0.692,100.0,False,,simulated
-Harari,2017,meher,0.663,110.7,False,,simulated
-Harari,2018,meher,0.707,125.98,False,,simulated
-Harari,2019,meher,0.722,145.88,False,,simulated
-Harari,2020,meher,0.684,175.64,True,covid,simulated
-Harari,2021,meher,0.685,222.71,False,,simulated
-Harari,2022,meher,0.724,298.21,False,,simulated
-Harari,2023,meher,0.751,388.27,False,,simulated
-Harari,2024,meher,0.728,472.53,False,,simulated
-Harari,2025,meher,0.707,534.9,False,,simulated
+South Ethiopia,2021,meher,0.692,222.71,False,,simulated
+South Ethiopia,2022,meher,0.692,298.21,False,,simulated
+South Ethiopia,2023,meher,0.695,388.27,False,,simulated
+South Ethiopia,2024,meher,0.716,472.53,False,,simulated
+South Ethiopia,2025,meher,0.696,534.9,False,,simulated
+South Ethiopia,2026,meher,0.69,597.48,False,,simulated
+South West Ethiopia,2016,meher,0.668,100.0,False,,simulated
+South West Ethiopia,2017,meher,0.669,110.7,False,,simulated
+South West Ethiopia,2018,meher,0.741,125.98,False,,simulated
+South West Ethiopia,2019,meher,0.731,145.88,False,,simulated
+South West Ethiopia,2020,meher,0.664,175.64,True,covid,simulated
+South West Ethiopia,2021,meher,0.684,222.71,False,,simulated
+South West Ethiopia,2022,meher,0.695,298.21,False,,simulated
+South West Ethiopia,2023,meher,0.674,388.27,False,,simulated
+South West Ethiopia,2024,meher,0.699,472.53,False,,simulated
+South West Ethiopia,2025,meher,0.729,534.9,False,,simulated
+South West Ethiopia,2026,meher,0.659,597.48,False,,simulated
+Central Ethiopia,2016,meher,0.701,100.0,False,,simulated
+Central Ethiopia,2017,meher,0.726,110.7,False,,simulated
+Central Ethiopia,2018,meher,0.68,125.98,False,,simulated
+Central Ethiopia,2019,meher,0.686,145.88,False,,simulated
+Central Ethiopia,2020,meher,0.685,175.64,True,covid,simulated
+Central Ethiopia,2021,meher,0.68,222.71,False,,simulated
+Central Ethiopia,2022,meher,0.679,298.21,False,,simulated
+Central Ethiopia,2023,meher,0.745,388.27,False,,simulated
+Central Ethiopia,2024,meher,0.667,472.53,False,,simulated
+Central Ethiopia,2025,meher,0.7,534.9,False,,simulated
+Central Ethiopia,2026,meher,0.684,597.48,False,,simulated
+Somali,2016,meher,0.708,112.0,True,drought,simulated
+Somali,2017,meher,0.76,123.98,True,drought,simulated
+Somali,2018,meher,0.703,125.98,False,,simulated
+Somali,2019,meher,0.722,145.88,False,,simulated
+Somali,2020,meher,0.729,175.64,True,covid,simulated
+Somali,2021,meher,0.697,249.44,True,drought,simulated
+Somali,2022,meher,0.784,334.0,True,drought,simulated
+Somali,2023,meher,0.717,388.27,False,,simulated
+Somali,2024,meher,0.698,472.53,False,,simulated
+Somali,2025,meher,0.647,534.9,False,,simulated
+Somali,2026,meher,0.654,597.48,False,,simulated
+Afar,2016,meher,0.761,112.0,True,drought,simulated
+Afar,2017,meher,0.669,110.7,False,,simulated
+Afar,2018,meher,0.663,125.98,False,,simulated
+Afar,2019,meher,0.714,145.88,False,,simulated
+Afar,2020,meher,0.697,175.64,True,covid,simulated
+Afar,2021,meher,0.575,249.44,True,"conflict,drought",simulated
+Afar,2022,meher,0.55,334.0,True,"conflict,drought",simulated
+Afar,2023,meher,0.679,388.27,False,,simulated
+Afar,2024,meher,0.642,472.53,False,,simulated
+Afar,2025,meher,0.686,534.9,False,,simulated
+Afar,2026,meher,0.629,597.48,False,,simulated
+Benishangul-Gumuz,2016,meher,0.631,100.0,False,,simulated
+Benishangul-Gumuz,2017,meher,0.741,110.7,False,,simulated
+Benishangul-Gumuz,2018,meher,0.674,125.98,False,,simulated
+Benishangul-Gumuz,2019,meher,0.706,145.88,False,,simulated
+Benishangul-Gumuz,2020,meher,0.548,175.64,True,"conflict,covid",simulated
+Benishangul-Gumuz,2021,meher,0.568,222.71,True,conflict,simulated
+Benishangul-Gumuz,2022,meher,0.702,298.21,False,,simulated
+Benishangul-Gumuz,2023,meher,0.704,388.27,False,,simulated
+Benishangul-Gumuz,2024,meher,0.705,472.53,False,,simulated
+Benishangul-Gumuz,2025,meher,0.74,534.9,False,,simulated
+Benishangul-Gumuz,2026,meher,0.739,597.48,False,,simulated
+Gambela,2016,meher,0.66,100.0,False,,simulated
+Gambela,2017,meher,0.713,110.7,False,,simulated
+Gambela,2018,meher,0.698,125.98,False,,simulated
+Gambela,2019,meher,0.601,145.88,False,,simulated
+Gambela,2020,meher,0.774,175.64,True,covid,simulated
+Gambela,2021,meher,0.662,222.71,False,,simulated
+Gambela,2022,meher,0.686,298.21,False,,simulated
+Gambela,2023,meher,0.711,388.27,False,,simulated
+Gambela,2024,meher,0.67,472.53,False,,simulated
+Gambela,2025,meher,0.72,534.9,False,,simulated
+Gambela,2026,meher,0.72,597.48,False,,simulated
+Harari,2016,meher,0.741,100.0,False,,simulated
+Harari,2017,meher,0.671,110.7,False,,simulated
+Harari,2018,meher,0.711,125.98,False,,simulated
+Harari,2019,meher,0.674,145.88,False,,simulated
+Harari,2020,meher,0.663,175.64,True,covid,simulated
+Harari,2021,meher,0.656,222.71,False,,simulated
+Harari,2022,meher,0.727,298.21,False,,simulated
+Harari,2023,meher,0.693,388.27,False,,simulated
+Harari,2024,meher,0.741,472.53,False,,simulated
+Harari,2025,meher,0.696,534.9,False,,simulated
+Harari,2026,meher,0.756,597.48,False,,simulated

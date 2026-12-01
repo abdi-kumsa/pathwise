@@ -6,7 +6,7 @@ published figures.
     python data/ethiopia/generate.py
     python data/ethiopia/generate.py --validate
 
-Seeded and deterministic, 2016–2025. The tables are SIMULATED: no row is an
+Seeded and deterministic, 2016–2026 (2008–2018 E.C.). The tables are SIMULATED: no row is an
 official MoE / MoLS / ESS record. What changed in November 2026 is that every
 magnitude and every shape now comes from `reference/calibration.yaml`, where
 each figure carries its source and a confidence tier:
@@ -15,8 +15,8 @@ each figure carries its source and a confidence tier:
   pass rates collapse from ~50-80% to 3-9% after the 2022 reform; direct and
   remedial placement are separate.
 * Public intake follows the national placement series (~130-150k before 2022,
-  ~80-95k after), shared among the 17 modelled public universities by size and
-  field mix, and cut by dated disruptions: Mekelle and Aksum admit nobody in
+  ~80-95k after), shared among the 46 public universities by size and field
+  mix, then among each university's departments (19 in all), and cut by dated disruptions: Mekelle and Aksum admit nobody in
   2022-2023 (Tigray war), Wollo is hit in 2021-22, the Amhara conflict from 2023.
 * Programmes exist only where the institution teaches them (no medicine at
   AASTU; private universities cannot teach law or teacher education).
@@ -52,7 +52,7 @@ if str(ROOT) not in sys.path:
 
 import calibration as C  # noqa: E402
 from dimensions import (  # noqa: E402
-    FIELDS, HEIS, INDUSTRIAL_PARKS, REGIONS, SECTORS, YEARS, shock_factor,
+    FIELDS, HEIS, INDUSTRIAL_PARKS, PROGRAMS, REGIONS, SECTORS, YEARS, shock_factor,
 )
 
 OUT = Path(__file__).resolve().parent
@@ -63,6 +63,7 @@ PRE_YEARS = list(range(2010, 2016))          # intake history for students-on-ro
 NATURAL = [f["field"] for f in FIELDS if f["band"] == "Natural science"]
 SOCIAL = [f["field"] for f in FIELDS if f["band"] != "Natural science"]
 FIELD = {f["field"]: f for f in FIELDS}
+PROG = {p["program"]: p for p in PROGRAMS}
 HEI = {h["name"]: h for h in HEIS}
 PUBLIC = [h["name"] for h in HEIS if h["type"] == "public"]
 PRIVATE = [h["name"] for h in HEIS if h["type"] == "private"]
@@ -192,6 +193,20 @@ def _offered(inst: str, field: str) -> bool:
     return field not in NOT_OFFERED.get(inst, set())
 
 
+def _programmes(inst: str, field: str) -> dict[str, float]:
+    """Departments of a field taught at an institution, with their share of the
+    field's intake. Younger universities teach fewer departments (no medical
+    school at fourth-generation universities). Private and specialised ones
+    (generation 0) are treated like the youngest: no medical school."""
+    gen = HEI[inst]["generation"] or 4
+    raw = {p["program"]: float(p["weight"]) for p in PROGRAMS
+           if p["field"] == field and gen <= p["max_generation"]}
+    if not raw:                                     # keep the field's flagship at least
+        raw = {FIELD[field]["program"]: 1.0}
+    total = sum(raw.values())
+    return {k: v / total for k, v in raw.items()}
+
+
 def _field_mix(inst: str, year: int) -> dict[str, float]:
     """Share of an institution's intake by field. National drift: health and
     business gain, engineering loses (HESAA 2024/25 vs ESAA 2014/15)."""
@@ -211,7 +226,12 @@ def _intake_factor(inst: str, year: int) -> float:
     return float(INTAKE_DISRUPT.get(inst, {}).get(year, 1.0))
 
 
-def _program_length(field: str) -> int:
+def _program_length(field: str, year: int | None = None) -> int:
+    """Years of study. Most degrees were three years until the freshman common
+    year returned for students entering in Oct 2019 (calibration
+    programme_length_years); engineering, law and medicine were always longer."""
+    if field not in LENGTH and year is not None and year < 2020:
+        return 3
     return int(LENGTH.get(field, LENGTH["default"]))
 
 
@@ -242,7 +262,8 @@ def _intake_panel() -> pd.DataFrame:
     for inst in PUBLIC + PRIVATE:
         for f in FIELD:
             if _offered(inst, f):
-                devs[(inst, f)] = _ar1(len(all_years), INTAKE_PHI, INTAKE_SIGMA)
+                for prog in _programmes(inst, f):
+                    devs[(inst, prog)] = _ar1(len(all_years), INTAKE_PHI, INTAKE_SIGMA)
     for yi, year in enumerate(all_years):
         total = _placement(year) * MODELLED_SHARE
         disrupted = {h: float(WEIGHT[h]) * _intake_factor(h, year) for h in PUBLIC}
@@ -256,10 +277,11 @@ def _intake_panel() -> pd.DataFrame:
             else:
                 inst_total = inst_plan = _private_intake(inst, max(year, YEARS[0]))
             for f, share in mix.items():
-                noise = float(np.exp(devs[(inst, f)][yi]))
-                intake = int(round(inst_total * share * noise)) if inst_total > 0 else 0
-                rows.append({"institution": inst, "field": f, "year": year,
-                             "intake": intake, "planned": inst_plan * share})
+                for prog, pshare in _programmes(inst, f).items():
+                    noise = float(np.exp(devs[(inst, prog)][yi]))
+                    intake = int(round(inst_total * share * pshare * noise)) if inst_total > 0 else 0
+                    rows.append({"institution": inst, "field": f, "program": prog, "year": year,
+                                 "intake": intake, "planned": inst_plan * share * pshare})
     return pd.DataFrame(rows)
 
 
@@ -333,15 +355,15 @@ def build_enrollment_history(intake: pd.DataFrame) -> pd.DataFrame:
     df["program_enrollment_count"] = df["intake"]
     # students on roll: intake of the last L years, thinned by attrition, and
     # zero while a campus is closed (Tigray students were transferred out)
-    full = intake.set_index(["institution", "field", "year"])["intake"]
+    full = intake.set_index(["institution", "program", "year"])["intake"]
     on_roll = []
     for r in df.itertuples(index=False):
-        L = _program_length(r.field)
+        L = _program_length(r.field, r.year)
         a = 1 - (1 - _attrition(r.institution)) ** (1 / L)
         total = 0.0
         for k in range(L + 1):                    # +1: repeaters and late finishers
             y = r.year - k
-            got = full.get((r.institution, r.field, y))
+            got = full.get((r.institution, r.program, y))
             if got is None:
                 continue
             total += float(got) * (1 - a) ** k * (0.35 if k == L else 1.0)
@@ -354,7 +376,7 @@ def build_enrollment_history(intake: pd.DataFrame) -> pd.DataFrame:
     for r in df.itertuples(index=False):
         h, f = HEI[r.institution], FIELD[r.field]
         meta.append({"institution_type": h["type"], "generation": h["generation"], "campus": h["campus"],
-                     "region": h["region"], "program": f["program"], "band": f["band"], "stem": f["stem"],
+                     "region": h["region"], "band": f["band"], "stem": f["stem"],
                      "occupation": f["occupation"], "sector": f["sector"]})
     df = pd.concat([df.reset_index(drop=True), pd.DataFrame(meta)], axis=1)
     df = df.sort_values(["institution", "program", "year"]).reset_index(drop=True)
@@ -394,13 +416,14 @@ def build_admissions_funnel(hist: pd.DataFrame, quota: pd.DataFrame) -> pd.DataF
     for inst in PUBLIC + PRIVATE:
         size = float(WEIGHT.get(inst, 0)) or _private_intake(inst, 2020) * 4
         for f, s in _field_mix(inst, 2020).items():
-            weights[(inst, f)] = size * s * APPLICANT_PREFERENCE[f]
-    stream_tot = {band: sum(w for (i, f), w in weights.items() if FIELD[f]["band"] == band)
+            for prog, ps in _programmes(inst, f).items():
+                weights[(inst, prog)] = size * s * ps * APPLICANT_PREFERENCE[f] * float(PROG[prog]["pref"])
+    stream_tot = {band: sum(w for (i, prog), w in weights.items() if FIELD[PROG[prog]["field"]]["band"] == band)
                   for band in ("Natural science", "Social science")}
     devs = {k: _ar1(len(YEARS), APPS_PHI, APPS_SIGMA) for k in weights}
     apps = []
     for r in df.itertuples(index=False):
-        k = (r.institution, r.field)
+        k = (r.institution, r.program)
         band = FIELD[r.field]["band"]
         ns = _natural_share(r.year)
         stream = CAND[r.year] * (ns if band == "Natural science" else 1 - ns)
@@ -426,8 +449,8 @@ def build_admissions_funnel(hist: pd.DataFrame, quota: pd.DataFrame) -> pd.DataF
 def build_capacity_quota(hist: pd.DataFrame, intake: pd.DataFrame) -> pd.DataFrame:
     df = hist[["institution", "campus", "region", "program", "field", "band", "year",
                "program_enrollment_count"]].copy()
-    plan = intake.set_index(["institution", "field", "year"])["planned"]
-    planned = np.array([plan[(r.institution, r.field, r.year)] for r in df.itertuples(index=False)])
+    plan = intake.set_index(["institution", "program", "year"])["planned"]
+    planned = np.array([plan[(r.institution, r.program, r.year)] for r in df.itertuples(index=False)])
     actual = df["program_enrollment_count"].to_numpy(dtype=float)
     factor = np.array([_intake_factor(i, y) if i in PUBLIC else 1.0 for i, y in zip(df["institution"], df["year"])])
     quota = np.maximum(planned * RNG.uniform(0.97, 1.06, len(df)), actual)
@@ -482,8 +505,8 @@ def build_cohort(hist: pd.DataFrame) -> pd.DataFrame:
 
 
 REGION_EMP_ADJ = {
-    "Tigray": {2020: 0.95, 2021: 0.55, 2022: 0.35, 2023: 0.45, 2024: 0.6, 2025: 0.7},
-    "Amhara": {2021: 0.94, 2024: 0.9, 2025: 0.92},
+    "Tigray": {2020: 0.95, 2021: 0.55, 2022: 0.35, 2023: 0.45, 2024: 0.6, 2025: 0.7, 2026: 0.72},
+    "Amhara": {2021: 0.94, 2024: 0.9, 2025: 0.92, 2026: 0.93},
     "Afar": {2021: 0.93, 2022: 0.94},
 }
 REGION_BASE_ADJ = {"Addis Ababa": 1.08, "Dire Dawa": 1.02, "Harari": 1.02, "Somali": 0.92,
@@ -505,7 +528,8 @@ def build_outcomes(hist: pd.DataFrame, vacancies: pd.DataFrame, skills: pd.DataF
         e = float(np.clip(e + RNG.normal(0, 2.5), 12, 96))
         emp.append(e)
         unemp.append(float(np.clip(100 - e - RNG.uniform(6, 12), 2, 85)))
-        monthly = CIVIL_ENTRY[r.year] * EARN_PREMIUM[r.field] * (1.15 if r.region == "Addis Ababa" else 1.0)
+        monthly = (CIVIL_ENTRY[r.year] * EARN_PREMIUM[r.field] * float(PROG[r.program]["pay"])
+                   * (1.15 if r.region == "Addis Ababa" else 1.0))
         earn.append(int(monthly * 12 * RNG.uniform(1.05, 1.35)))
         vd.append(int(vac.get((r.field, r.region, r.year), 0)))
         sig.append(float(np.clip((float(short[(r.field, r.year)]) - 0.35) * 6 + (60 - e) / 15, -2, 3)))
@@ -568,7 +592,8 @@ def build_finance(hist: pd.DataFrame) -> pd.DataFrame:
             loan.append(int(tuition + food))
         else:
             per_sem = unity[2024] * (CPI[r.year] / CPI[2024]) if r.year < 2025 else unity[2025]
-            mult = 1.0 if r.institution == "Unity University" else 0.85
+            mult = {"Unity University": 1.0, "St. Mary's University": 0.85,
+                    "Rift Valley University": 0.8, "Admas University": 0.78}.get(r.institution, 0.85)
             fee.append(int(per_sem * 2 * mult * cost))
             stip.append(0)
             sch.append(float(np.clip(RNG.normal(0.1, 0.03), 0.02, 0.25)))
@@ -586,7 +611,8 @@ def _regional_unemployment(region: str, year: int) -> float:
     reg = C.get("labour.regional_urban_unemployment_pct.values")
     national = URBAN_UNEMP[year]
     if region == "Tigray":
-        path = {2016: 19, 2017: 19, 2018: 18, 2019: 17, 2020: 24, 2021: 55, 2022: 74.1, 2023: 66, 2024: 54, 2025: 46}
+        path = {2016: 19, 2017: 19, 2018: 18, 2019: 17, 2020: 24, 2021: 55, 2022: 74.1, 2023: 66, 2024: 54, 2025: 46,
+                2026: 45}
         return float(path[year])
     if region in reg:
         base = float(reg[region]) / URBAN_UNEMP[2021]
@@ -596,7 +622,7 @@ def _regional_unemployment(region: str, year: int) -> float:
     factor = {"Amhara": 0.95, "Oromia": 0.97, "Sidama": 0.9, "South Ethiopia": 0.88,
               "South West Ethiopia": 0.86, "Central Ethiopia": 0.9, "Afar": 0.85,
               "Gambela": 1.05, "Harari": 1.0}.get(region, 1.0)
-    shock = {("Amhara", 2021): 1.12, ("Amhara", 2024): 1.15, ("Amhara", 2025): 1.12,
+    shock = {("Amhara", 2021): 1.12, ("Amhara", 2024): 1.15, ("Amhara", 2025): 1.12, ("Amhara", 2026): 1.1,
              ("Afar", 2021): 1.1, ("Afar", 2022): 1.08}.get((region, year), 1.0)
     return float(np.clip(national * factor * shock, 3, 60))
 
@@ -608,8 +634,8 @@ def build_macro_regional() -> pd.DataFrame:
     drought = {("Somali", 2021): 0.9, ("Somali", 2022): 0.82, ("Somali", 2023): 0.88,
                ("Afar", 2022): 0.85, ("Afar", 2023): 0.9, ("Oromia", 2022): 0.95}
     war = {("Tigray", 2021): 0.45, ("Tigray", 2022): 0.32, ("Tigray", 2023): 0.5,
-           ("Tigray", 2024): 0.65, ("Tigray", 2025): 0.72, ("Amhara", 2021): 0.9,
-           ("Amhara", 2024): 0.88, ("Amhara", 2025): 0.9, ("Afar", 2021): 0.88}
+           ("Tigray", 2024): 0.65, ("Tigray", 2025): 0.72, ("Tigray", 2026): 0.74, ("Amhara", 2021): 0.9,
+           ("Amhara", 2024): 0.88, ("Amhara", 2025): 0.9, ("Amhara", 2026): 0.91, ("Afar", 2021): 0.88}
     for region in REGION_NAMES:
         for year in YEARS:
             infl = CPI_INFL[year] + (12 if region == "Tigray" and year in (2021, 2022) else 0) + RNG.normal(0, 1.2)
@@ -700,10 +726,11 @@ def _labour_shock(region: str, sector: str, year: int) -> float:
     f = 1.0
     if year == 2020 and sector != "Agriculture":
         f *= 0.97
-    tigray = {2021: 0.6, 2022: 0.45, 2023: 0.6, 2024: 0.75, 2025: 0.82}
+    tigray = {2021: 0.6, 2022: 0.45, 2023: 0.6, 2024: 0.75, 2025: 0.82, 2026: 0.83}
     if region == "Tigray" and year in tigray:
-        f *= tigray[year] if sector != "Agriculture" else {2021: 0.6, 2022: 0.5, 2023: 0.55, 2024: 0.7, 2025: 0.8}[year]
-    amhara = {2021: 0.93, 2024: 0.92, 2025: 0.94}
+        f *= tigray[year] if sector != "Agriculture" else {2021: 0.6, 2022: 0.5, 2023: 0.55, 2024: 0.7, 2025: 0.8,
+                                                           2026: 0.8}[year]
+    amhara = {2021: 0.93, 2024: 0.92, 2025: 0.94, 2026: 0.95}
     if region == "Amhara" and year in amhara:
         f *= amhara[year]
     if region == "Afar" and year in (2021, 2022):
@@ -831,7 +858,7 @@ def _modelled_share_by_field(hist: pd.DataFrame) -> dict[str, float]:
     worst one, the opposite of the evidence."""
     total = float(C.get("higher_education.all_he_2025.value"))
     mix = C.get("higher_education.field_mix_all_he_2025.values")
-    roll = hist[hist["year"] == YEARS[-1]].groupby("field")["students_on_roll_count"].sum()
+    roll = hist[hist["year"] == 2025].groupby("field")["students_on_roll_count"].sum()
     return {f: float(np.clip(roll.get(f, 0) / (total * float(mix[f])), 0.03, 0.95)) for f in FIELD}
 
 
@@ -846,6 +873,7 @@ def build_vacancies(hist: pd.DataFrame) -> pd.DataFrame:
     for y in reversed(YEARS):
         real[y] = level
         level /= 1 + GDP_G[y] / 100
+    real = {y: v / real[2025] for y, v in real.items()}      # anchored on the 2025 postings
     freeze = set(C.get("public_sector.hiring_freeze.years"))
     urban_weight = {r: POP[(r, 2022)] * _urban_share(r, 2022) for r in REGION_NAMES}
     urban_weight["Addis Ababa"] *= 2.2                     # formal vacancies concentrate in the capital
@@ -903,7 +931,7 @@ def build_skills() -> pd.DataFrame:
 
 def build_public_hiring() -> pd.DataFrame:
     rows = []
-    stock = C.series("labour.civil_service.total", list(range(2015, 2026)))
+    stock = C.series("labour.civil_service.total", list(range(2015, YEARS[-1] + 1)))
     freeze = set(C.get("public_sector.hiring_freeze.years"))
     cap = C.series("public_sector.capital_budget_etb_bn", YEARS)
     mega = C.get("public_sector.megaprojects")
@@ -962,7 +990,7 @@ def build_macro_financial() -> pd.DataFrame:
     rows = []
     gdp_nominal = 1.53e12
     rate = {2016: 12.25, 2017: 12.25, 2018: 12.5, 2019: 12.75, 2020: 12.5, 2021: 13.0, 2022: 13.5,
-            2023: 15.0, 2024: 17.0, 2025: 16.5}
+            2023: 15.0, 2024: 17.0, 2025: 16.5, 2026: 15.0}
     for year in YEARS:
         if year > YEARS[0]:
             gdp_nominal *= (1 + GDP_G[year] / 100) * (1 + CPI_INFL[year] / 100)
@@ -987,7 +1015,7 @@ RETURN_SHARE = {"Amhara": 0.28, "Oromia": 0.36, "Tigray": 0.1, "South Ethiopia":
 def build_labour_demographics() -> pd.DataFrame:
     rows = []
     returns = {y: 80000.0 for y in range(2016, 2023)}
-    returns.update(C.series("labour.migration.returns_from_saudi", [2023, 2024, 2025]))
+    returns.update(C.series("labour.migration.returns_from_saudi", [2023, 2024, 2025, 2026]))
     for region in REGION_NAMES:
         for year in YEARS:
             skilled = 9000 * (1 + 0.06 * (year - 2016)) * POP[(region, year)] * _urban_share(region, year) / 25e6
@@ -1009,7 +1037,7 @@ def _shock_types(region: str, year: int) -> list[str]:
         kinds.append("covid")
     if region == "Tigray" and year in (2021, 2022, 2023):
         kinds.append("conflict")
-    if region == "Amhara" and year in (2021, 2023, 2024, 2025):
+    if region == "Amhara" and year in (2021, 2023, 2024, 2025, 2026):
         kinds.append("conflict")
     if region == "Afar" and year in (2021, 2022):
         kinds.append("conflict")
@@ -1096,7 +1124,7 @@ def build_enrollment_compat(hist, funnel, finance, outcomes) -> pd.DataFrame:
     m = hist.merge(funnel, on=["institution", "campus", "region", "program", "field", "year"], how="left")
     m = m.merge(finance, on=["institution", "program", "field", "year"], how="left")
     m = m.merge(outcomes, on=["institution", "program", "field", "region", "year"], how="left")
-    stem = {f["program"]: f["stem"] for f in FIELDS}
+    stem = {p["program"]: FIELD[p["field"]]["stem"] for p in PROGRAMS}
     return pd.DataFrame({
         "year": m["year"],
         "program_name": m["program"],
@@ -1136,12 +1164,13 @@ def write_reference() -> None:
     pd.DataFrame(REGIONS).to_csv(ref / "regions.csv", index=False)
     pd.DataFrame(HEIS).to_csv(ref / "heis.csv", index=False)
     pd.DataFrame(FIELDS).to_csv(ref / "fields.csv", index=False)
+    pd.DataFrame(PROGRAMS).to_csv(ref / "programs.csv", index=False)
     pd.DataFrame(INDUSTRIAL_PARKS).to_csv(ref / "industrial_parks.csv", index=False)
     print("  reference dimensions written")
 
 
 def generate() -> dict[str, pd.DataFrame]:
-    print("Generating Ethiopia fact tables (simulated, calibrated, 2016–2025)")
+    print("Generating Ethiopia fact tables (simulated, calibrated, 2016–2026)")
     problems = C.problems()
     if problems:
         raise SystemExit("calibration.yaml is malformed:\n  " + "\n  ".join(problems))

@@ -23,9 +23,9 @@ _ROOT = Path(__file__).resolve().parent.parent.parent
 _ETH = _ROOT / "data" / "ethiopia"
 
 YEAR_MIN = 2016
-YEAR_MAX = 2025
+YEAR_MAX = 2026
 
-DATASET_LABEL = "Simulated Ethiopian structure, calibrated · 2016–2025"
+DATASET_LABEL = "Simulated Ethiopian structure, calibrated · 2016–2026 (2008–2018 E.C.)"
 
 FIELDS = [
     "Engineering & Technology",

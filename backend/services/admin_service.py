@@ -78,7 +78,13 @@ def platform_health() -> dict:
 
     # With the leftover US artefacts switched off there is nothing to load;
     # reporting "0/5 loaded" would read as an outage that is not happening.
-    models = ml_service.loaded_status() if LEGACY_US_MODELS else {}
+    # The models in use are the Ethiopia models (fitted from the tables, kept in
+    # memory). The leftover US artefacts only count when they are switched on.
+    from services.model_registry import registry
+    reg = registry()
+    models = {m["name"]: m["status"] == "loaded" for m in reg["models"]}
+    if LEGACY_US_MODELS:
+        models.update(ml_service.loaded_status())
     loaded = sum(1 for v in models.values() if v)
     session = SessionLocal()
     try:
@@ -91,13 +97,16 @@ def platform_health() -> dict:
         by_role[row.role] = by_role.get(row.role, 0) + 1
         if row.is_active:
             active += 1
-    api_status = "ok" if all(models.values()) else "degraded"
+    # Warming models answer on the next request; only a missing legacy artefact degrades the API.
+    legacy = ml_service.loaded_status() if LEGACY_US_MODELS else {}
+    api_status = "ok" if all(legacy.values()) else "degraded"
     return {
         "api_status": api_status,
         "status": api_status,
         "models": models,
         "models_loaded": loaded,
         "models_total": len(models),
+        "model_registry": reg["models"],
         "legacy_us_models": LEGACY_US_MODELS,
         "users": {
             "total": len(rows),
@@ -155,7 +164,7 @@ def pipeline_status() -> dict:
                 if "year" in df.columns and len(df):
                     feed["year_min"] = int(df["year"].min())
                     feed["year_max"] = int(df["year"].max())
-                    feed["freshness"] = "current" if feed["year_max"] >= 2025 else "stale"
+                    feed["freshness"] = "current" if feed["year_max"] >= 2026 else "stale"
             except Exception as exc:
                 feed["errors"].append(f"{table}: read failed ({exc.__class__.__name__})")
             if feed["errors"]:
@@ -174,7 +183,58 @@ def pipeline_status() -> dict:
         "families": families,
         "tier": tiers.pop() if len(tiers) == 1 else "mixed",
         "official_tables": sorted(f["source_table"] for f in feeds if f["tier"] == "official"),
+        "bad_data_policy": BAD_DATA_POLICY,
     }
+
+
+# Columns whose absence breaks a join or a model input: keys, and the figures
+# the forecasts and dashboards are built on.
+CRITICAL_COLUMNS = {
+    "year", "institution", "campus", "region", "program", "field", "sector", "occupation",
+    "program_enrollment_count", "students_on_roll_count", "applications_count",
+    "approved_intake_quota", "available_seats", "exam_candidates_count", "exam_pass_rate_pct",
+    "vacancy_count", "employment_level", "skill_shortage_index", "graduate_employment_rate_pct",
+}
+
+
+def _expected_missing(col: str) -> bool:
+    """Lags, rolling means and growth rates are empty at the start of every
+    series by construction (there is no earlier year), so a gap there is
+    expected, not a defect."""
+    return any(t in col for t in ("lag_", "rolling_", "growth_rate", "_change", "trend_pct"))
+
+
+def missing_by_kind(df) -> dict:
+    out = {"critical": {}, "non_critical": {}, "expected": {}}
+    for col, n in df.isna().sum().items():
+        n = int(n)
+        if not n:
+            continue
+        kind = "critical" if col in CRITICAL_COLUMNS else "expected" if _expected_missing(col) else "non_critical"
+        out[kind][col] = n
+    return out
+
+
+BAD_DATA_POLICY = [
+    {"stage": "A new file is submitted", "handling": "Held back (dry run)",
+     "detail": "Every official file is first checked without writing anything: required columns, known "
+               "universities, regions, fields and departments, whole-number years, no duplicate rows, value "
+               "ranges, and the cross-table consistency rules."},
+    {"stage": "A blocking problem is found", "handling": "Rejected, nothing written",
+     "detail": "A missing column, an unknown key, a duplicate, an out-of-range value or a failed critical or "
+               "high consistency rule stops the import. The table in use stays as it was; the reasons are "
+               "listed for the data owner to fix and resubmit."},
+    {"stage": "Only warnings are found", "handling": "Accepted and flagged",
+     "detail": "Moderate or low consistency rules that fail are listed in the import report and on Data "
+               "quality, so the figure can be checked against its source."},
+    {"stage": "The file is applied", "handling": "Backed up, logged, models re-tested",
+     "detail": "The previous table is copied to a dated backup (one step to roll back), the import is logged "
+               "with its source and vintage, and the forecast backtest re-runs so the next forecast uses the "
+               "new figures only if they pass."},
+    {"stage": "Missing values in a table in use", "handling": "Classified, not silently filled",
+     "detail": "Critical gaps (keys and model inputs) are raised as critical alerts; gaps in descriptive "
+               "columns as non-critical; lags at the start of a series as expected."},
+]
 
 
 @ttl_cache
@@ -183,6 +243,7 @@ def data_quality() -> dict:
     import pandas as pd
 
     alerts: list[dict] = []
+    missing_summary: list[dict] = []
     contract: dict[str, list[str]] = {}
     for err in validate_ethiopia():
         contract.setdefault(err.split(":", 1)[0].strip(), []).append(err)
@@ -203,14 +264,17 @@ def data_quality() -> dict:
             ))
             continue
 
-        nulls = int(df.isna().sum().sum())
-        if nulls:
-            alerts.append(_alert(
-                "high" if nulls > 100 else "moderate",
-                table, "missing_values",
-                f"{table}: {nulls} missing values",
-                nulls,
-            ))
+        kinds = missing_by_kind(df)
+        missing_summary.append({"table": table, **{k: sum(v.values()) for k, v in kinds.items()},
+                                "columns": kinds})
+        for kind, severity, label in (("critical", "critical", "critical missing values"),
+                                      ("non_critical", "moderate", "non-critical missing values"),
+                                      ("expected", "low", "expected gaps (lags at the start of a series)")):
+            cols = kinds[kind]
+            if cols:
+                n = sum(cols.values())
+                top = ", ".join(f"{c} ({v})" for c, v in sorted(cols.items(), key=lambda t: -t[1])[:3])
+                alerts.append(_alert(severity, table, "missing_values", f"{table}: {n} {label} — {top}", n))
 
         dupes = int(df.duplicated().sum())
         if dupes:
@@ -258,6 +322,7 @@ def data_quality() -> dict:
         "n": len(alerts),
         "alerts": alerts,
         "checks": ["missing_values", "duplicates", "outliers", "inconsistent_records"],
+        "missing_by_kind": missing_summary,
         "consistency_rules": _consistency_summary(),
         "calibration": _calibration_summary(),
         "tier": "simulated",

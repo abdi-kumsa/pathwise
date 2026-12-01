@@ -1,141 +1,155 @@
 region,year,inflation_rate_pct,household_income_proxy_etb,youth_unemployment_rate_pct,regional_socioeconomic_index,provenance
-Addis Ababa,2016,6.85,44914,27.12,0.605,simulated
-Addis Ababa,2017,10.69,51540,28.89,0.628,simulated
-Addis Ababa,2018,14.54,58166,30.66,0.639,simulated
-Addis Ababa,2019,16.0,64793,29.69,0.599,simulated
-Addis Ababa,2020,20.96,71419,30.01,0.633,simulated
-Addis Ababa,2021,26.58,78045,28.73,0.614,simulated
-Addis Ababa,2022,36.87,94692,31.46,0.594,simulated
-Addis Ababa,2023,30.79,104693,32.1,0.641,simulated
-Addis Ababa,2024,21.29,114693,32.74,0.617,simulated
-Addis Ababa,2025,12.72,124694,33.06,0.62,simulated
-Dire Dawa,2016,7.68,33323,19.64,0.514,simulated
-Dire Dawa,2017,14.43,38239,20.92,0.508,simulated
-Dire Dawa,2018,15.45,43156,22.19,0.528,simulated
-Dire Dawa,2019,15.93,48072,21.5,0.547,simulated
-Dire Dawa,2020,18.48,52988,21.73,0.526,simulated
-Dire Dawa,2021,25.94,57904,20.8,0.509,simulated
-Dire Dawa,2022,33.32,70255,22.78,0.498,simulated
-Dire Dawa,2023,28.22,77675,23.24,0.525,simulated
-Dire Dawa,2024,21.62,85095,23.71,0.511,simulated
-Dire Dawa,2025,14.11,92515,23.94,0.527,simulated
-Amhara,2016,6.28,27528,20.87,0.489,simulated
-Amhara,2017,11.92,31589,22.23,0.476,simulated
-Amhara,2018,13.3,35650,23.59,0.432,simulated
-Amhara,2019,14.31,39711,22.85,0.421,simulated
-Amhara,2020,19.7,43773,23.09,0.487,simulated
-Amhara,2021,25.97,43050,24.76,0.401,simulated
-Amhara,2022,32.16,58037,24.21,0.438,simulated
-Amhara,2023,29.12,64166,24.7,0.446,simulated
-Amhara,2024,19.55,61860,28.97,0.399,simulated
-Amhara,2025,10.99,68783,28.49,0.396,simulated
-Oromia,2016,6.26,27528,21.31,0.416,simulated
-Oromia,2017,10.1,31589,22.7,0.447,simulated
-Oromia,2018,16.41,35650,24.09,0.434,simulated
-Oromia,2019,14.77,39711,23.33,0.429,simulated
-Oromia,2020,19.97,43773,23.58,0.445,simulated
-Oromia,2021,27.15,47834,22.57,0.396,simulated
-Oromia,2022,35.22,55135,24.72,0.447,simulated
-Oromia,2023,31.99,64166,25.22,0.417,simulated
-Oromia,2024,22.06,70296,25.72,0.404,simulated
-Oromia,2025,13.14,76425,25.98,0.435,simulated
-Tigray,2016,5.84,27528,24.7,0.434,simulated
-Tigray,2017,10.9,31589,24.7,0.419,simulated
-Tigray,2018,15.48,35650,23.4,0.423,simulated
-Tigray,2019,15.96,39711,22.1,0.398,simulated
-Tigray,2020,21.02,43773,31.2,0.418,simulated
-Tigray,2021,39.95,21525,71.5,0.261,simulated
-Tigray,2022,46.42,18571,95.0,0.198,simulated
-Tigray,2023,30.94,32083,85.8,0.299,simulated
-Tigray,2024,22.18,45692,70.2,0.333,simulated
-Tigray,2025,12.06,55026,59.8,0.354,simulated
-Sidama,2016,6.83,27528,19.77,0.439,simulated
-Sidama,2017,11.06,31589,21.06,0.409,simulated
-Sidama,2018,16.01,35650,22.35,0.434,simulated
-Sidama,2019,15.05,39711,21.65,0.436,simulated
-Sidama,2020,20.71,43773,21.88,0.424,simulated
-Sidama,2021,26.45,47834,20.94,0.447,simulated
-Sidama,2022,35.97,58037,22.93,0.387,simulated
-Sidama,2023,31.68,64166,23.4,0.428,simulated
-Sidama,2024,21.98,70296,23.87,0.455,simulated
-Sidama,2025,10.01,76425,24.1,0.444,simulated
-South Ethiopia,2016,8.14,27528,19.33,0.414,simulated
-South Ethiopia,2017,9.03,31589,20.59,0.46,simulated
-South Ethiopia,2018,11.69,35650,21.85,0.436,simulated
-South Ethiopia,2019,17.03,39711,21.16,0.435,simulated
-South Ethiopia,2020,21.08,43773,21.39,0.422,simulated
-South Ethiopia,2021,27.36,47834,20.48,0.413,simulated
-South Ethiopia,2022,33.21,58037,22.42,0.428,simulated
-South Ethiopia,2023,28.35,64166,22.88,0.439,simulated
-South Ethiopia,2024,18.72,70296,23.34,0.435,simulated
-South Ethiopia,2025,13.75,76425,23.57,0.412,simulated
-South West Ethiopia,2016,5.12,27528,18.89,0.419,simulated
-South West Ethiopia,2017,11.47,31589,20.12,0.434,simulated
-South West Ethiopia,2018,12.47,35650,21.35,0.43,simulated
-South West Ethiopia,2019,16.11,39711,20.68,0.432,simulated
-South West Ethiopia,2020,19.22,43773,20.91,0.431,simulated
-South West Ethiopia,2021,27.9,47834,20.01,0.438,simulated
-South West Ethiopia,2022,34.39,58037,21.91,0.46,simulated
-South West Ethiopia,2023,30.4,64166,22.36,0.411,simulated
-South West Ethiopia,2024,20.69,70296,22.81,0.431,simulated
-South West Ethiopia,2025,11.47,76425,23.03,0.421,simulated
-Central Ethiopia,2016,7.16,27528,19.77,0.451,simulated
-Central Ethiopia,2017,8.85,31589,21.06,0.429,simulated
-Central Ethiopia,2018,13.72,35650,22.35,0.428,simulated
-Central Ethiopia,2019,15.97,39711,21.65,0.427,simulated
-Central Ethiopia,2020,22.07,43773,21.88,0.452,simulated
-Central Ethiopia,2021,29.37,47834,20.94,0.427,simulated
-Central Ethiopia,2022,33.41,58037,22.93,0.408,simulated
-Central Ethiopia,2023,29.58,64166,23.4,0.442,simulated
-Central Ethiopia,2024,22.74,70296,23.87,0.441,simulated
-Central Ethiopia,2025,12.4,76425,24.1,0.414,simulated
-Somali,2016,8.95,23181,14.73,0.343,simulated
-Somali,2017,12.4,26601,15.69,0.368,simulated
-Somali,2018,12.92,30021,16.65,0.336,simulated
-Somali,2019,14.97,33441,16.12,0.368,simulated
-Somali,2020,19.31,36861,16.3,0.391,simulated
-Somali,2021,26.55,36253,15.6,0.374,simulated
-Somali,2022,34.64,40076,17.08,0.392,simulated
-Somali,2023,29.67,47550,17.43,0.362,simulated
-Somali,2024,20.02,59196,17.78,0.362,simulated
-Somali,2025,14.57,64358,17.95,0.364,simulated
-Afar,2016,9.38,23181,18.67,0.37,simulated
-Afar,2017,10.05,26601,19.89,0.369,simulated
-Afar,2018,12.04,30021,21.11,0.344,simulated
-Afar,2019,14.34,33441,20.44,0.36,simulated
-Afar,2020,20.33,36861,20.66,0.384,simulated
-Afar,2021,26.68,35447,21.76,0.318,simulated
-Afar,2022,35.77,41542,23.39,0.301,simulated
-Afar,2023,30.25,48631,22.1,0.364,simulated
-Afar,2024,21.69,59196,22.54,0.37,simulated
-Afar,2025,13.33,64358,22.76,0.37,simulated
-Benishangul-Gumuz,2016,5.88,24630,13.18,0.353,simulated
-Benishangul-Gumuz,2017,10.64,28264,14.04,0.362,simulated
-Benishangul-Gumuz,2018,12.93,31897,14.9,0.406,simulated
-Benishangul-Gumuz,2019,17.67,35531,14.43,0.405,simulated
-Benishangul-Gumuz,2020,21.55,39165,14.59,0.384,simulated
-Benishangul-Gumuz,2021,28.02,42799,13.96,0.39,simulated
-Benishangul-Gumuz,2022,36.24,51928,15.29,0.364,simulated
-Benishangul-Gumuz,2023,31.01,57412,15.6,0.357,simulated
-Benishangul-Gumuz,2024,22.51,62896,15.91,0.348,simulated
-Benishangul-Gumuz,2025,11.74,68380,16.07,0.357,simulated
-Gambela,2016,6.9,23761,23.07,0.376,simulated
-Gambela,2017,13.64,27266,24.57,0.367,simulated
-Gambela,2018,14.73,30772,26.07,0.372,simulated
-Gambela,2019,16.63,34277,25.25,0.372,simulated
-Gambela,2020,21.72,37783,25.53,0.348,simulated
-Gambela,2021,23.86,41288,24.43,0.377,simulated
-Gambela,2022,31.73,50095,26.75,0.395,simulated
-Gambela,2023,29.54,55386,27.3,0.348,simulated
-Gambela,2024,24.94,60676,27.85,0.369,simulated
-Gambela,2025,12.95,65967,28.12,0.384,simulated
-Harari,2016,7.58,32454,21.97,0.527,simulated
-Harari,2017,9.1,37242,23.4,0.515,simulated
-Harari,2018,13.45,42030,24.83,0.486,simulated
-Harari,2019,15.86,46818,24.05,0.468,simulated
-Harari,2020,21.51,51606,24.31,0.498,simulated
-Harari,2021,26.23,56394,23.27,0.501,simulated
-Harari,2022,33.7,68423,25.48,0.527,simulated
-Harari,2023,28.89,75649,26.0,0.496,simulated
-Harari,2024,21.44,82875,26.52,0.483,simulated
-Harari,2025,13.39,90101,26.78,0.49,simulated
+Addis Ababa,2016,6.37,44914,27.12,0.664,simulated
+Addis Ababa,2017,9.24,51540,28.89,0.646,simulated
+Addis Ababa,2018,14.3,58166,30.66,0.605,simulated
+Addis Ababa,2019,12.54,64793,29.69,0.615,simulated
+Addis Ababa,2020,19.59,71419,30.01,0.666,simulated
+Addis Ababa,2021,25.69,78045,28.73,0.626,simulated
+Addis Ababa,2022,33.07,94692,31.46,0.622,simulated
+Addis Ababa,2023,31.08,104693,32.1,0.598,simulated
+Addis Ababa,2024,22.25,114693,32.74,0.611,simulated
+Addis Ababa,2025,12.79,124694,33.06,0.624,simulated
+Addis Ababa,2026,13.43,124694,33.06,0.647,simulated
+Dire Dawa,2016,5.3,33323,19.64,0.514,simulated
+Dire Dawa,2017,11.69,38239,20.92,0.521,simulated
+Dire Dawa,2018,13.38,43156,22.19,0.515,simulated
+Dire Dawa,2019,15.68,48072,21.5,0.511,simulated
+Dire Dawa,2020,18.31,52988,21.73,0.497,simulated
+Dire Dawa,2021,25.96,57904,20.8,0.494,simulated
+Dire Dawa,2022,35.79,70255,22.78,0.528,simulated
+Dire Dawa,2023,30.78,77675,23.24,0.515,simulated
+Dire Dawa,2024,23.13,85095,23.71,0.505,simulated
+Dire Dawa,2025,14.87,92515,23.94,0.522,simulated
+Dire Dawa,2026,11.71,92515,23.94,0.503,simulated
+Amhara,2016,8.07,27528,20.87,0.405,simulated
+Amhara,2017,12.35,31589,22.23,0.395,simulated
+Amhara,2018,12.66,35650,23.59,0.414,simulated
+Amhara,2019,14.85,39711,22.85,0.422,simulated
+Amhara,2020,20.28,43773,23.09,0.415,simulated
+Amhara,2021,26.8,43050,24.76,0.401,simulated
+Amhara,2022,36.09,58037,24.21,0.461,simulated
+Amhara,2023,29.46,64166,24.7,0.419,simulated
+Amhara,2024,19.59,61860,28.97,0.378,simulated
+Amhara,2025,13.72,68783,28.49,0.421,simulated
+Amhara,2026,10.01,69547,27.99,0.381,simulated
+Oromia,2016,4.98,27528,21.31,0.426,simulated
+Oromia,2017,10.93,31589,22.7,0.428,simulated
+Oromia,2018,11.98,35650,24.09,0.437,simulated
+Oromia,2019,17.08,39711,23.33,0.404,simulated
+Oromia,2020,19.95,43773,23.58,0.424,simulated
+Oromia,2021,25.62,47834,22.57,0.417,simulated
+Oromia,2022,33.69,55135,24.72,0.458,simulated
+Oromia,2023,32.69,64166,25.22,0.44,simulated
+Oromia,2024,20.48,70296,25.72,0.394,simulated
+Oromia,2025,12.91,76425,25.98,0.437,simulated
+Oromia,2026,10.11,76425,25.98,0.456,simulated
+Tigray,2016,7.79,27528,24.7,0.43,simulated
+Tigray,2017,9.09,31589,24.7,0.435,simulated
+Tigray,2018,12.31,35650,23.4,0.448,simulated
+Tigray,2019,13.8,39711,22.1,0.443,simulated
+Tigray,2020,20.06,43773,31.2,0.396,simulated
+Tigray,2021,39.99,21525,71.5,0.301,simulated
+Tigray,2022,44.27,18571,95.0,0.252,simulated
+Tigray,2023,28.6,32083,85.8,0.306,simulated
+Tigray,2024,21.46,45692,70.2,0.326,simulated
+Tigray,2025,14.05,55026,59.8,0.364,simulated
+Tigray,2026,9.8,56554,58.5,0.31,simulated
+Sidama,2016,5.96,27528,19.77,0.393,simulated
+Sidama,2017,12.13,31589,21.06,0.469,simulated
+Sidama,2018,12.49,35650,22.35,0.385,simulated
+Sidama,2019,16.1,39711,21.65,0.417,simulated
+Sidama,2020,21.38,43773,21.88,0.425,simulated
+Sidama,2021,26.15,47834,20.94,0.431,simulated
+Sidama,2022,31.3,58037,22.93,0.433,simulated
+Sidama,2023,28.51,64166,23.4,0.42,simulated
+Sidama,2024,21.94,70296,23.87,0.411,simulated
+Sidama,2025,13.26,76425,24.1,0.397,simulated
+Sidama,2026,10.85,76425,24.1,0.416,simulated
+South Ethiopia,2016,8.48,27528,19.33,0.438,simulated
+South Ethiopia,2017,9.59,31589,20.59,0.421,simulated
+South Ethiopia,2018,13.06,35650,21.85,0.43,simulated
+South Ethiopia,2019,17.75,39711,21.16,0.385,simulated
+South Ethiopia,2020,17.22,43773,21.39,0.433,simulated
+South Ethiopia,2021,27.81,47834,20.48,0.444,simulated
+South Ethiopia,2022,33.24,58037,22.42,0.429,simulated
+South Ethiopia,2023,30.45,64166,22.88,0.442,simulated
+South Ethiopia,2024,22.47,70296,23.34,0.428,simulated
+South Ethiopia,2025,15.42,76425,23.57,0.441,simulated
+South Ethiopia,2026,10.27,76425,23.57,0.443,simulated
+South West Ethiopia,2016,6.81,27528,18.89,0.451,simulated
+South West Ethiopia,2017,10.14,31589,20.12,0.441,simulated
+South West Ethiopia,2018,14.73,35650,21.35,0.452,simulated
+South West Ethiopia,2019,14.77,39711,20.68,0.455,simulated
+South West Ethiopia,2020,17.93,43773,20.91,0.397,simulated
+South West Ethiopia,2021,26.49,47834,20.01,0.461,simulated
+South West Ethiopia,2022,34.14,58037,21.91,0.368,simulated
+South West Ethiopia,2023,30.58,64166,22.36,0.418,simulated
+South West Ethiopia,2024,22.4,70296,22.81,0.443,simulated
+South West Ethiopia,2025,13.46,76425,23.03,0.426,simulated
+South West Ethiopia,2026,12.97,76425,23.03,0.438,simulated
+Central Ethiopia,2016,6.97,27528,19.77,0.419,simulated
+Central Ethiopia,2017,10.27,31589,21.06,0.417,simulated
+Central Ethiopia,2018,13.77,35650,22.35,0.42,simulated
+Central Ethiopia,2019,16.06,39711,21.65,0.417,simulated
+Central Ethiopia,2020,21.02,43773,21.88,0.413,simulated
+Central Ethiopia,2021,26.53,47834,20.94,0.429,simulated
+Central Ethiopia,2022,35.15,58037,22.93,0.407,simulated
+Central Ethiopia,2023,29.94,64166,23.4,0.456,simulated
+Central Ethiopia,2024,22.03,70296,23.87,0.441,simulated
+Central Ethiopia,2025,10.93,76425,24.1,0.422,simulated
+Central Ethiopia,2026,10.34,76425,24.1,0.415,simulated
+Somali,2016,6.4,23181,14.73,0.363,simulated
+Somali,2017,10.46,26601,15.69,0.355,simulated
+Somali,2018,14.09,30021,16.65,0.358,simulated
+Somali,2019,16.58,33441,16.12,0.349,simulated
+Somali,2020,21.92,36861,16.3,0.381,simulated
+Somali,2021,25.68,36253,15.6,0.365,simulated
+Somali,2022,34.98,40076,17.08,0.364,simulated
+Somali,2023,31.55,47550,17.43,0.371,simulated
+Somali,2024,22.31,59196,17.78,0.368,simulated
+Somali,2025,14.81,64358,17.95,0.363,simulated
+Somali,2026,13.64,64358,17.95,0.379,simulated
+Afar,2016,6.41,23181,18.67,0.322,simulated
+Afar,2017,10.3,26601,19.89,0.335,simulated
+Afar,2018,14.37,30021,21.11,0.335,simulated
+Afar,2019,15.59,33441,20.44,0.334,simulated
+Afar,2020,20.22,36861,20.66,0.362,simulated
+Afar,2021,25.26,35447,21.76,0.327,simulated
+Afar,2022,31.31,41542,23.39,0.359,simulated
+Afar,2023,32.35,48631,22.1,0.37,simulated
+Afar,2024,22.0,59196,22.54,0.392,simulated
+Afar,2025,13.08,64358,22.76,0.349,simulated
+Afar,2026,10.62,64358,22.76,0.359,simulated
+Benishangul-Gumuz,2016,6.03,24630,13.18,0.369,simulated
+Benishangul-Gumuz,2017,11.33,28264,14.04,0.416,simulated
+Benishangul-Gumuz,2018,13.4,31897,14.9,0.372,simulated
+Benishangul-Gumuz,2019,15.95,35531,14.43,0.391,simulated
+Benishangul-Gumuz,2020,20.38,39165,14.59,0.381,simulated
+Benishangul-Gumuz,2021,27.96,42799,13.96,0.382,simulated
+Benishangul-Gumuz,2022,32.34,51928,15.29,0.393,simulated
+Benishangul-Gumuz,2023,30.89,57412,15.6,0.375,simulated
+Benishangul-Gumuz,2024,20.57,62896,15.91,0.352,simulated
+Benishangul-Gumuz,2025,14.7,68380,16.07,0.397,simulated
+Benishangul-Gumuz,2026,12.54,68380,16.07,0.404,simulated
+Gambela,2016,4.84,23761,23.07,0.358,simulated
+Gambela,2017,10.39,27266,24.57,0.361,simulated
+Gambela,2018,13.77,30772,26.07,0.355,simulated
+Gambela,2019,17.17,34277,25.25,0.348,simulated
+Gambela,2020,19.21,37783,25.53,0.349,simulated
+Gambela,2021,27.56,41288,24.43,0.362,simulated
+Gambela,2022,32.58,50095,26.75,0.345,simulated
+Gambela,2023,29.33,55386,27.3,0.357,simulated
+Gambela,2024,21.2,60676,27.85,0.382,simulated
+Gambela,2025,15.78,65967,28.12,0.367,simulated
+Gambela,2026,10.79,65967,28.12,0.327,simulated
+Harari,2016,4.97,32454,21.97,0.477,simulated
+Harari,2017,10.11,37242,23.4,0.495,simulated
+Harari,2018,13.82,42030,24.83,0.525,simulated
+Harari,2019,18.21,46818,24.05,0.5,simulated
+Harari,2020,20.73,51606,24.31,0.525,simulated
+Harari,2021,25.86,56394,23.27,0.502,simulated
+Harari,2022,32.85,68423,25.48,0.529,simulated
+Harari,2023,29.91,75649,26.0,0.512,simulated
+Harari,2024,24.54,82875,26.52,0.498,simulated
+Harari,2025,13.31,90101,26.78,0.521,simulated
+Harari,2026,13.22,90101,26.78,0.496,simulated

@@ -5,50 +5,50 @@
     "model": "pooled_ridge (horizon 1)",
     "scale": "log change",
     "coefficients": {
-      "latest_change": -0.259825,
-      "distance_from_series_mean": 0.666051
+      "latest_change": -0.700307,
+      "distance_from_series_mean": 1.090744
     },
-    "intercept": 0.138636,
+    "intercept": 0.123074,
     "model_based": [
       {
         "feature": "distance_from_series_mean",
-        "importance": 0.140259,
+        "importance": 0.227201,
         "method": "model_based_importance"
       },
       {
         "feature": "latest_change",
-        "importance": 0.054475,
+        "importance": 0.144471,
         "method": "model_based_importance"
       }
     ],
     "shap": [
       {
         "feature": "distance_from_series_mean",
-        "importance": 0.277247,
+        "importance": 0.367846,
         "method": "shap_linear_exact"
       },
       {
         "feature": "latest_change",
-        "importance": 0.071008,
+        "importance": 0.181681,
         "method": "shap_linear_exact"
       }
     ],
     "permutation": [
       {
         "feature": "distance_from_series_mean",
-        "importance": 0.001882,
+        "importance": 0.027155,
         "method": "permutation_importance"
       },
       {
         "feature": "latest_change",
-        "importance": 0.001573,
+        "importance": 0.023447,
         "method": "permutation_importance"
       }
     ],
-    "holdout_rmse": 0.683687,
-    "holdout_rmse_no_change": 0.193324,
-    "n_train": 500,
-    "n_holdout": 355,
+    "holdout_rmse": 0.803936,
+    "holdout_rmse_no_change": 0.171498,
+    "n_train": 3042,
+    "n_holdout": 2972,
     "split": "train on target years < 2023, explain on 2023 onwards",
     "features_from": "the target's own history: latest_change = last value \u2212 previous value; distance_from_series_mean = last value \u2212 the series' mean so far"
   },
@@ -58,31 +58,31 @@
     "model": "pooled_ridge (horizon 1)",
     "scale": "log change",
     "coefficients": {
-      "latest_change": 0.235732,
-      "distance_from_series_mean": 0.204367
+      "latest_change": 0.26253,
+      "distance_from_series_mean": 0.20732
     },
-    "intercept": 0.002378,
+    "intercept": 0.003711,
     "model_based": [
       {
         "feature": "latest_change",
-        "importance": 0.021018,
+        "importance": 0.022664,
         "method": "model_based_importance"
       },
       {
         "feature": "distance_from_series_mean",
-        "importance": 0.020466,
+        "importance": 0.020652,
         "method": "model_based_importance"
       }
     ],
     "shap": [
       {
         "feature": "distance_from_series_mean",
-        "importance": 0.026915,
+        "importance": 0.029472,
         "method": "shap_linear_exact"
       },
       {
         "feature": "latest_change",
-        "importance": 0.011853,
+        "importance": 0.014483,
         "method": "shap_linear_exact"
       }
     ],
@@ -98,10 +98,10 @@
         "method": "permutation_importance"
       }
     ],
-    "holdout_rmse": 0.110572,
-    "holdout_rmse_no_change": 0.100958,
+    "holdout_rmse": 0.101615,
+    "holdout_rmse_no_change": 0.091399,
     "n_train": 448,
-    "n_holdout": 336,
+    "n_holdout": 448,
     "split": "train on target years < 2023, explain on 2023 onwards",
     "features_from": "the target's own history: latest_change = last value \u2212 previous value; distance_from_series_mean = last value \u2212 the series' mean so far"
   },

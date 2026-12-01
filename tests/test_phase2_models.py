@@ -115,9 +115,40 @@ def test_interval_coverage_is_measured_and_close_to_nominal(target_id):
     assert coverage is not None
     # Calibrated data carries national common shocks (exam candidates 340k ->
     # 896k -> 586k in four years) that hit every series in the same origin, so
-    # leave-one-origin-out coverage runs a little under nominal. The band still
-    # catches zero-width or runaway intervals, which is what it is for.
-    assert 0.75 <= coverage <= 0.97, coverage
+    # the raw percentile band under-covers a year it has not seen. The engine
+    # widens it until leave-one-origin-out coverage reaches 90%, and reports
+    # the nested coverage (factor chosen without the scored year).
+    assert 0.85 <= coverage <= 1.0, coverage
+
+
+@pytest.mark.parametrize("target_id", list(F.TARGETS))
+def test_calibration_only_ever_widens_the_band(target_id):
+    ev = F.evaluation(target_id)
+    for r in ev["metrics"]:
+        assert 1.0 <= r["interval_scale"] <= F._SCALE_GRID[-1]
+        if r["coverage"] is not None and r["coverage_uncalibrated"] is not None and r["interval_scale"] > 1.0:
+            # Widening is only applied when the raw band fell short.
+            assert r["coverage_uncalibrated"] < F.INTERVAL_LEVEL + 0.05, r
+
+
+def test_damped_trend_is_bounded():
+    import numpy as np
+    years = np.arange(2016, 2026)
+    z = np.log(np.linspace(100, 300, 10))
+    step = np.mean(np.diff(z)[-F._TREND_WINDOW:])
+    far = F._damped_trend(z, years, 50)
+    assert far <= z[-1] + step * F._PHI / (1 - F._PHI) + 1e-9
+    assert F._damped_trend(z, years, 1) > z[-1]
+
+
+def test_pooled_prediction_stays_in_the_trained_range():
+    t = F.TARGETS["M1.applications"]
+    p = F.panel(t)
+    pooled = F._fit_pooled(p, t, int(p["year"].max()), (1,))
+    m = pooled[1]
+    import numpy as np
+    extreme = np.array([50.0, -50.0])
+    assert m.lo <= m.predict_change(extreme) <= m.hi
 
 
 def test_selection_picks_the_lowest_backtest_error_for_model1_demand():

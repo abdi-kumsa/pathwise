@@ -62,15 +62,23 @@ def comparison_doc(result: dict) -> str:
         "| `seasonal_naive` | Last observed value (baseline) |",
         "| `historical_mean` | Mean of the series up to the origin (baseline) |",
         "| `drift` | The series' own linear trend, extrapolated |",
+        "| `damped_trend` | The recent average step (last three years), each further year damped "
+        "to 80% of the previous one, so a trend is followed but not extrapolated for ever |",
         "| `pooled_ridge` | One ridge model shared by every series of a target: the change from the "
-        "last value, from the latest change and the distance from the series' mean |",
+        "last value, from the latest change and the distance from the series' mean; the predicted "
+        "change is clipped to the range seen in training |",
+        "| `ensemble` | The average of `seasonal_naive`, `damped_trend` and `pooled_ridge` |",
         "",
         "The request path uses, at each horizon, the candidate with the lowest backtest RMSE. "
         "The choice is recorded on every forecast row as `selected_model`.",
         "",
-        "Prediction intervals are the 5th–95th percentiles of the selected candidate's backtest "
-        "residuals at that horizon. Their coverage is measured leave-one-origin-out: the "
-        "percentiles from all other origins are applied to the held-out one.",
+        "Prediction intervals start from the 5th–95th percentiles of the selected candidate's "
+        "backtest residuals at that horizon. National shocks hit every series in the same year, "
+        "so those percentiles are too narrow for a year they have not seen; the band is widened "
+        "around its median by the smallest factor (×1.00–×3.00) that brings leave-one-origin-out "
+        "coverage to 90%. The coverage reported is **nested**: for each held-out origin the factor "
+        "is chosen on the other origins only, so no year is scored with a factor tuned on it. "
+        "The raw coverage before widening is shown alongside.",
         "",
     ]
     for t in result["targets"]:
@@ -78,14 +86,16 @@ def comparison_doc(result: dict) -> str:
                   f"Target `{t['target']}` on a {t['scale']} scale. {t['split']}. "
                   f"{t['n_holdout_rows']:,} backtest forecasts per candidate.", "",
                   "| Horizon | " + " | ".join(f"`{c}` RMSE" for c in t["candidates"])
-                  + " | Selected | Skill vs naive | 90% interval coverage |",
-                  "|---|" + "---|" * len(t["candidates"]) + "---|---|---|"]
+                  + " | Selected | Skill vs naive | Coverage before → after calibration | Widening |",
+                  "|---|" + "---|" * len(t["candidates"]) + "---|---|---|---|"]
         for h, cands in t["by_horizon"].items():
             sel = t["selected_by_horizon"].get(h)
             chosen = cands.get(sel, {})
             lines.append(
                 f"| {h} | " + " | ".join(_fmt((cands.get(c) or {}).get("rmse")) for c in t["candidates"])
-                + f" | `{sel}` | {_fmt(chosen.get('skill_vs_naive'))} | {_fmt(chosen.get('coverage'))} |"
+                + f" | `{sel}` | {_fmt(chosen.get('skill_vs_naive'))} | "
+                f"{_fmt(chosen.get('coverage_uncalibrated'))} → {_fmt(chosen.get('coverage'))} | "
+                f"×{_fmt(chosen.get('interval_scale'))} |"
             )
         lines.append("")
     lines += ["## Derived targets", "",

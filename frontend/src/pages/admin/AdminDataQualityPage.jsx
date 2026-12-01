@@ -3,6 +3,7 @@ import LoadingSpinner from '../../components/LoadingSpinner'
 import ErrorBanner from '../../components/ErrorBanner'
 import EmptyState from '../../components/EmptyState'
 import DataNote from '../../components/DataNote'
+import DataTable from '../../components/DataTable'
 import useFetch from '../../hooks/useFetch'
 import { getDataQuality } from '../../api/admin'
 import { STATUS } from '../../config/chartTheme'
@@ -52,6 +53,33 @@ export default function AdminDataQualityPage() {
               </ul>
             </>
           )}
+        </div>
+      )}
+
+      {data?.missing_by_kind?.length > 0 && (
+        <div className="panel" style={{ marginTop: 16 }} data-testid="missing-by-kind">
+          <p className="panel-title">Missing values: which ones matter</p>
+          <p className="panel-sub">
+            Critical: keys and the figures the models use. Non-critical: descriptive columns. Expected: lags
+            and growth rates at the start of a series, which have no earlier year by design.
+          </p>
+          <DataTable
+            rowKey="table"
+            rows={data.missing_by_kind.filter(r => r.critical + r.non_critical + r.expected > 0)}
+            defaultSort={{ key: 'critical', dir: 'desc' }}
+            emptyText="No missing values in any table"
+            columns={[
+              { key: 'table', label: 'Table', render: r => <code>{r.table}</code> },
+              { key: 'critical', label: 'Critical', align: 'right', render: r => (
+                <span style={{ color: r.critical ? STATUS.critical : 'var(--text-muted)', fontWeight: r.critical ? 600 : 400 }}>{r.critical}</span>) },
+              { key: 'non_critical', label: 'Non-critical', align: 'right' },
+              { key: 'expected', label: 'Expected', align: 'right' },
+              { key: 'columns', label: 'Columns affected', sortable: false, render: r => (
+                <span style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
+                  {[...Object.keys(r.columns.critical), ...Object.keys(r.columns.non_critical), ...Object.keys(r.columns.expected)].slice(0, 4).join(', ')}
+                </span>) },
+            ]}
+          />
         </div>
       )}
 

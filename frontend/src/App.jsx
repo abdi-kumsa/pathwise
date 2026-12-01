@@ -1,10 +1,12 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 
 import { AuthProvider, useAuth } from './context/AuthContext'
 import RoleRoute from './components/RoleRoute'
 import Sidebar from './components/Sidebar'
 import CommandBar from './components/CommandBar'
+import InstitutionPicker from './components/InstitutionPicker'
+import { getViewInstitution, VIEW_EVENT } from './api/client'
 import LoadingSpinner from './components/LoadingSpinner'
 import { DEFAULT_PROVENANCE } from './hooks/useProvenance'
 import usePageView from './hooks/usePageView'
@@ -18,6 +20,7 @@ import CareerExplorerPage from './pages/student/CareerExplorerPage'
 import SkillRoadmapPage from './pages/SkillRoadmapPage'
 import EscapeRoutePage from './pages/EscapeRoutePage'
 import ProfilePage from './pages/student/ProfilePage'
+import StudyOptionsPage from './pages/student/StudyOptionsPage'
 import LabourOutlookPage from './pages/student/LabourOutlookPage'
 import DemandComparisonPage from './pages/student/DemandComparisonPage'
 import FieldAlignmentPage from './pages/student/FieldAlignmentPage'
@@ -25,7 +28,7 @@ import SupplyDemandGapPage from './pages/student/SupplyDemandGapPage'
 import PathwayMapPage from './pages/student/PathwayMapPage'
 import OpportunitiesPage from './pages/student/OpportunitiesPage'
 
-// Ministry of Labour
+// Ministry of Labour and Skills
 import LabourOverviewPage from './pages/mol/LabourOverviewPage'
 import EmergingOccupationsPage from './pages/mol/EmergingOccupationsPage'
 import SupplyDemandPage from './pages/mol/SupplyDemandPage'
@@ -67,6 +70,7 @@ import CurriculumAlignmentPage from './pages/university/CurriculumAlignmentPage'
 
 // Admin
 import AdminOverviewPage from './pages/admin/AdminOverviewPage'
+import AdminDashboardPage from './pages/admin/AdminDashboardPage'
 import AdminMonitoringPage from './pages/admin/AdminMonitoringPage'
 import AdminUsersPage from './pages/admin/AdminUsersPage'
 import AdminPipelinePage from './pages/admin/AdminPipelinePage'
@@ -95,7 +99,8 @@ function Legacy({ children }) {
 // Injected by vite.config.js from VITE_BUILD_SHA, the host's git commit, or 'dev'.
 const BUILD = typeof __BUILD_SHA__ === 'string' ? __BUILD_SHA__ : 'dev'
 
-const STUDENT    = ['STUDENT']
+// ADMIN opens the student pages as the demo student (the API falls back to it).
+const STUDENT    = ['STUDENT', 'ADMIN']
 const MOL        = ['MOL', 'ADMIN']
 const MOE        = ['MOE', 'ADMIN']
 const MOL_OR_MOE = ['MOL', 'MOE', 'ADMIN']
@@ -106,7 +111,14 @@ const ADMIN      = ['ADMIN']
 function Shell({ children }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const location = useLocation()
+  const [viewInstitution, setViewInst] = useState(getViewInstitution())
   usePageView()
+
+  useEffect(() => {
+    const sync = () => setViewInst(getViewInstitution())
+    window.addEventListener(VIEW_EVENT, sync)
+    return () => window.removeEventListener(VIEW_EVENT, sync)
+  }, [])
 
   return (
     <div className="app-shell">
@@ -126,10 +138,12 @@ function Shell({ children }) {
           </button>
 
           <CommandBar />
+          <InstitutionPicker />
         </div>
 
-        {/* key on pathname so a page never shows the previous page's state */}
-        <div key={location.pathname}>{children}</div>
+        {/* key on pathname (and the university an admin is viewing) so a page
+            never shows the previous page's or previous university's state */}
+        <div key={`${location.pathname}|${viewInstitution}`}>{children}</div>
 
         <footer className="app-footer">
           <span>
@@ -173,6 +187,7 @@ function AppRoutes() {
       <Route path="/student/skill-roadmap"      element={<Protected allow={STUDENT}><SkillRoadmapPage /></Protected>} />
       <Route path="/student/alternatives"       element={<Protected allow={STUDENT}><EscapeRoutePage /></Protected>} />
       <Route path="/student/profile"            element={<Protected allow={STUDENT}><ProfilePage /></Protected>} />
+      <Route path="/student/study-options"      element={<Protected allow={STUDENT}><StudyOptionsPage /></Protected>} />
       <Route path="/student/outlook"            element={<Protected allow={STUDENT}><LabourOutlookPage /></Protected>} />
       <Route path="/student/demand-comparison"  element={<Protected allow={STUDENT}><DemandComparisonPage /></Protected>} />
       <Route path="/student/alignment"          element={<Protected allow={STUDENT}><FieldAlignmentPage /></Protected>} />
@@ -180,7 +195,7 @@ function AppRoutes() {
       <Route path="/student/pathways"           element={<Protected allow={STUDENT}><PathwayMapPage /></Protected>} />
       <Route path="/student/opportunities"      element={<Protected allow={STUDENT}><OpportunitiesPage /></Protected>} />
 
-      {/* ── Ministry of Labour ───────────────────────────────────────────── */}
+      {/* ── Ministry of Labour and Skills ───────────────────────────────────────── */}
       <Route path="/mol/overview"         element={<Protected allow={MOL}><LabourOverviewPage /></Protected>} />
       <Route path="/mol/emerging"         element={<Protected allow={MOL}><EmergingOccupationsPage /></Protected>} />
       <Route path="/mol/supply-demand"    element={<Protected allow={MOL_OR_MOE}><SupplyDemandPage /></Protected>} />
@@ -194,6 +209,7 @@ function AppRoutes() {
       <Route path="/mol/absorption"       element={<Protected allow={MOL}><GraduateAbsorptionPage /></Protected>} />
       <Route path="/mol/migration"        element={<Protected allow={MOL}><MigrationPage /></Protected>} />
       <Route path="/mol/report"           element={<Protected allow={MOL}><WorkforceReportPage /></Protected>} />
+      <Route path="/mol/policy"           element={<Protected allow={MOL}><PolicyImpactPage ministry="MOL" /></Protected>} />
 
       {/* ── Ministry of Education ────────────────────────────────────────── */}
       <Route path="/moe/overview"      element={<Protected allow={MOE}><EducationOverviewPage /></Protected>} />
@@ -233,6 +249,7 @@ function AppRoutes() {
       )}
 
       {/* ── Admin ────────────────────────────────────────────────────────── */}
+      <Route path="/admin/dashboard"    element={<Protected allow={ADMIN}><AdminDashboardPage /></Protected>} />
       <Route path="/admin/overview"     element={<Protected allow={ADMIN}><AdminOverviewPage /></Protected>} />
       <Route path="/admin/pipeline"     element={<Protected allow={ADMIN}><AdminPipelinePage /></Protected>} />
       <Route path="/admin/quality"      element={<Protected allow={ADMIN}><AdminDataQualityPage /></Protected>} />

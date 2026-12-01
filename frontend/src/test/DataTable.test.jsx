@@ -70,3 +70,22 @@ describe('Sparkline', () => {
     expect(container.textContent).toBe('—')
   })
 })
+
+describe('DataTable filter box', () => {
+  const many = Array.from({ length: 12 }, (_, i) => ({ id: i, name: i === 3 ? 'Jimma University' : `Row ${i}`, n: i }))
+  const cols = [{ key: 'name', label: 'Name' }, { key: 'n', label: 'N', align: 'right' }]
+
+  it('appears on long tables and filters rows by any cell', () => {
+    render(<DataTable columns={cols} rows={many} rowKey="id" />)
+    const box = screen.getByLabelText('Filter this table')
+    fireEvent.change(box, { target: { value: 'jimma' } })
+    const body = screen.getAllByRole('rowgroup')[1]
+    expect(within(body).getAllByRole('row')).toHaveLength(1)
+    expect(screen.getByText('1 of 12')).toBeInTheDocument()
+  })
+
+  it('stays hidden on short tables', () => {
+    render(<DataTable columns={cols} rows={many.slice(0, 5)} rowKey="id" />)
+    expect(screen.queryByLabelText('Filter this table')).toBeNull()
+  })
+})

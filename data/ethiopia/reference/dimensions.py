@@ -4,7 +4,10 @@ These are structural labels (real regions, real public HEIs, MoE bands), not
 official statistics. Magnitudes in the fact tables are simulated.
 """
 
-YEARS = list(range(2016, 2026))
+# Gregorian year Y is the Ethiopian (E.C.) year Y - 8 for the academic year
+# (2025 = 2024/25 = 2017 E.C.). 2026 is 2018 E.C., the last completed year;
+# 2027 (2019 E.C., the current year) is the first forecast year.
+YEARS = list(range(2016, 2027))
 
 # 12 regional states + two city administrations (DOC1 / Wave 1.1).
 REGIONS = [
@@ -24,7 +27,9 @@ REGIONS = [
     {"code": "HR", "name": "Harari", "type": "region", "tigray_shock": False},
 ]
 
-# One programme per MoE field so the join backbone stays 1:1.
+# The MoE field each department belongs to. `program` is the field's flagship
+# department (kept for joins that need one programme per field); the full list
+# of departments is PROGRAMS below.
 FIELDS = [
     {"field": "Engineering & Technology", "band": "Natural science", "stem": True,
      "program": "BSc Civil Engineering", "occupation": "Civil Engineer", "sector": "Construction"},
@@ -44,6 +49,38 @@ FIELDS = [
      "program": "BEd Education", "occupation": "Secondary Teacher", "sector": "Education"},
 ]
 
+# Departments (undergraduate programmes), about 17-19 as in the MoE placement
+# list. `weight` is the department's share of its field's intake where it is
+# offered; `max_generation` limits a department to older, larger universities
+# (fourth-generation universities have no medical school, for example); `pref`
+# is applicant preference within the field and `pay` the earnings premium
+# within the field. All are ESTIMATES from university college pages.
+PROGRAMS = [
+    {"program": "BSc Civil Engineering", "field": "Engineering & Technology", "weight": 0.40, "max_generation": 4, "pref": 1.0, "pay": 1.0},
+    {"program": "BSc Electrical & Computer Engineering", "field": "Engineering & Technology", "weight": 0.35, "max_generation": 3, "pref": 1.1, "pay": 1.05},
+    {"program": "BSc Mechanical Engineering", "field": "Engineering & Technology", "weight": 0.25, "max_generation": 3, "pref": 0.9, "pay": 1.0},
+    {"program": "BSc Computer Science", "field": "Natural & Computational Sciences", "weight": 0.45, "max_generation": 4, "pref": 1.4, "pay": 1.1},
+    {"program": "BSc Biology", "field": "Natural & Computational Sciences", "weight": 0.30, "max_generation": 4, "pref": 0.7, "pay": 0.9},
+    {"program": "BSc Chemistry", "field": "Natural & Computational Sciences", "weight": 0.25, "max_generation": 3, "pref": 0.6, "pay": 0.92},
+    {"program": "MD Medicine", "field": "Medicine & Health Sciences", "weight": 0.30, "max_generation": 3, "pref": 2.0, "pay": 1.25},
+    {"program": "BSc Nursing", "field": "Medicine & Health Sciences", "weight": 0.42, "max_generation": 4, "pref": 0.9, "pay": 0.88},
+    {"program": "BSc Public Health", "field": "Medicine & Health Sciences", "weight": 0.28, "max_generation": 4, "pref": 0.8, "pay": 0.9},
+    {"program": "BSc Agriculture", "field": "Agriculture & Life Sciences", "weight": 0.60, "max_generation": 4, "pref": 1.0, "pay": 1.0},
+    {"program": "BSc Animal Science", "field": "Agriculture & Life Sciences", "weight": 0.40, "max_generation": 4, "pref": 0.8, "pay": 0.97},
+    {"program": "BA Accounting", "field": "Business & Economics", "weight": 0.40, "max_generation": 4, "pref": 1.1, "pay": 1.0},
+    {"program": "BA Management", "field": "Business & Economics", "weight": 0.35, "max_generation": 4, "pref": 0.9, "pay": 0.95},
+    {"program": "BA Economics", "field": "Business & Economics", "weight": 0.25, "max_generation": 4, "pref": 1.0, "pay": 1.03},
+    {"program": "BA Sociology", "field": "Social Sciences & Humanities", "weight": 0.45, "max_generation": 4, "pref": 0.9, "pay": 1.0},
+    {"program": "BA Psychology", "field": "Social Sciences & Humanities", "weight": 0.25, "max_generation": 2, "pref": 1.0, "pay": 1.02},
+    {"program": "BA Journalism & Communication", "field": "Social Sciences & Humanities", "weight": 0.30, "max_generation": 3, "pref": 1.1, "pay": 1.05},
+    {"program": "LLB Law", "field": "Law", "weight": 1.0, "max_generation": 4, "pref": 1.0, "pay": 1.0},
+    {"program": "BEd Education", "field": "Education", "weight": 1.0, "max_generation": 4, "pref": 1.0, "pay": 1.0},
+]
+
+# All 47 public universities and four private ones. Generation: 1 = first
+# (before 2005), 2 = second (2006-2008), 3 = third (2011-2014), 4 = fourth
+# (2015-2018); 0 = private or specialised. Region is the current regional state
+# of the main campus (SNNPR split applied).
 HEIS = [
     {"name": "Addis Ababa University", "type": "public", "generation": 1, "region": "Addis Ababa", "campus": "Sidist Kilo"},
     {"name": "Addis Ababa Science and Technology University", "type": "public", "generation": 2, "region": "Addis Ababa", "campus": "Akaki"},
@@ -62,8 +99,39 @@ HEIS = [
     {"name": "Ambo University", "type": "public", "generation": 2, "region": "Oromia", "campus": "Main"},
     {"name": "Wollo University", "type": "public", "generation": 2, "region": "Amhara", "campus": "Dessie"},
     {"name": "Debre Berhan University", "type": "public", "generation": 2, "region": "Amhara", "campus": "Main"},
+    {"name": "Debre Markos University", "type": "public", "generation": 2, "region": "Amhara", "campus": "Main"},
+    {"name": "Debre Tabor University", "type": "public", "generation": 3, "region": "Amhara", "campus": "Main"},
+    {"name": "Woldia University", "type": "public", "generation": 3, "region": "Amhara", "campus": "Main"},
+    {"name": "Injibara University", "type": "public", "generation": 4, "region": "Amhara", "campus": "Main"},
+    {"name": "Debark University", "type": "public", "generation": 4, "region": "Amhara", "campus": "Main"},
+    {"name": "Mekdela Amba University", "type": "public", "generation": 4, "region": "Amhara", "campus": "Main"},
+    {"name": "Wollega University", "type": "public", "generation": 2, "region": "Oromia", "campus": "Nekemte"},
+    {"name": "Madda Walabu University", "type": "public", "generation": 2, "region": "Oromia", "campus": "Robe"},
+    {"name": "Arsi University", "type": "public", "generation": 3, "region": "Oromia", "campus": "Asella"},
+    {"name": "Bule Hora University", "type": "public", "generation": 3, "region": "Oromia", "campus": "Main"},
+    {"name": "Mettu University", "type": "public", "generation": 3, "region": "Oromia", "campus": "Main"},
+    {"name": "Dembi Dollo University", "type": "public", "generation": 4, "region": "Oromia", "campus": "Main"},
+    {"name": "Oda Bultum University", "type": "public", "generation": 4, "region": "Oromia", "campus": "Chiro"},
+    {"name": "Salale University", "type": "public", "generation": 4, "region": "Oromia", "campus": "Fiche"},
+    {"name": "Kotebe University of Education", "type": "public", "generation": 3, "region": "Addis Ababa", "campus": "Main"},
+    {"name": "Ethiopian Civil Service University", "type": "public", "generation": 0, "region": "Addis Ababa", "campus": "Main"},
+    {"name": "Adigrat University", "type": "public", "generation": 2, "region": "Tigray", "campus": "Main"},
+    {"name": "Raya University", "type": "public", "generation": 4, "region": "Tigray", "campus": "Maichew"},
+    {"name": "Jinka University", "type": "public", "generation": 4, "region": "South Ethiopia", "campus": "Main"},
+    {"name": "Wolkite University", "type": "public", "generation": 3, "region": "Central Ethiopia", "campus": "Main"},
+    {"name": "Wachemo University", "type": "public", "generation": 3, "region": "Central Ethiopia", "campus": "Hosaena"},
+    {"name": "Werabe University", "type": "public", "generation": 4, "region": "Central Ethiopia", "campus": "Main"},
+    {"name": "Mizan-Tepi University", "type": "public", "generation": 2, "region": "South West Ethiopia", "campus": "Mizan"},
+    {"name": "Bonga University", "type": "public", "generation": 4, "region": "South West Ethiopia", "campus": "Main"},
+    {"name": "Kebri Dehar University", "type": "public", "generation": 4, "region": "Somali", "campus": "Main"},
+    {"name": "Samara University", "type": "public", "generation": 2, "region": "Afar", "campus": "Semera"},
+    {"name": "Assosa University", "type": "public", "generation": 2, "region": "Benishangul-Gumuz", "campus": "Main"},
+    {"name": "Gambella University", "type": "public", "generation": 3, "region": "Gambela", "campus": "Main"},
+    {"name": "Dire Dawa University", "type": "public", "generation": 2, "region": "Dire Dawa", "campus": "Main"},
     {"name": "Unity University", "type": "private", "generation": 0, "region": "Addis Ababa", "campus": "Gerji"},
     {"name": "St. Mary's University", "type": "private", "generation": 0, "region": "Addis Ababa", "campus": "Mexico"},
+    {"name": "Rift Valley University", "type": "private", "generation": 0, "region": "Oromia", "campus": "Adama"},
+    {"name": "Admas University", "type": "private", "generation": 0, "region": "Addis Ababa", "campus": "Main"},
 ]
 
 # Opening years from the World Bank industrial-park review (see calibration.yaml

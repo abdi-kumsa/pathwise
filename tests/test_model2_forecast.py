@@ -14,7 +14,7 @@ def test_forecast_emits_the_five_targets_and_four_dimensions():
         assert target in df.columns, target
     for dim in DIMENSIONS:
         assert dim in df.columns, dim
-    assert set(df["period"].dropna().unique()) == {2026}
+    assert set(df["period"].dropna().unique()) == {2027}
 
 
 def test_employment_forecast_carries_break_attribution():

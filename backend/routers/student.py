@@ -68,6 +68,22 @@ def supply_demand_gap(horizon: int = Query(1, ge=1, le=5), user: dict = Depends(
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
+@router.get("/study-options")  # /student/study-options
+def study_options(
+    stream: str = Query(..., pattern="^(natural|social)$"),
+    score_pct: float = Query(..., ge=0, le=100),
+    region: str | None = Query(None, max_length=64),
+    interest: str | None = Query(None, max_length=80),
+    female: bool = Query(False),
+    user: dict = Depends(student_scope),
+):
+    """What should I study? Departments open to an exam score and stream, ranked with published weights."""
+    try:
+        return stu.study_options(stream, score_pct, region or None, interest or None, female)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
 @router.get("/alternatives")  # /student/alternatives
 def alternatives(
     current_field: str | None = Query(None),

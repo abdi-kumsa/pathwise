@@ -36,6 +36,33 @@ export default function AdminPipelinePage() {
         simulated until official CSA / MoE / ESS files replace the generator.
       </DataNote>
 
+      {data?.bad_data_policy?.length > 0 && (
+        <div className="panel" style={{ marginTop: 16 }} data-testid="bad-data-policy">
+          <p className="panel-title">What happens to bad or unreliable data</p>
+          <p className="panel-sub">From submission to use; nothing reaches a dashboard without passing the checks</p>
+          <ol className="pl-steps">
+            {data.bad_data_policy.map((s, i) => (
+              <li key={s.stage}>
+                <span className="pl-n">{i + 1}</span>
+                <div>
+                  <p><b>{s.stage}</b> → <em>{s.handling}</em></p>
+                  <p className="pl-detail">{s.detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <style>{`
+            .pl-steps { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; }
+            .pl-steps li { display: flex; gap: 12px; align-items: flex-start; }
+            .pl-n { flex: 0 0 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff;
+                    font-size: 12px; font-weight: 600; display: grid; place-items: center; }
+            .pl-steps p { font-size: 13px; color: var(--navy); margin: 0; }
+            .pl-steps em { font-style: normal; font-weight: 600; color: #1d6fb8; }
+            .pl-detail { font-size: 12px !important; color: var(--text-secondary) !important; margin-top: 2px !important; line-height: 1.5; }
+          `}</style>
+        </div>
+      )}
+
       {error && <ErrorBanner message={error} onRetry={refetch} />}
       {loading && <LoadingSpinner message="Loading pipeline status…" height={280} />}
 

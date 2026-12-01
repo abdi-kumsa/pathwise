@@ -1,0 +1,20 @@
+program,field,weight,max_generation,pref,pay
+BSc Civil Engineering,Engineering & Technology,0.4,4,1.0,1.0
+BSc Electrical & Computer Engineering,Engineering & Technology,0.35,3,1.1,1.05
+BSc Mechanical Engineering,Engineering & Technology,0.25,3,0.9,1.0
+BSc Computer Science,Natural & Computational Sciences,0.45,4,1.4,1.1
+BSc Biology,Natural & Computational Sciences,0.3,4,0.7,0.9
+BSc Chemistry,Natural & Computational Sciences,0.25,3,0.6,0.92
+MD Medicine,Medicine & Health Sciences,0.3,3,2.0,1.25
+BSc Nursing,Medicine & Health Sciences,0.42,4,0.9,0.88
+BSc Public Health,Medicine & Health Sciences,0.28,4,0.8,0.9
+BSc Agriculture,Agriculture & Life Sciences,0.6,4,1.0,1.0
+BSc Animal Science,Agriculture & Life Sciences,0.4,4,0.8,0.97
+BA Accounting,Business & Economics,0.4,4,1.1,1.0
+BA Management,Business & Economics,0.35,4,0.9,0.95
+BA Economics,Business & Economics,0.25,4,1.0,1.03
+BA Sociology,Social Sciences & Humanities,0.45,4,0.9,1.0
+BA Psychology,Social Sciences & Humanities,0.25,2,1.0,1.02
+BA Journalism & Communication,Social Sciences & Humanities,0.3,3,1.1,1.05
+LLB Law,Law,1.0,4,1.0,1.0
+BEd Education,Education,1.0,4,1.0,1.0

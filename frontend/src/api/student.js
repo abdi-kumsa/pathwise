@@ -46,3 +46,10 @@ export const getOpportunities = async () => {
   const { data } = await client.get('/api/student/opportunities')
   return data
 }
+
+/** What should I study? Departments open to an exam score and stream, ranked. */
+export const getStudyOptions = async (params) => {
+  const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v != null))
+  const { data } = await client.get('/api/student/study-options', { params: clean })
+  return data
+}

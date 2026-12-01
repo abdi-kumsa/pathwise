@@ -679,3 +679,12 @@ body {
 @media (max-width: 960px) {
   .map-table-grid { grid-template-columns: 1fr; }
 }
+
+/* Per-table filter box (DataTable, more than 8 rows) */
+.table-search { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; }
+.table-search input {
+  flex: 0 1 280px; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+  font-size: 12.5px; color: var(--navy); background: #fff;
+}
+.table-search span { font-size: 11.5px; color: var(--text-secondary); }
+.inst-picker { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 12.5px; color: var(--text-secondary); }
