@@ -22,6 +22,10 @@ region, program, sector, occupation, year as applicable) plus `year` covering
 - `classroom_count` — Classrooms (M1.C8.V3)
 - `accreditation_status` — Accreditation status (M1.C8.V4)
 - `program_quality_index` — Program quality indicators (M1.C8.V5)
+- `academic_staff_count` — Academic staff headcount (M1.C8.V6)
+- `dormitory_beds` — Dormitory beds (M1.C8.V7)
+- `international_programme_count` — International (joint / foreign-accredited) programmes (M1.C8.V8)
+- `international_student_count` — International students (M1.C8.V9)
 
 ## Replacement rule
 

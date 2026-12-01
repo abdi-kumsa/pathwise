@@ -57,6 +57,10 @@ from dimensions import (  # noqa: E402
 
 OUT = Path(__file__).resolve().parent
 RNG = np.random.default_rng(42)
+# Series added in December 2026 (department budgets, sponsorship, dormitories,
+# international programmes, months to first job, private hiring, migration by
+# sector) draw from their own stream so every earlier column stays identical.
+RNG2 = np.random.default_rng(2026)
 PROVENANCE = "simulated"
 REFORM_YEAR = 2022
 PRE_YEARS = list(range(2010, 2016))          # intake history for students-on-roll only
@@ -538,6 +542,11 @@ def build_outcomes(hist: pd.DataFrame, vacancies: pd.DataFrame, skills: pd.DataF
     df["median_earnings_etb"] = earn
     df["vacancy_demand_by_field"] = vd
     df["skills_shortage_signal"] = sig
+    # Median months from graduation to first job: tied to the employment rate
+    # (estimate; calibration.yaml employment.months_to_first_job).
+    df["median_months_to_first_job"] = [
+        round(float(np.clip(3 + (85 - e) / 7 + RNG2.normal(0, 0.8), 2, 24)), 1) for e in emp
+    ]
     return df
 
 
@@ -564,6 +573,33 @@ def build_institution_capacity(hist: pd.DataFrame) -> pd.DataFrame:
     df["classroom_count"] = rooms
     df["accreditation_status"] = acc
     df["program_quality_index"] = qual
+
+    # Staff, dormitory beds and international programmes (estimates; see
+    # calibration.yaml higher_education.capacity_estimates).
+    staff, beds, intl_prog, intl_stud = [], [], [], []
+    for r in df.itertuples(index=False):
+        size = int(max(r.students_on_roll_count, 0))
+        public = HEI[r.institution]["type"] == "public"
+        war = r.region == "Tigray" and r.year in (2021, 2022, 2023)
+        staff.append(int(max(1, round(size / max(r.faculty_student_ratio, 1)))))
+        if public:
+            beds.append(int(size * float(np.clip(0.82 + RNG2.normal(0, 0.05), 0.5, 1.0)) * (0.5 if war else 1)))
+        else:
+            beds.append(int(size * 0.05))
+        is_research = r.institution in research
+        base = 2 if is_research else (1 if r.institution in DIFFERENTIATION["science_technology"] else 0)
+        n_prog = base + (1 if (is_research and r.year >= 2020) else 0)
+        if not is_research and RNG2.random() < 0.15:
+            n_prog += 1
+        if war:
+            n_prog = 0
+        intl_prog.append(int(n_prog))
+        rate = 0.012 if r.institution == "Addis Ababa University" else (0.006 if is_research else 0.002)
+        intl_stud.append(int(size * rate * RNG2.uniform(0.5, 1.5)) if n_prog else 0)
+    df["academic_staff_count"] = staff
+    df["dormitory_beds"] = beds
+    df["international_programme_count"] = intl_prog
+    df["international_student_count"] = intl_stud
     return df.drop(columns=["students_on_roll_count"])
 
 
@@ -576,6 +612,7 @@ FIELD_COST = {"Medicine & Health Sciences": 1.6, "Engineering & Technology": 1.2
 
 def build_finance(hist: pd.DataFrame) -> pd.DataFrame:
     df = hist[["institution", "program", "field", "year"]].copy()
+    on_roll = hist["students_on_roll_count"].to_numpy()
     unity = {int(k): float(v) for k, v in C.get("finance.private_tuition_etb_semester.Unity University").items()}
     fee, stip, sch, loan = [], [], [], []
     for r in df.itertuples(index=False):
@@ -602,6 +639,37 @@ def build_finance(hist: pd.DataFrame) -> pd.DataFrame:
     df["stipend_etb"] = stip
     df["scholarship_availability"] = sch
     df["cost_sharing_loan_etb"] = loan
+
+    # Sponsorship and department budgets (estimates, see calibration.yaml
+    # finance.department_budget). Public universities fund most students
+    # through cost sharing; the self-sponsored share is the extension /
+    # continuing-education intake. Private universities are fully fee-paying.
+    self_share, revenue, requirement, allocation = [], [], [], []
+    for r, roll in zip(df.itertuples(index=False), on_roll):
+        roll = int(max(roll, 0))
+        cost = FIELD_COST.get(r.field, 1.0)
+        unit = SPEND_2020 * CPI[r.year] / CPI[2020] * cost
+        if HEI[r.institution]["type"] == "public":
+            share = float(np.clip(8 + 0.7 * (r.year - 2016) + RNG2.normal(0, 1.5), 3, 30))
+            rev = roll * r.tuition_fee_etb * share / 100 + roll * r.cost_sharing_loan_etb * 0.08
+            need = roll * unit * (1.05 + RNG2.uniform(0, 0.15))
+            war = HEI[r.institution]["region"] == "Tigray" and r.year in (2021, 2022, 2023)
+            cover = float(np.clip(0.72 + (0.05 if cost > 1.0 else 0) - (0.3 if war else 0)
+                                  + RNG2.normal(0, 0.06), 0.3, 1.0))
+            alloc = need * cover
+        else:
+            share = 100.0
+            rev = roll * r.tuition_fee_etb
+            need = roll * unit * 0.9
+            alloc = rev * float(np.clip(0.85 + RNG2.normal(0, 0.04), 0.6, 1.0))
+        self_share.append(round(share, 1))
+        revenue.append(int(rev))
+        requirement.append(int(need))
+        allocation.append(int(alloc))
+    df["self_sponsored_share_pct"] = self_share
+    df["revenue_etb"] = revenue
+    df["budget_requirement_etb"] = requirement
+    df["budget_allocation_etb"] = allocation
     return df
 
 
@@ -929,7 +997,20 @@ def build_skills() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def build_public_hiring() -> pd.DataFrame:
+PRIVATE_SECTORS = ("Agriculture", "Construction", "Finance", "ICT", "Manufacturing")
+
+
+def build_public_hiring(labour: pd.DataFrame) -> pd.DataFrame:
+    # Private-sector hiring: jobs created in the privately dominated sectors,
+    # plus a private share of health and education (estimate; calibration.yaml
+    # public_sector.private_hiring).
+    jc = labour.groupby(["region", "year", "sector"])["job_creation_count"].sum()
+
+    def private_hires(region: str, year: int) -> int:
+        core = sum(float(jc.get((region, year, s), 0)) for s in PRIVATE_SECTORS)
+        mixed = sum(float(jc.get((region, year, s), 0)) for s in ("Health", "Education")) * 0.3
+        return int((core + mixed) * RNG2.uniform(0.92, 1.08))
+
     rows = []
     stock = C.series("labour.civil_service.total", list(range(2015, YEARS[-1] + 1)))
     freeze = set(C.get("public_sector.hiring_freeze.years"))
@@ -957,8 +1038,11 @@ def build_public_hiring() -> pd.DataFrame:
                 "public_project_count": int(max(1, cap[year] / 10 * POP[(region, year)] / pop_tot[year] * 40
                                                  * (0.2 if region == "Tigray" and year in (2021, 2022) else 1))),
                 "megaproject_staffing_demand": staffing,
+                "private_sector_hiring": private_hires(region, year),
             })
-    return pd.DataFrame(rows)
+    df = pd.DataFrame(rows)
+    df["public_sector_hiring"] = df["civil_service_hiring_plan"] + df["megaproject_staffing_demand"]
+    return df
 
 
 def build_fdi() -> pd.DataFrame:
@@ -1049,6 +1133,41 @@ def _shock_types(region: str, year: int) -> list[str]:
     if region in ("Sidama", "Addis Ababa", "Tigray") and year == 2022:
         kinds.append("trade_shock")              # AGOA suspension hit the parks here
     return sorted(set(kinds))
+
+
+# Skilled emigration and returnee employment by sector (estimates; see
+# calibration.yaml labour.migration.sector_shares). Health workers and ICT
+# professionals dominate skilled emigration; returnees from the Gulf go mostly
+# into farming, construction, small manufacturing and trade.
+EMIGRATION_SECTOR_SHARE = {"Health": 0.27, "Education": 0.15, "ICT": 0.14, "Construction": 0.12,
+                           "Public administration": 0.10, "Finance": 0.08, "Manufacturing": 0.07,
+                           "Agriculture": 0.07}
+RETURNEE_SECTOR_SHARE = {"Agriculture": 0.30, "Construction": 0.22, "Finance": 0.13, "Manufacturing": 0.12,
+                         "Public administration": 0.06, "Education": 0.06, "Health": 0.05, "ICT": 0.06}
+RETURNEE_INVESTOR_SHARE = {"Agriculture": 0.35, "Construction": 0.25, "Manufacturing": 0.30, "Finance": 0.40,
+                           "Public administration": 0.05, "Education": 0.08, "Health": 0.10, "ICT": 0.20}
+
+
+def build_migration_sector(lab_dem: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    ticket_2016 = 90000.0            # ETB per investing returnee in 2016, inflated by CPI
+    for r in lab_dem.itertuples(index=False):
+        em_w = {s: EMIGRATION_SECTOR_SHARE[s] * RNG2.uniform(0.85, 1.15) for s in SECTORS}
+        rt_w = {s: RETURNEE_SECTOR_SHARE[s] * RNG2.uniform(0.85, 1.15) for s in SECTORS}
+        if r.region == "Addis Ababa":
+            em_w["ICT"] *= 1.6; em_w["Finance"] *= 1.4; rt_w["Agriculture"] *= 0.2; rt_w["Finance"] *= 1.6
+        em_tot, rt_tot = sum(em_w.values()), sum(rt_w.values())
+        ticket = ticket_2016 * CPI[r.year] / CPI[2016]
+        for s in SECTORS:
+            emig = int(round(r.skilled_emigration_count * em_w[s] / em_tot))
+            ret = int(round(r.return_migration_count * rt_w[s] / rt_tot))
+            rows.append({
+                "region": r.region, "year": r.year, "sector": s,
+                "skilled_emigration_count": emig,
+                "returnee_employment_count": ret,
+                "returnee_investment_etb": int(ret * RETURNEE_INVESTOR_SHARE[s] * ticket),
+            })
+    return pd.DataFrame(rows)
 
 
 def build_shocks() -> pd.DataFrame:
@@ -1191,10 +1310,11 @@ def generate() -> dict[str, pd.DataFrame]:
     labour = build_labour_history()
     sector = build_sector_output(labour)
     formal = build_formal_informal(labour)
-    public = build_public_hiring()
+    public = build_public_hiring(labour)
     fdi = build_fdi()
     macro_f = build_macro_financial()
     lab_dem = build_labour_demographics()
+    migr = build_migration_sector(lab_dem)
     shocks = build_shocks()
     jobs = build_jobs_compat(vac, outcomes, hist)
     enrol_c = build_enrollment_compat(hist, funnel, finance, outcomes)
@@ -1209,7 +1329,8 @@ def generate() -> dict[str, pd.DataFrame]:
         "formal_informal": formal, "vacancies": vac,
         "skills_demand": skills, "public_hiring": public,
         "fdi_industrial": fdi, "macro_financial": macro_f,
-        "labour_demographics": lab_dem, "shocks_seasonality": shocks,
+        "labour_demographics": lab_dem, "migration_sector": migr,
+        "shocks_seasonality": shocks,
         "jobs_compat": jobs, "enrollment_compat": enrol_c,
     }
     for name, df in tables.items():

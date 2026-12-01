@@ -150,15 +150,49 @@ def funnel(scope: tuple = Depends(_scope)):
             )
         rows = trends.attach(_records(raw), trends.applications_trend(("institution", "program")),
                              ("institution", "program"))
+        drivers = institution_service.capacity_drivers(inst)
         for row in rows:
             row["binding_constraint"] = bind.get(row.get("program"), "none")
+            row["denial_rate_pct"] = institution_service.denial_rate_pct(
+                row.get("applications_count"), row.get("offers_count"))
+            row["denial_cause"] = institution_service.constraint_cause(row["binding_constraint"])
+        latest_year = int(raw["year"].max()) if "year" in raw.columns and not raw.empty else None
+        denial_rows = []
+        for row in rows:
+            if latest_year is None or row.get("year") != latest_year:
+                continue
+            denial_rows.append({
+                "program": row.get("program"),
+                "field": row.get("field"),
+                "applications_count": row.get("applications_count"),
+                "offers_count": row.get("offers_count"),
+                "denial_rate_pct": row["denial_rate_pct"],
+                "denial_cause": row["denial_cause"],
+                "binding_constraint": row["binding_constraint"],
+                **drivers["programs"].get(row.get("program"), {}),
+            })
+        denial_rows.sort(key=lambda r: r["denial_rate_pct"] or 0, reverse=True)
         stages = {
             "applications": int(raw["applications_count"].sum()) if "applications_count" in raw.columns else 0,
             "offers_placement": int(raw["offers_count"].sum()) if "offers_count" in raw.columns else 0,
             "acceptance": int(raw["accepted_offers_count"].sum()) if "accepted_offers_count" in raw.columns else 0,
             "enrollment": int(constrained["constrained_enrollment"].sum()) if "constrained_enrollment" in constrained.columns else 0,
         }
-        return {"institution": inst, "stages": stages, "n": int(len(raw)), "rows": rows}
+        return {
+            "institution": inst,
+            "stages": stages,
+            "n": int(len(raw)),
+            "rows": rows,
+            "latest_year": latest_year,
+            "denial": {
+                "year": latest_year,
+                "rows": denial_rows,
+                "causes": sorted({r["denial_cause"] for r in denial_rows}),
+                "capacity_year": drivers["year"],
+                "note": drivers["note"],
+            },
+            "dropout_by_field": institution_service.dropout_by_field(inst),
+        }
     except HTTPException:
         raise
     except Exception as e:
@@ -193,11 +227,18 @@ def graduate_outcomes(scope: tuple = Depends(_scope)):
                 six = [{"year": int(y), "employed_within_6mo_pct": round(float(v), 1)} for y, v in by.items()]
         except Exception:
             six = []
+        dept = institution_service.outcomes_by_department(inst)
         return {
             "institution": inst,
             "n": int(len(out)),
             "rows": _records(out),
             "cohort": _records(cohort),
+            "by_department_year": dept["year"],
+            "by_programme": dept["by_programme"],
+            "by_field": dept["by_field"],
+            "fields": dept["fields"],
+            "employment_by_field_years": dept["employment_by_field_years"],
+            "months_to_first_job_note": dept["months_to_first_job_note"],
             "time_to_employment": six,
             "time_to_employment_note": (
                 "Share employed within six months from the enrollment compat table. "

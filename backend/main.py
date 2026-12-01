@@ -371,6 +371,7 @@ def on_startup() -> None:
 
     try:
         from startup_seed import (
+            apply_review_student_columns,
             apply_wave5_user_columns,
             patch_demo_student_profile,
             rename_labour_ministry,
@@ -378,6 +379,7 @@ def on_startup() -> None:
             seed_users_if_empty,
         )
         apply_wave5_user_columns()
+        apply_review_student_columns()
         seed_if_empty()
         seed_users_if_empty()
         patch_demo_student_profile()

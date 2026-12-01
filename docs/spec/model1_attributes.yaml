@@ -268,6 +268,10 @@ categories:
         name: Skills shortage signals
         column: skills_shortage_signal
 
+      # Added Dec 2026 (reviewer request): estimate tied to the employment rate.
+      - id: M1.C7.V6
+        name: Months to first job (median)
+        column: median_months_to_first_job
   # ── 8 ───────────────────────────────────────────────────────────────────────
   - id: M1.C8
     name: Institutional capacity and quality
@@ -294,6 +298,19 @@ categories:
         name: Program quality indicators
         column: program_quality_index
 
+      # Added Dec 2026 (reviewer request): capacity drivers behind application denials and academic-quality trend.
+      - id: M1.C8.V6
+        name: Academic staff headcount
+        column: academic_staff_count
+      - id: M1.C8.V7
+        name: Dormitory beds
+        column: dormitory_beds
+      - id: M1.C8.V8
+        name: International (joint / foreign-accredited) programmes
+        column: international_programme_count
+      - id: M1.C8.V9
+        name: International students
+        column: international_student_count
   # ── 9 ───────────────────────────────────────────────────────────────────────
   - id: M1.C9
     name: Tuition, financial support and scholarships
@@ -317,6 +334,19 @@ categories:
         name: Loans and other financial incentives
         column: cost_sharing_loan_etb
 
+      # Added Dec 2026 (reviewer request): sponsorship split and per-department money.
+      - id: M1.C9.V5
+        name: Self-sponsored share of students
+        column: self_sponsored_share_pct
+      - id: M1.C9.V6
+        name: Department revenue
+        column: revenue_etb
+      - id: M1.C9.V7
+        name: Department budget requirement
+        column: budget_requirement_etb
+      - id: M1.C9.V8
+        name: Department budget allocation
+        column: budget_allocation_etb
   # ── 10 ──────────────────────────────────────────────────────────────────────
   - id: M1.C10
     name: Macroeconomic and regional socio-economic conditions

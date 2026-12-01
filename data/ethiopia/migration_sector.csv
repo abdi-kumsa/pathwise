@@ -1,0 +1,1233 @@
+region,year,sector,skilled_emigration_count,returnee_employment_count,returnee_investment_etb,provenance
+Addis Ababa,2016,Agriculture,65,208,6552000,simulated
+Addis Ababa,2016,Construction,128,723,16267500,simulated
+Addis Ababa,2016,Education,144,242,1742400,simulated
+Addis Ababa,2016,Finance,98,792,28512000,simulated
+Addis Ababa,2016,Health,240,182,1638000,simulated
+Addis Ababa,2016,ICT,234,212,3816000,simulated
+Addis Ababa,2016,Manufacturing,76,429,11582999,simulated
+Addis Ababa,2016,Public administration,90,193,868500,simulated
+Addis Ababa,2017,Agriculture,96,222,7741250,simulated
+Addis Ababa,2017,Construction,160,876,21818970,simulated
+Addis Ababa,2017,Education,202,233,1857103,simulated
+Addis Ababa,2017,Finance,156,757,30167964,simulated
+Addis Ababa,2017,Health,336,185,1843155,simulated
+Addis Ababa,2017,ICT,346,225,4483350,simulated
+Addis Ababa,2017,Manufacturing,88,380,11357820,simulated
+Addis Ababa,2017,Public administration,133,198,986337,simulated
+Addis Ababa,2018,Agriculture,73,241,9563513,simulated
+Addis Ababa,2018,Construction,141,786,22278961,simulated
+Addis Ababa,2018,Education,192,244,2213156,simulated
+Addis Ababa,2018,Finance,118,780,35374229,simulated
+Addis Ababa,2018,Health,315,190,2154199,simulated
+Addis Ababa,2018,ICT,283,244,5532892,simulated
+Addis Ababa,2018,Manufacturing,94,478,16258539,simulated
+Addis Ababa,2018,Public administration,131,245,1388892,simulated
+Addis Ababa,2019,Agriculture,92,225,10339308,simulated
+Addis Ababa,2019,Construction,168,874,28687479,simulated
+Addis Ababa,2019,Education,214,249,2615352,simulated
+Addis Ababa,2019,Finance,195,659,34608785,simulated
+Addis Ababa,2019,Health,476,162,2126943,simulated
+Addis Ababa,2019,ICT,356,207,5435522,simulated
+Addis Ababa,2019,Manufacturing,119,430,16936772,simulated
+Addis Ababa,2019,Public administration,137,242,1588643,simulated
+Addis Ababa,2020,Agriculture,117,224,12393201,simulated
+Addis Ababa,2020,Construction,223,835,32998479,simulated
+Addis Ababa,2020,Education,225,220,2782147,simulated
+Addis Ababa,2020,Finance,165,787,49762496,simulated
+Addis Ababa,2020,Health,417,213,3367030,simulated
+Addis Ababa,2020,ICT,344,199,6291446,simulated
+Addis Ababa,2020,Manufacturing,131,429,20344451,simulated
+Addis Ababa,2020,Public administration,179,216,1707226,simulated
+Addis Ababa,2021,Agriculture,112,231,16205659,simulated
+Addis Ababa,2021,Construction,204,974,48807398,simulated
+Addis Ababa,2021,Education,287,237,3800362,simulated
+Addis Ababa,2021,Finance,180,802,64301492,simulated
+Addis Ababa,2021,Health,470,220,4409703,simulated
+Addis Ababa,2021,ICT,371,267,10703552,simulated
+Addis Ababa,2021,Manufacturing,135,513,30847879,simulated
+Addis Ababa,2021,Public administration,185,239,2395270,simulated
+Addis Ababa,2022,Agriculture,121,223,20947884,simulated
+Addis Ababa,2022,Construction,228,883,59247220,simulated
+Addis Ababa,2022,Education,256,233,5002800,simulated
+Addis Ababa,2022,Finance,193,944,101344283,simulated
+Addis Ababa,2022,Health,447,200,5367811,simulated
+Addis Ababa,2022,ICT,423,262,14063666,simulated
+Addis Ababa,2022,Manufacturing,106,460,37037900,simulated
+Addis Ababa,2022,Public administration,143,258,3462238,simulated
+Addis Ababa,2023,Agriculture,126,125,15288198,simulated
+Addis Ababa,2023,Construction,223,416,36342231,simulated
+Addis Ababa,2023,Education,233,136,3801956,simulated
+Addis Ababa,2023,Finance,172,395,55212236,simulated
+Addis Ababa,2023,Health,482,99,3459500,simulated
+Addis Ababa,2023,ICT,359,111,7757668,simulated
+Addis Ababa,2023,Manufacturing,130,268,28095340,simulated
+Addis Ababa,2023,Public administration,144,134,2341278,simulated
+Addis Ababa,2024,Agriculture,154,278,41379160,simulated
+Addis Ababa,2024,Construction,217,910,96749834,simulated
+Addis Ababa,2024,Education,282,252,8573523,simulated
+Addis Ababa,2024,Finance,230,998,169769380,simulated
+Addis Ababa,2024,Health,517,248,10546795,simulated
+Addis Ababa,2024,ICT,427,305,25941713,simulated
+Addis Ababa,2024,Manufacturing,116,638,81397443,simulated
+Addis Ababa,2024,Public administration,192,278,5911308,simulated
+Addis Ababa,2025,Agriculture,130,340,57287809,simulated
+Addis Ababa,2025,Construction,223,1295,155856541,simulated
+Addis Ababa,2025,Education,286,327,12593689,simulated
+Addis Ababa,2025,Finance,189,1159,223181753,simulated
+Addis Ababa,2025,Health,474,263,12661087,simulated
+Addis Ababa,2025,ICT,435,397,38223967,simulated
+Addis Ababa,2025,Manufacturing,111,633,91419790,simulated
+Addis Ababa,2025,Public administration,156,331,7967338,simulated
+Addis Ababa,2026,Agriculture,148,333,62673032,simulated
+Addis Ababa,2026,Construction,260,1147,154195556,simulated
+Addis Ababa,2026,Education,303,297,12776587,simulated
+Addis Ababa,2026,Finance,237,1102,237033657,simulated
+Addis Ababa,2026,Health,476,269,14465075,simulated
+Addis Ababa,2026,ICT,499,276,29682980,simulated
+Addis Ababa,2026,Manufacturing,139,516,83241402,simulated
+Addis Ababa,2026,Public administration,188,305,8200461,simulated
+Dire Dawa,2016,Agriculture,10,222,6992999,simulated
+Dire Dawa,2016,Construction,16,212,4770000,simulated
+Dire Dawa,2016,Education,19,53,381600,simulated
+Dire Dawa,2016,Finance,10,96,3456000,simulated
+Dire Dawa,2016,Health,35,43,387000,simulated
+Dire Dawa,2016,ICT,21,57,1026000,simulated
+Dire Dawa,2016,Manufacturing,8,104,2808000,simulated
+Dire Dawa,2016,Public administration,13,51,229500,simulated
+Dire Dawa,2017,Agriculture,11,224,7810991,simulated
+Dire Dawa,2017,Construction,18,183,4558072,simulated
+Dire Dawa,2017,Education,27,48,382579,simulated
+Dire Dawa,2017,Finance,12,94,3746088,simulated
+Dire Dawa,2017,Health,40,34,338742,simulated
+Dire Dawa,2017,ICT,23,50,996300,simulated
+Dire Dawa,2017,Manufacturing,10,91,2719899,simulated
+Dire Dawa,2017,Public administration,17,45,224167,simulated
+Dire Dawa,2018,Agriculture,12,236,9365100,simulated
+Dire Dawa,2018,Construction,18,192,5442189,simulated
+Dire Dawa,2018,Education,24,45,408164,simulated
+Dire Dawa,2018,Finance,11,123,5578243,simulated
+Dire Dawa,2018,Health,43,40,453515,simulated
+Dire Dawa,2018,ICT,24,52,1179140,simulated
+Dire Dawa,2018,Manufacturing,11,102,3469395,simulated
+Dire Dawa,2018,Public administration,15,45,255102,simulated
+Dire Dawa,2019,Agriculture,13,257,11809788,simulated
+Dire Dawa,2019,Construction,27,173,5678414,simulated
+Dire Dawa,2019,Education,30,51,535674,simulated
+Dire Dawa,2019,Finance,19,123,6459606,simulated
+Dire Dawa,2019,Health,61,45,590817,simulated
+Dire Dawa,2019,ICT,27,49,1286669,simulated
+Dire Dawa,2019,Manufacturing,17,90,3544905,simulated
+Dire Dawa,2019,Public administration,19,59,387313,simulated
+Dire Dawa,2020,Agriculture,17,195,10788724,simulated
+Dire Dawa,2020,Construction,25,176,6955368,simulated
+Dire Dawa,2020,Education,33,51,644952,simulated
+Dire Dawa,2020,Finance,20,94,5943678,simulated
+Dire Dawa,2020,Health,69,39,616498,simulated
+Dire Dawa,2020,ICT,33,46,1454304,simulated
+Dire Dawa,2020,Manufacturing,18,78,3698991,simulated
+Dire Dawa,2020,Public administration,21,47,371479,simulated
+Dire Dawa,2021,Agriculture,17,241,16907203,simulated
+Dire Dawa,2021,Construction,30,174,8719186,simulated
+Dire Dawa,2021,Education,36,51,817799,simulated
+Dire Dawa,2021,Finance,16,120,9621170,simulated
+Dire Dawa,2021,Health,69,39,781720,simulated
+Dire Dawa,2021,ICT,29,55,2204851,simulated
+Dire Dawa,2021,Manufacturing,15,120,7215878,simulated
+Dire Dawa,2021,Public administration,21,47,471036,simulated
+Dire Dawa,2022,Agriculture,23,227,21323631,simulated
+Dire Dawa,2022,Construction,36,204,13687919,simulated
+Dire Dawa,2022,Education,45,44,944734,simulated
+Dire Dawa,2022,Finance,20,97,10413554,simulated
+Dire Dawa,2022,Health,68,44,1180918,simulated
+Dire Dawa,2022,ICT,40,45,2415515,simulated
+Dire Dawa,2022,Manufacturing,22,90,7246545,simulated
+Dire Dawa,2022,Public administration,27,47,630717,simulated
+Dire Dawa,2023,Agriculture,18,135,16511254,simulated
+Dire Dawa,2023,Construction,31,85,7425696,simulated
+Dire Dawa,2023,Education,44,29,810711,simulated
+Dire Dawa,2023,Finance,24,62,8666224,simulated
+Dire Dawa,2023,Health,78,24,838666,simulated
+Dire Dawa,2023,ICT,34,28,1956889,simulated
+Dire Dawa,2023,Manufacturing,19,62,6499668,simulated
+Dire Dawa,2023,Public administration,27,26,454277,simulated
+Dire Dawa,2024,Agriculture,18,264,39295317,simulated
+Dire Dawa,2024,Construction,30,175,18605737,simulated
+Dire Dawa,2024,Education,42,57,1939249,simulated
+Dire Dawa,2024,Finance,22,105,17861507,simulated
+Dire Dawa,2024,Health,76,49,2083842,simulated
+Dire Dawa,2024,ICT,33,61,5188342,simulated
+Dire Dawa,2024,Manufacturing,16,117,14927117,simulated
+Dire Dawa,2024,Public administration,28,53,1126976,simulated
+Dire Dawa,2025,Agriculture,23,324,54591913,simulated
+Dire Dawa,2025,Construction,36,206,24792623,simulated
+Dire Dawa,2025,Education,47,63,2426307,simulated
+Dire Dawa,2025,Finance,23,122,23492816,simulated
+Dire Dawa,2025,Health,77,46,2214486,simulated
+Dire Dawa,2025,ICT,42,60,5776922,simulated
+Dire Dawa,2025,Manufacturing,20,135,19497111,simulated
+Dire Dawa,2025,Public administration,28,56,1347948,simulated
+Dire Dawa,2026,Agriculture,20,330,62108410,simulated
+Dire Dawa,2026,Construction,40,212,28499963,simulated
+Dire Dawa,2026,Education,43,59,2538109,simulated
+Dire Dawa,2026,Finance,24,155,33339579,simulated
+Dire Dawa,2026,Health,74,50,2688675,simulated
+Dire Dawa,2026,ICT,41,73,7850933,simulated
+Dire Dawa,2026,Manufacturing,21,141,22746197,simulated
+Dire Dawa,2026,Public administration,29,59,1586318,simulated
+Amhara,2016,Agriculture,71,5707,179770499,simulated
+Amhara,2016,Construction,127,4997,112432500,simulated
+Amhara,2016,Education,152,1214,8740800,simulated
+Amhara,2016,Finance,82,2640,95040000,simulated
+Amhara,2016,Health,241,1042,9378000,simulated
+Amhara,2016,ICT,153,1078,19404000,simulated
+Amhara,2016,Manufacturing,69,2881,77787000,simulated
+Amhara,2016,Public administration,112,1254,5643000,simulated
+Amhara,2017,Agriculture,75,7337,255844858,simulated
+Amhara,2017,Construction,118,4518,112532085,simulated
+Amhara,2017,Education,172,1151,9173930,simulated
+Amhara,2017,Finance,91,3186,126968472,simulated
+Amhara,2017,Health,274,1205,12005415,simulated
+Amhara,2017,ICT,151,1418,28255068,simulated
+Amhara,2017,Manufacturing,61,2324,69462036,simulated
+Amhara,2017,Public administration,109,1340,6675210,simulated
+Amhara,2018,Agriculture,98,6714,266429171,simulated
+Amhara,2018,Construction,163,5635,159722581,simulated
+Amhara,2018,Education,212,1299,11782339,simulated
+Amhara,2018,Finance,106,2897,131383515,simulated
+Amhara,2018,Health,413,1066,12086195,simulated
+Amhara,2018,ICT,185,1467,33265380,simulated
+Amhara,2018,Manufacturing,102,3128,106394797,simulated
+Amhara,2018,Public administration,146,1243,7046501,simulated
+Amhara,2019,Agriculture,105,6759,310592841,simulated
+Amhara,2019,Construction,156,4081,133951491,simulated
+Amhara,2019,Education,213,1439,15114428,simulated
+Amhara,2019,Finance,126,2457,129034576,simulated
+Amhara,2019,Health,429,1001,13142410,simulated
+Amhara,2019,ICT,193,1148,30144829,simulated
+Amhara,2019,Manufacturing,106,2248,88543872,simulated
+Amhara,2019,Public administration,145,1100,7221104,simulated
+Amhara,2020,Agriculture,130,7863,435034559,simulated
+Amhara,2020,Construction,242,5067,200243464,simulated
+Amhara,2020,Education,244,1452,18362171,simulated
+Amhara,2020,Finance,134,3135,198227989,simulated
+Amhara,2020,Health,464,1114,17609727,simulated
+Amhara,2020,ICT,233,1457,46063505,simulated
+Amhara,2020,Manufacturing,116,2468,117039874,simulated
+Amhara,2020,Public administration,195,1449,11452645,simulated
+Amhara,2021,Agriculture,149,6119,429274597,simulated
+Amhara,2021,Construction,262,5253,263229222,simulated
+Amhara,2021,Education,298,1127,18071766,simulated
+Amhara,2021,Finance,151,2746,220164461,simulated
+Amhara,2021,Health,484,930,18641018,simulated
+Amhara,2021,ICT,281,1316,52756087,simulated
+Amhara,2021,Manufacturing,150,2488,149609207,simulated
+Amhara,2021,Public administration,164,1431,14341557,simulated
+Amhara,2022,Agriculture,141,6281,590016432,simulated
+Amhara,2022,Construction,192,4200,281810109,simulated
+Amhara,2022,Education,242,1318,28299102,simulated
+Amhara,2022,Finance,150,2849,305857905,simulated
+Amhara,2022,Health,559,1088,29200895,simulated
+Amhara,2022,ICT,291,1048,56254665,simulated
+Amhara,2022,Manufacturing,141,2511,202178624,simulated
+Amhara,2022,Public administration,176,1299,17431968,simulated
+Amhara,2023,Agriculture,165,3397,415472080,simulated
+Amhara,2023,Construction,241,2598,226964225,simulated
+Amhara,2023,Education,379,704,19680716,simulated
+Amhara,2023,Finance,195,1708,238740506,simulated
+Amhara,2023,Health,685,640,22364450,simulated
+Amhara,2023,ICT,328,872,60943126,simulated
+Amhara,2023,Manufacturing,163,1624,170249377,simulated
+Amhara,2023,Public administration,213,725,12667364,simulated
+Amhara,2024,Agriculture,167,6687,995332532,simulated
+Amhara,2024,Construction,249,6544,695748263,simulated
+Amhara,2024,Education,321,1505,51202989,simulated
+Amhara,2024,Finance,169,3610,614095655,simulated
+Amhara,2024,Health,705,1290,54860345,simulated
+Amhara,2024,ICT,372,1366,116184856,simulated
+Amhara,2024,Manufacturing,178,3567,455085707,simulated
+Amhara,2024,Public administration,238,1366,29046214,simulated
+Amhara,2025,Agriculture,173,10336,1741549422,simulated
+Amhara,2025,Construction,306,7115,856308335,simulated
+Amhara,2025,Education,416,1567,60349578,simulated
+Amhara,2025,Finance,222,4365,840542152,simulated
+Amhara,2025,Health,674,1547,74474152,simulated
+Amhara,2025,ICT,434,1797,173018814,simulated
+Amhara,2025,Manufacturing,181,3297,476162796,simulated
+Amhara,2025,Public administration,289,1708,41112428,simulated
+Amhara,2026,Agriculture,154,9648,1815824078,simulated
+Amhara,2026,Construction,273,5612,754442425,simulated
+Amhara,2026,Education,366,1842,79240652,simulated
+Amhara,2026,Finance,181,4279,920387495,simulated
+Amhara,2026,Health,601,1593,85661210,simulated
+Amhara,2026,ICT,308,1719,184873347,simulated
+Amhara,2026,Manufacturing,169,3858,622374670,simulated
+Amhara,2026,Public administration,238,1534,41244286,simulated
+Oromia,2016,Agriculture,124,9422,296793000,simulated
+Oromia,2016,Construction,178,7284,163890000,simulated
+Oromia,2016,Education,294,1658,11937600,simulated
+Oromia,2016,Finance,156,4178,150408000,simulated
+Oromia,2016,Health,394,1341,12069000,simulated
+Oromia,2016,ICT,205,1645,29610000,simulated
+Oromia,2016,Manufacturing,108,3771,101817000,simulated
+Oromia,2016,Public administration,151,1680,7560000,simulated
+Oromia,2017,Agriculture,117,8879,309615169,simulated
+Oromia,2017,Construction,232,6401,159432907,simulated
+Oromia,2017,Education,298,1687,13446064,simulated
+Oromia,2017,Finance,160,4013,159926076,simulated
+Oromia,2017,Health,460,1314,13091382,simulated
+Oromia,2017,ICT,248,1726,34392276,simulated
+Oromia,2017,Manufacturing,122,3198,95585022,simulated
+Oromia,2017,Public administration,184,1698,8458587,simulated
+Oromia,2018,Agriculture,141,9297,368929401,simulated
+Oromia,2018,Construction,224,6971,197591147,simulated
+Oromia,2018,Education,348,2049,18585075,simulated
+Oromia,2018,Finance,170,4492,203719279,simulated
+Oromia,2018,Health,539,1528,17324302,simulated
+Oromia,2018,ICT,319,1981,44920736,simulated
+Oromia,2018,Manufacturing,133,3075,104592072,simulated
+Oromia,2018,Public administration,188,1634,9263059,simulated
+Oromia,2019,Agriculture,137,8094,371939408,simulated
+Oromia,2019,Construction,289,6377,209313566,simulated
+Oromia,2019,Education,333,1934,20313623,simulated
+Oromia,2019,Finance,179,4266,224038055,simulated
+Oromia,2019,Health,567,1688,22162226,simulated
+Oromia,2019,ICT,268,2131,55956996,simulated
+Oromia,2019,Manufacturing,151,4351,171376508,simulated
+Oromia,2019,Public administration,225,1953,12820743,simulated
+Oromia,2020,Agriculture,220,9333,516364942,simulated
+Oromia,2020,Construction,306,6201,245058165,simulated
+Oromia,2020,Education,468,1657,20954626,simulated
+Oromia,2020,Finance,214,3750,237114819,simulated
+Oromia,2020,Health,744,1558,24628325,simulated
+Oromia,2020,ICT,417,1914,60511701,simulated
+Oromia,2020,Manufacturing,170,3663,173710316,simulated
+Oromia,2020,Public administration,314,1849,14614176,simulated
+Oromia,2021,Agriculture,213,7998,561094661,simulated
+Oromia,2021,Construction,359,6422,321808122,simulated
+Oromia,2021,Education,424,1775,28462630,simulated
+Oromia,2021,Finance,204,3231,259050026,simulated
+Oromia,2021,Health,699,1237,24794559,simulated
+Oromia,2021,ICT,412,1738,69673312,simulated
+Oromia,2021,Manufacturing,226,3603,216656742,simulated
+Oromia,2021,Public administration,282,1858,18620974,simulated
+Oromia,2022,Agriculture,200,7782,731015423,simulated
+Oromia,2022,Construction,331,5655,379437182,simulated
+Oromia,2022,Education,425,2003,43006906,simulated
+Oromia,2022,Finance,233,3633,390025191,simulated
+Oromia,2022,Health,733,1587,42593585,simulated
+Oromia,2022,ICT,415,1786,95869115,simulated
+Oromia,2022,Manufacturing,194,3979,320377835,simulated
+Oromia,2022,Public administration,308,1753,23524434,simulated
+Oromia,2023,Agriculture,233,4282,523712525,simulated
+Oromia,2023,Construction,358,4063,354948286,simulated
+Oromia,2023,Education,494,871,24349295,simulated
+Oromia,2023,Finance,255,2245,313801192,simulated
+Oromia,2023,Health,860,736,25719117,simulated
+Oromia,2023,ICT,525,926,64717127,simulated
+Oromia,2023,Manufacturing,274,1852,194151383,simulated
+Oromia,2023,Public administration,310,898,15690059,simulated
+Oromia,2024,Agriculture,215,8982,1336933872,simulated
+Oromia,2024,Construction,433,6236,663002165,simulated
+Oromia,2024,Education,416,1917,65220020,simulated
+Oromia,2024,Finance,263,3982,677376426,simulated
+Oromia,2024,Health,955,1450,61664729,simulated
+Oromia,2024,ICT,499,1922,163475325,simulated
+Oromia,2024,Manufacturing,249,4484,572078584,simulated
+Oromia,2024,Public administration,275,1696,36063235,simulated
+Oromia,2025,Agriculture,350,13106,2208276579,simulated
+Oromia,2025,Construction,461,8520,1025403657,simulated
+Oromia,2025,Education,731,2651,102097468,simulated
+Oromia,2025,Finance,408,5257,1012309300,simulated
+Oromia,2025,Health,1152,2040,98207674,simulated
+Oromia,2025,ICT,607,2953,284320845,simulated
+Oromia,2025,Manufacturing,338,6009,867838109,simulated
+Oromia,2025,Public administration,473,2429,58467264,simulated
+Oromia,2026,Agriculture,305,11608,2184710396,simulated
+Oromia,2026,Construction,586,8638,1161239072,simulated
+Oromia,2026,Education,582,2300,98943268,simulated
+Oromia,2026,Finance,357,5002,1075900502,simulated
+Oromia,2026,Health,1319,1854,99696098,simulated
+Oromia,2026,ICT,657,1876,201758230,simulated
+Oromia,2026,Manufacturing,316,3927,633505788,simulated
+Oromia,2026,Public administration,518,2436,65496142,simulated
+Tigray,2016,Agriculture,35,2119,66748500,simulated
+Tigray,2016,Construction,57,1570,35325000,simulated
+Tigray,2016,Education,75,480,3456000,simulated
+Tigray,2016,Finance,38,1071,38556000,simulated
+Tigray,2016,Health,115,407,3663000,simulated
+Tigray,2016,ICT,72,419,7542000,simulated
+Tigray,2016,Manufacturing,34,1075,29025000,simulated
+Tigray,2016,Public administration,47,499,2245500,simulated
+Tigray,2017,Agriculture,35,2105,73402402,simulated
+Tigray,2017,Construction,74,2002,49864815,simulated
+Tigray,2017,Education,73,422,3363508,simulated
+Tigray,2017,Finance,40,952,37939104,simulated
+Tigray,2017,Health,137,464,4622832,simulated
+Tigray,2017,ICT,88,527,10501002,simulated
+Tigray,2017,Manufacturing,40,1013,30277556,simulated
+Tigray,2017,Public administration,48,494,2460861,simulated
+Tigray,2018,Agriculture,35,2185,86706544,simulated
+Tigray,2018,Construction,64,1732,49093081,simulated
+Tigray,2018,Education,81,516,4680282,simulated
+Tigray,2018,Finance,44,1074,48707592,simulated
+Tigray,2018,Health,115,334,3786856,simulated
+Tigray,2018,ICT,61,452,10249456,simulated
+Tigray,2018,Manufacturing,32,798,27142918,simulated
+Tigray,2018,Public administration,44,428,2426309,simulated
+Tigray,2019,Agriculture,42,2335,107299051,simulated
+Tigray,2019,Construction,59,1686,55339920,simulated
+Tigray,2019,Education,79,449,4716037,simulated
+Tigray,2019,Finance,47,963,50573991,simulated
+Tigray,2019,Health,168,356,4674024,simulated
+Tigray,2019,ICT,85,504,13234315,simulated
+Tigray,2019,Manufacturing,36,1064,41908665,simulated
+Tigray,2019,Public administration,53,416,2730890,simulated
+Tigray,2020,Agriculture,45,2090,115632993,simulated
+Tigray,2020,Construction,77,1924,76034818,simulated
+Tigray,2020,Education,115,416,5260787,simulated
+Tigray,2020,Finance,57,1115,70502139,simulated
+Tigray,2020,Health,185,401,6338869,simulated
+Tigray,2020,ICT,115,489,15459886,simulated
+Tigray,2020,Manufacturing,45,833,39503328,simulated
+Tigray,2020,Public administration,77,558,4410335,simulated
+Tigray,2021,Agriculture,58,2391,167739101,simulated
+Tigray,2021,Construction,101,2089,104680343,simulated
+Tigray,2021,Education,113,519,8322312,simulated
+Tigray,2021,Finance,54,1248,100060177,simulated
+Tigray,2021,Health,228,402,8057730,simulated
+Tigray,2021,ICT,102,568,22770104,simulated
+Tigray,2021,Manufacturing,47,927,55742658,simulated
+Tigray,2021,Public administration,84,498,4990982,simulated
+Tigray,2022,Agriculture,56,2530,237659858,simulated
+Tigray,2022,Construction,85,2015,135201754,simulated
+Tigray,2022,Education,105,437,9382934,simulated
+Tigray,2022,Finance,55,1188,127539203,simulated
+Tigray,2022,Health,173,466,12507001,simulated
+Tigray,2022,ICT,101,558,29952388,simulated
+Tigray,2022,Manufacturing,55,1112,89535097,simulated
+Tigray,2022,Public administration,72,443,5944851,simulated
+Tigray,2023,Agriculture,58,1325,162054903,simulated
+Tigray,2023,Construction,111,1007,87972661,simulated
+Tigray,2023,Education,139,250,6988890,simulated
+Tigray,2023,Finance,65,574,80232465,simulated
+Tigray,2023,Health,255,206,7198557,simulated
+Tigray,2023,ICT,111,285,19918338,simulated
+Tigray,2023,Manufacturing,54,484,50739346,simulated
+Tigray,2023,Public administration,97,282,4927167,simulated
+Tigray,2024,Agriculture,62,2290,340857110,simulated
+Tigray,2024,Construction,98,1878,199666142,simulated
+Tigray,2024,Education,109,499,16976938,simulated
+Tigray,2024,Finance,70,1140,193924943,simulated
+Tigray,2024,Health,196,474,20157987,simulated
+Tigray,2024,ICT,121,596,50692660,simulated
+Tigray,2024,Manufacturing,58,1076,137278447,simulated
+Tigray,2024,Public administration,81,468,9951411,simulated
+Tigray,2025,Agriculture,57,3750,631850845,simulated
+Tigray,2025,Construction,113,2349,282708120,simulated
+Tigray,2025,Education,123,573,22067842,simulated
+Tigray,2025,Finance,69,1514,291541997,simulated
+Tigray,2025,Health,235,503,24214931,simulated
+Tigray,2025,ICT,118,639,61524219,simulated
+Tigray,2025,Manufacturing,56,1335,192804772,simulated
+Tigray,2025,Public administration,99,585,14081247,simulated
+Tigray,2026,Agriculture,82,2793,525663002,simulated
+Tigray,2026,Construction,124,2532,340386354,simulated
+Tigray,2026,Education,155,714,30715432,simulated
+Tigray,2026,Finance,84,1245,267792108,simulated
+Tigray,2026,Health,270,527,28338642,simulated
+Tigray,2026,ICT,152,728,78294238,simulated
+Tigray,2026,Manufacturing,65,1410,227461971,simulated
+Tigray,2026,Public administration,93,666,17906580,simulated
+Sidama,2016,Agriculture,15,628,19782000,simulated
+Sidama,2016,Construction,27,512,11520000,simulated
+Sidama,2016,Education,35,113,813600,simulated
+Sidama,2016,Finance,20,264,9504000,simulated
+Sidama,2016,Health,61,107,963000,simulated
+Sidama,2016,ICT,29,127,2286000,simulated
+Sidama,2016,Manufacturing,16,287,7748999,simulated
+Sidama,2016,Public administration,21,126,567000,simulated
+Sidama,2017,Agriculture,17,593,20678206,simulated
+Sidama,2017,Construction,29,523,13026622,simulated
+Sidama,2017,Education,39,138,1099915,simulated
+Sidama,2017,Finance,18,339,13509828,simulated
+Sidama,2017,Health,66,107,1066041,simulated
+Sidama,2017,ICT,39,125,2490750,simulated
+Sidama,2017,Manufacturing,19,267,7980362,simulated
+Sidama,2017,Public administration,24,145,722317,simulated
+Sidama,2018,Agriculture,22,724,28730223,simulated
+Sidama,2018,Construction,31,441,12500028,simulated
+Sidama,2018,Education,44,159,1442180,simulated
+Sidama,2018,Finance,21,325,14739262,simulated
+Sidama,2018,Health,69,104,1179140,simulated
+Sidama,2018,ICT,36,123,2789121,simulated
+Sidama,2018,Manufacturing,21,240,8163283,simulated
+Sidama,2018,Public administration,25,147,833335,simulated
+Sidama,2019,Agriculture,22,742,34096743,simulated
+Sidama,2019,Construction,42,595,19529805,simulated
+Sidama,2019,Education,42,145,1522996,simulated
+Sidama,2019,Finance,23,337,17698271,simulated
+Sidama,2019,Health,79,140,1838099,simulated
+Sidama,2019,ICT,44,159,4175111,simulated
+Sidama,2019,Manufacturing,24,346,13628193,simulated
+Sidama,2019,Public administration,27,171,1122553,simulated
+Sidama,2020,Agriculture,26,761,42103688,simulated
+Sidama,2020,Construction,37,503,19878125,simulated
+Sidama,2020,Education,44,132,1669288,simulated
+Sidama,2020,Finance,25,326,20613181,simulated
+Sidama,2020,Health,91,133,2102418,simulated
+Sidama,2020,ICT,39,143,4520989,simulated
+Sidama,2020,Manufacturing,26,303,14369158,simulated
+Sidama,2020,Public administration,34,128,1011689,simulated
+Sidama,2021,Agriculture,27,763,53527785,simulated
+Sidama,2021,Construction,40,535,26808991,simulated
+Sidama,2021,Education,52,163,2613751,simulated
+Sidama,2021,Finance,27,279,22369222,simulated
+Sidama,2021,Health,90,117,2345160,simulated
+Sidama,2021,ICT,58,147,5892967,simulated
+Sidama,2021,Manufacturing,29,247,14852682,simulated
+Sidama,2021,Public administration,37,165,1653638,simulated
+Sidama,2022,Agriculture,24,743,69794970,simulated
+Sidama,2022,Construction,41,579,38849536,simulated
+Sidama,2022,Education,53,133,2855675,simulated
+Sidama,2022,Finance,34,370,39721805,simulated
+Sidama,2022,Health,116,122,3274365,simulated
+Sidama,2022,ICT,51,156,8373786,simulated
+Sidama,2022,Manufacturing,23,300,24155152,simulated
+Sidama,2022,Public administration,37,177,2375256,simulated
+Sidama,2023,Agriculture,28,417,51001429,simulated
+Sidama,2023,Construction,50,247,21578200,simulated
+Sidama,2023,Education,60,87,2432133,simulated
+Sidama,2023,Finance,37,148,20687116,simulated
+Sidama,2023,Health,106,71,2481056,simulated
+Sidama,2023,ICT,51,70,4892223,simulated
+Sidama,2023,Manufacturing,30,166,17402337,simulated
+Sidama,2023,Public administration,39,68,1188111,simulated
+Sidama,2024,Agriculture,35,799,118927874,simulated
+Sidama,2024,Construction,55,508,54009797,simulated
+Sidama,2024,Education,80,156,5307419,simulated
+Sidama,2024,Finance,38,356,60559017,simulated
+Sidama,2024,Health,141,135,5741198,simulated
+Sidama,2024,ICT,59,152,12928329,simulated
+Sidama,2024,Manufacturing,38,285,36360926,simulated
+Sidama,2024,Public administration,50,142,3019445,simulated
+Sidama,2025,Agriculture,40,1056,177929197,simulated
+Sidama,2025,Construction,70,704,84728189,simulated
+Sidama,2025,Education,91,175,6739742,simulated
+Sidama,2025,Finance,38,355,68360243,simulated
+Sidama,2025,Health,158,155,7461857,simulated
+Sidama,2025,ICT,77,179,17234484,simulated
+Sidama,2025,Manufacturing,36,433,62535180,simulated
+Sidama,2025,Public administration,47,197,4741890,simulated
+Sidama,2026,Agriculture,31,992,186701646,simulated
+Sidama,2026,Construction,58,679,91280542,simulated
+Sidama,2026,Education,69,226,9722251,simulated
+Sidama,2026,Finance,38,525,112924383,simulated
+Sidama,2026,Health,123,156,8388668,simulated
+Sidama,2026,ICT,72,236,25381099,simulated
+Sidama,2026,Manufacturing,35,381,61463128,simulated
+Sidama,2026,Public administration,56,223,5995747,simulated
+South Ethiopia,2016,Agriculture,18,1543,48604499,simulated
+South Ethiopia,2016,Construction,36,1322,29745000,simulated
+South Ethiopia,2016,Education,37,406,2923200,simulated
+South Ethiopia,2016,Finance,22,771,27756000,simulated
+South Ethiopia,2016,Health,77,300,2700000,simulated
+South Ethiopia,2016,ICT,34,392,7056000,simulated
+South Ethiopia,2016,Manufacturing,16,761,20547000,simulated
+South Ethiopia,2016,Public administration,27,336,1512000,simulated
+South Ethiopia,2017,Agriculture,17,1942,67718511,simulated
+South Ethiopia,2017,Construction,29,1160,28892700,simulated
+South Ethiopia,2017,Education,31,351,2797610,simulated
+South Ethiopia,2017,Finance,20,828,32997456,simulated
+South Ethiopia,2017,Health,73,327,3257901,simulated
+South Ethiopia,2017,ICT,36,375,7472250,simulated
+South Ethiopia,2017,Manufacturing,15,671,20055519,simulated
+South Ethiopia,2017,Public administration,27,356,1773414,simulated
+South Ethiopia,2018,Agriculture,17,1749,69404918,simulated
+South Ethiopia,2018,Construction,32,1086,30782382,simulated
+South Ethiopia,2018,Education,38,379,3437649,simulated
+South Ethiopia,2018,Finance,25,800,36281260,simulated
+South Ethiopia,2018,Health,82,263,2981866,simulated
+South Ethiopia,2018,ICT,42,310,7029494,simulated
+South Ethiopia,2018,Manufacturing,18,691,23503454,simulated
+South Ethiopia,2018,Public administration,27,335,1899097,simulated
+South Ethiopia,2019,Agriculture,26,1829,84047093,simulated
+South Ethiopia,2019,Construction,50,1117,36663517,simulated
+South Ethiopia,2019,Education,56,343,3602674,simulated
+South Ethiopia,2019,Finance,31,744,39072741,simulated
+South Ethiopia,2019,Health,103,272,3571164,simulated
+South Ethiopia,2019,ICT,54,368,9663151,simulated
+South Ethiopia,2019,Manufacturing,31,646,25444547,simulated
+South Ethiopia,2019,Public administration,36,346,2271365,simulated
+South Ethiopia,2020,Agriculture,25,1660,91842473,simulated
+South Ethiopia,2020,Construction,44,1339,52916123,simulated
+South Ethiopia,2020,Education,51,352,4451435,simulated
+South Ethiopia,2020,Finance,26,819,51785876,simulated
+South Ethiopia,2020,Health,89,273,4315489,simulated
+South Ethiopia,2020,ICT,54,297,9389746,simulated
+South Ethiopia,2020,Manufacturing,26,667,31631116,simulated
+South Ethiopia,2020,Public administration,33,344,2718916,simulated
+South Ethiopia,2021,Agriculture,29,1647,115544249,simulated
+South Ethiopia,2021,Construction,40,1015,50861919,simulated
+South Ethiopia,2021,Education,64,331,5307679,simulated
+South Ethiopia,2021,Finance,27,629,50430970,simulated
+South Ethiopia,2021,Health,90,243,4870717,simulated
+South Ethiopia,2021,ICT,49,314,12587698,simulated
+South Ethiopia,2021,Manufacturing,30,689,41431167,simulated
+South Ethiopia,2021,Public administration,40,281,2816196,simulated
+South Ethiopia,2022,Agriculture,27,1876,176225254,simulated
+South Ethiopia,2022,Construction,42,1141,76558413,simulated
+South Ethiopia,2022,Education,60,372,7987303,simulated
+South Ethiopia,2022,Finance,30,665,71391894,simulated
+South Ethiopia,2022,Health,122,274,7353901,simulated
+South Ethiopia,2022,ICT,50,312,16747572,simulated
+South Ethiopia,2022,Manufacturing,30,665,53543920,simulated
+South Ethiopia,2022,Public administration,45,365,4898128,simulated
+South Ethiopia,2023,Agriculture,30,945,115578780,simulated
+South Ethiopia,2023,Construction,63,605,52853485,simulated
+South Ethiopia,2023,Education,77,193,5395423,simulated
+South Ethiopia,2023,Finance,41,423,59126015,simulated
+South Ethiopia,2023,Health,132,151,5276612,simulated
+South Ethiopia,2023,ICT,67,185,12929447,simulated
+South Ethiopia,2023,Manufacturing,37,417,43715511,simulated
+South Ethiopia,2023,Public administration,55,162,2830500,simulated
+South Ethiopia,2024,Agriculture,43,1968,292928730,simulated
+South Ethiopia,2024,Construction,66,1563,166175815,simulated
+South Ethiopia,2024,Education,96,373,12690176,simulated
+South Ethiopia,2024,Finance,47,766,130303953,simulated
+South Ethiopia,2024,Health,147,287,12205363,simulated
+South Ethiopia,2024,ICT,74,431,36658618,simulated
+South Ethiopia,2024,Manufacturing,41,834,106403554,simulated
+South Ethiopia,2024,Public administration,53,416,8845699,simulated
+South Ethiopia,2025,Agriculture,42,2452,413146205,simulated
+South Ethiopia,2025,Construction,60,1759,211700121,simulated
+South Ethiopia,2025,Education,84,391,15058510,simulated
+South Ethiopia,2025,Finance,43,939,180817658,simulated
+South Ethiopia,2025,Health,128,346,16656791,simulated
+South Ethiopia,2025,ICT,65,407,39186787,simulated
+South Ethiopia,2025,Manufacturing,40,844,121893054,simulated
+South Ethiopia,2025,Public administration,60,452,10879869,simulated
+South Ethiopia,2026,Agriculture,45,2621,493291346,simulated
+South Ethiopia,2026,Construction,73,1675,225176597,simulated
+South Ethiopia,2026,Education,118,503,21638462,simulated
+South Ethiopia,2026,Finance,60,966,207780864,simulated
+South Ethiopia,2026,Health,178,429,23068838,simulated
+South Ethiopia,2026,ICT,97,435,46782958,simulated
+South Ethiopia,2026,Manufacturing,56,950,153254519,simulated
+South Ethiopia,2026,Public administration,80,428,11507532,simulated
+South West Ethiopia,2016,Agriculture,6,206,6488999,simulated
+South West Ethiopia,2016,Construction,13,154,3465000,simulated
+South West Ethiopia,2016,Education,16,46,331200,simulated
+South West Ethiopia,2016,Finance,9,87,3132000,simulated
+South West Ethiopia,2016,Health,28,42,378000,simulated
+South West Ethiopia,2016,ICT,15,43,774000,simulated
+South West Ethiopia,2016,Manufacturing,6,93,2511000,simulated
+South West Ethiopia,2016,Public administration,9,50,225000,simulated
+South West Ethiopia,2017,Agriculture,7,217,7566898,simulated
+South West Ethiopia,2017,Construction,14,200,4981500,simulated
+South West Ethiopia,2017,Education,18,50,398520,simulated
+South West Ethiopia,2017,Finance,9,97,3865644,simulated
+South West Ethiopia,2017,Health,32,44,438372,simulated
+South West Ethiopia,2017,ICT,16,54,1076004,simulated
+South West Ethiopia,2017,Manufacturing,7,101,3018788,simulated
+South West Ethiopia,2017,Public administration,12,45,224167,simulated
+South West Ethiopia,2018,Agriculture,10,222,8809543,simulated
+South West Ethiopia,2018,Construction,16,213,6037428,simulated
+South West Ethiopia,2018,Education,18,53,480726,simulated
+South West Ethiopia,2018,Finance,11,96,4353751,simulated
+South West Ethiopia,2018,Health,32,47,532881,simulated
+South West Ethiopia,2018,ICT,16,47,1065762,simulated
+South West Ethiopia,2018,Manufacturing,8,88,2993204,simulated
+South West Ethiopia,2018,Public administration,14,51,289116,simulated
+South West Ethiopia,2019,Agriculture,10,224,10293356,simulated
+South West Ethiopia,2019,Construction,16,205,6728756,simulated
+South West Ethiopia,2019,Education,25,47,493660,simulated
+South West Ethiopia,2019,Finance,12,103,5409263,simulated
+South West Ethiopia,2019,Health,47,41,538300,simulated
+South West Ethiopia,2019,ICT,21,43,1129118,simulated
+South West Ethiopia,2019,Manufacturing,11,107,4214499,simulated
+South West Ethiopia,2019,Public administration,14,47,308538,simulated
+South West Ethiopia,2020,Agriculture,11,233,12891142,simulated
+South West Ethiopia,2020,Construction,18,216,8536133,simulated
+South West Ethiopia,2020,Education,23,50,632306,simulated
+South West Ethiopia,2020,Finance,12,123,7777366,simulated
+South West Ethiopia,2020,Health,43,40,632306,simulated
+South West Ethiopia,2020,ICT,23,55,1738842,simulated
+South West Ethiopia,2020,Manufacturing,12,101,4789719,simulated
+South West Ethiopia,2020,Public administration,15,49,387287,simulated
+South West Ethiopia,2021,Agriculture,16,236,16556431,simulated
+South West Ethiopia,2021,Construction,27,179,8969737,simulated
+South West Ethiopia,2021,Education,29,52,833834,simulated
+South West Ethiopia,2021,Finance,16,102,8177995,simulated
+South West Ethiopia,2021,Health,51,40,801764,simulated
+South West Ethiopia,2021,ICT,30,53,2124675,simulated
+South West Ethiopia,2021,Manufacturing,14,105,6313893,simulated
+South West Ethiopia,2021,Public administration,22,51,511124,simulated
+South West Ethiopia,2022,Agriculture,16,243,22826618,simulated
+South West Ethiopia,2022,Construction,29,158,10601427,simulated
+South West Ethiopia,2022,Education,27,37,794436,simulated
+South West Ethiopia,2022,Finance,18,86,9232635,simulated
+South West Ethiopia,2022,Health,62,31,832010,simulated
+South West Ethiopia,2022,ICT,30,44,2361837,simulated
+South West Ethiopia,2022,Manufacturing,16,89,7166028,simulated
+South West Ethiopia,2022,Public administration,19,43,577039,simulated
+South West Ethiopia,2023,Agriculture,16,117,14309753,simulated
+South West Ethiopia,2023,Construction,24,100,8736113,simulated
+South West Ethiopia,2023,Education,27,28,782755,simulated
+South West Ethiopia,2023,Finance,15,62,8666224,simulated
+South West Ethiopia,2023,Health,59,21,733833,simulated
+South West Ethiopia,2023,ICT,31,27,1887000,simulated
+South West Ethiopia,2023,Manufacturing,17,57,5975501,simulated
+South West Ethiopia,2023,Public administration,23,22,384388,simulated
+South West Ethiopia,2024,Agriculture,17,260,38699933,simulated
+South West Ethiopia,2024,Construction,24,180,19137329,simulated
+South West Ethiopia,2024,Education,29,57,1939249,simulated
+South West Ethiopia,2024,Finance,19,102,17351179,simulated
+South West Ethiopia,2024,Health,66,49,2083842,simulated
+South West Ethiopia,2024,ICT,28,46,3912520,simulated
+South West Ethiopia,2024,Manufacturing,17,112,14289206,simulated
+South West Ethiopia,2024,Public administration,24,50,1063184,simulated
+South West Ethiopia,2025,Agriculture,20,286,48189157,simulated
+South West Ethiopia,2025,Construction,30,241,29004962,simulated
+South West Ethiopia,2025,Education,44,65,2503332,simulated
+South West Ethiopia,2025,Finance,18,138,26573841,simulated
+South West Ethiopia,2025,Health,77,55,2647755,simulated
+South West Ethiopia,2025,ICT,32,66,6354614,simulated
+South West Ethiopia,2025,Manufacturing,20,119,17186342,simulated
+South West Ethiopia,2025,Public administration,28,56,1347948,simulated
+South West Ethiopia,2026,Agriculture,20,284,53450874,simulated
+South West Ethiopia,2026,Construction,34,237,31860808,simulated
+South West Ethiopia,2026,Education,40,63,2710185,simulated
+South West Ethiopia,2026,Finance,24,134,28822604,simulated
+South West Ethiopia,2026,Health,78,53,2849996,simulated
+South West Ethiopia,2026,ICT,35,66,7098104,simulated
+South West Ethiopia,2026,Manufacturing,20,151,24359402,simulated
+South West Ethiopia,2026,Public administration,23,72,1935846,simulated
+Central Ethiopia,2016,Agriculture,15,1583,49864499,simulated
+Central Ethiopia,2016,Construction,29,998,22455000,simulated
+Central Ethiopia,2016,Education,40,284,2044800,simulated
+Central Ethiopia,2016,Finance,18,696,25056000,simulated
+Central Ethiopia,2016,Health,57,253,2277000,simulated
+Central Ethiopia,2016,ICT,35,355,6390000,simulated
+Central Ethiopia,2016,Manufacturing,18,647,17469000,simulated
+Central Ethiopia,2016,Public administration,20,291,1309500,simulated
+Central Ethiopia,2017,Agriculture,23,1747,60918763,simulated
+Central Ethiopia,2017,Construction,31,1024,25505280,simulated
+Central Ethiopia,2017,Education,49,301,2399090,simulated
+Central Ethiopia,2017,Finance,24,600,23911200,simulated
+Central Ethiopia,2017,Health,81,255,2540565,simulated
+Central Ethiopia,2017,ICT,40,322,6416172,simulated
+Central Ethiopia,2017,Manufacturing,20,579,17305731,simulated
+Central Ethiopia,2017,Public administration,30,285,1419727,simulated
+Central Ethiopia,2018,Agriculture,23,1426,56587428,simulated
+Central Ethiopia,2018,Construction,31,959,27182600,simulated
+Central Ethiopia,2018,Education,48,307,2784586,simulated
+Central Ethiopia,2018,Finance,27,692,31383290,simulated
+Central Ethiopia,2018,Health,76,258,2925176,simulated
+Central Ethiopia,2018,ICT,46,277,6281193,simulated
+Central Ethiopia,2018,Manufacturing,22,670,22789166,simulated
+Central Ethiopia,2018,Public administration,33,284,1609980,simulated
+Central Ethiopia,2019,Agriculture,23,1371,63000856,simulated
+Central Ethiopia,2019,Construction,33,1204,39519136,simulated
+Central Ethiopia,2019,Education,41,329,3455626,simulated
+Central Ethiopia,2019,Finance,20,638,33505925,simulated
+Central Ethiopia,2019,Health,82,270,3544905,simulated
+Central Ethiopia,2019,ICT,43,289,7588724,simulated
+Central Ethiopia,2019,Manufacturing,21,538,21190659,simulated
+Central Ethiopia,2019,Public administration,26,299,1962827,simulated
+Central Ethiopia,2020,Agriculture,29,1273,70431005,simulated
+Central Ethiopia,2020,Construction,42,975,38531158,simulated
+Central Ethiopia,2020,Education,60,267,3376515,simulated
+Central Ethiopia,2020,Finance,32,657,41542516,simulated
+Central Ethiopia,2020,Health,97,214,3382838,simulated
+Central Ethiopia,2020,ICT,51,278,8789055,simulated
+Central Ethiopia,2020,Manufacturing,27,480,22763022,simulated
+Central Ethiopia,2020,Public administration,41,291,2300013,simulated
+Central Ethiopia,2021,Agriculture,30,1265,88745279,simulated
+Central Ethiopia,2021,Construction,56,1068,53517763,simulated
+Central Ethiopia,2021,Education,74,275,4409703,simulated
+Central Ethiopia,2021,Finance,36,603,48346383,simulated
+Central Ethiopia,2021,Health,112,240,4810585,simulated
+Central Ethiopia,2021,ICT,54,302,12106640,simulated
+Central Ethiopia,2021,Manufacturing,30,603,36259787,simulated
+Central Ethiopia,2021,Public administration,43,314,3146924,simulated
+Central Ethiopia,2022,Agriculture,22,1380,129632650,simulated
+Central Ethiopia,2022,Construction,45,1021,68506695,simulated
+Central Ethiopia,2022,Education,59,237,5088685,simulated
+Central Ethiopia,2022,Finance,31,574,61622477,simulated
+Central Ethiopia,2022,Health,111,198,5314133,simulated
+Central Ethiopia,2022,ICT,53,251,13473207,simulated
+Central Ethiopia,2022,Manufacturing,24,460,37037900,simulated
+Central Ethiopia,2022,Public administration,42,254,3408560,simulated
+Central Ethiopia,2023,Agriculture,34,901,110197334,simulated
+Central Ethiopia,2023,Construction,49,566,49446401,simulated
+Central Ethiopia,2023,Education,54,191,5339512,simulated
+Central Ethiopia,2023,Finance,38,377,52696235,simulated
+Central Ethiopia,2023,Health,109,123,4298167,simulated
+Central Ethiopia,2023,ICT,54,159,11112336,simulated
+Central Ethiopia,2023,Manufacturing,31,347,36377176,simulated
+Central Ethiopia,2023,Public administration,45,155,2708195,simulated
+Central Ethiopia,2024,Agriculture,32,1750,260480324,simulated
+Central Ethiopia,2024,Construction,61,1348,143317337,simulated
+Central Ethiopia,2024,Education,72,387,13166483,simulated
+Central Ethiopia,2024,Finance,43,763,129793624,simulated
+Central Ethiopia,2024,Health,141,314,13353603,simulated
+Central Ethiopia,2024,ICT,63,330,28068083,simulated
+Central Ethiopia,2024,Manufacturing,38,609,77697559,simulated
+Central Ethiopia,2024,Public administration,45,366,7782514,simulated
+Central Ethiopia,2025,Agriculture,38,1782,300255521,simulated
+Central Ethiopia,2025,Construction,66,1623,195332175,simulated
+Central Ethiopia,2025,Education,76,424,16329432,simulated
+Central Ethiopia,2025,Finance,36,871,167723302,simulated
+Central Ethiopia,2025,Health,130,384,18486150,simulated
+Central Ethiopia,2025,ICT,62,383,36876018,simulated
+Central Ethiopia,2025,Manufacturing,30,734,106006518,simulated
+Central Ethiopia,2025,Public administration,45,459,11048363,simulated
+Central Ethiopia,2026,Agriculture,39,1954,367757074,simulated
+Central Ethiopia,2026,Construction,61,1299,174629492,simulated
+Central Ethiopia,2026,Education,89,427,18369032,simulated
+Central Ethiopia,2026,Finance,37,999,214878968,simulated
+Central Ethiopia,2026,Health,136,298,16024507,simulated
+Central Ethiopia,2026,ICT,70,416,44739565,simulated
+Central Ethiopia,2026,Manufacturing,32,767,123732859,simulated
+Central Ethiopia,2026,Public administration,47,463,12448568,simulated
+Somali,2016,Agriculture,25,488,15371999,simulated
+Somali,2016,Construction,43,307,6907500,simulated
+Somali,2016,Education,55,101,727200,simulated
+Somali,2016,Finance,26,215,7740000,simulated
+Somali,2016,Health,87,77,693000,simulated
+Somali,2016,ICT,46,90,1620000,simulated
+Somali,2016,Manufacturing,22,182,4914000,simulated
+Somali,2016,Public administration,32,83,373500,simulated
+Somali,2017,Agriculture,24,486,16947063,simulated
+Somali,2017,Construction,49,321,7995307,simulated
+Somali,2017,Education,54,87,693424,simulated
+Somali,2017,Finance,33,170,6774840,simulated
+Somali,2017,Health,105,70,697410,simulated
+Somali,2017,ICT,54,93,1853118,simulated
+Somali,2017,Manufacturing,27,161,4812129,simulated
+Somali,2017,Public administration,31,80,398520,simulated
+Somali,2018,Agriculture,28,453,17976230,simulated
+Somali,2018,Construction,43,337,9552175,simulated
+Somali,2018,Education,48,81,734695,simulated
+Somali,2018,Finance,34,197,8934260,simulated
+Somali,2018,Health,110,63,714287,simulated
+Somali,2018,ICT,51,80,1814063,simulated
+Somali,2018,Manufacturing,26,162,5510216,simulated
+Somali,2018,Public administration,34,76,430839,simulated
+Somali,2019,Agriculture,37,474,21781477,simulated
+Somali,2019,Construction,59,273,8960734,simulated
+Somali,2019,Education,80,92,966315,simulated
+Somali,2019,Finance,45,179,9400565,simulated
+Somali,2019,Health,139,69,905920,simulated
+Somali,2019,ICT,81,98,2573339,simulated
+Somali,2019,Manufacturing,40,170,6695933,simulated
+Somali,2019,Public administration,51,92,603946,simulated
+Somali,2020,Agriculture,40,507,28050683,simulated
+Somali,2020,Construction,59,305,12053336,simulated
+Somali,2020,Education,67,93,1176089,simulated
+Somali,2020,Finance,41,166,10496282,simulated
+Somali,2020,Health,142,74,1169766,simulated
+Somali,2020,ICT,66,89,2813762,simulated
+Somali,2020,Manufacturing,35,177,8393864,simulated
+Somali,2020,Public administration,43,80,632306,simulated
+Somali,2021,Agriculture,33,437,30657460,simulated
+Somali,2021,Construction,56,391,19593113,simulated
+Somali,2021,Education,81,101,1619563,simulated
+Somali,2021,Finance,40,200,16035284,simulated
+Somali,2021,Health,152,77,1543396,simulated
+Somali,2021,ICT,75,82,3287233,simulated
+Somali,2021,Manufacturing,37,190,11425140,simulated
+Somali,2021,Public administration,48,108,1082381,simulated
+Somali,2022,Agriculture,40,448,42083642,simulated
+Somali,2022,Construction,80,353,23685468,simulated
+Somali,2022,Education,88,83,1782113,simulated
+Somali,2022,Finance,45,193,20719752,simulated
+Somali,2022,Health,175,83,2227641,simulated
+Somali,2022,ICT,86,81,4347927,simulated
+Somali,2022,Manufacturing,41,175,14090505,simulated
+Somali,2022,Public administration,61,94,1261435,simulated
+Somali,2023,Agriculture,52,296,36202453,simulated
+Somali,2023,Construction,95,221,19306810,simulated
+Somali,2023,Education,130,59,1649378,simulated
+Somali,2023,Finance,59,115,16074448,simulated
+Somali,2023,Health,190,40,1397778,simulated
+Somali,2023,ICT,98,47,3284778,simulated
+Somali,2023,Manufacturing,61,110,11531669,simulated
+Somali,2023,Public administration,83,47,821194,simulated
+Somali,2024,Agriculture,52,539,80227940,simulated
+Somali,2024,Construction,93,394,41889488,simulated
+Somali,2024,Education,108,107,3640345,simulated
+Somali,2024,Finance,57,234,39805646,simulated
+Somali,2024,Health,237,80,3402191,simulated
+Somali,2024,ICT,112,101,8590534,simulated
+Somali,2024,Manufacturing,47,169,21561391,simulated
+Somali,2024,Public administration,82,93,1977524,simulated
+Somali,2025,Agriculture,49,693,116766036,simulated
+Somali,2025,Construction,90,529,63666494,simulated
+Somali,2025,Education,118,119,4583024,simulated
+Somali,2025,Finance,66,331,63738706,simulated
+Somali,2025,Health,182,110,5295511,simulated
+Somali,2025,ICT,98,136,13094356,simulated
+Somali,2025,Manufacturing,45,280,40438454,simulated
+Somali,2025,Public administration,79,133,3201377,simulated
+Somali,2026,Agriculture,58,768,144543210,simulated
+Somali,2026,Construction,96,515,69233401,simulated
+Somali,2026,Education,101,143,6151690,simulated
+Somali,2026,Finance,70,330,70981040,simulated
+Somali,2026,Health,229,128,6883010,simulated
+Somali,2026,ICT,116,150,16132054,simulated
+Somali,2026,Manufacturing,61,251,40491457,simulated
+Somali,2026,Public administration,78,160,4301881,simulated
+Afar,2016,Agriculture,7,226,7118999,simulated
+Afar,2016,Construction,14,190,4275000,simulated
+Afar,2016,Education,16,53,381600,simulated
+Afar,2016,Finance,7,120,4320000,simulated
+Afar,2016,Health,26,48,432000,simulated
+Afar,2016,ICT,16,52,936000,simulated
+Afar,2016,Manufacturing,7,117,3159000,simulated
+Afar,2016,Public administration,9,48,216000,simulated
+Afar,2017,Agriculture,10,292,10182185,simulated
+Afar,2017,Construction,17,166,4134645,simulated
+Afar,2017,Education,19,46,366638,simulated
+Afar,2017,Finance,10,106,4224312,simulated
+Afar,2017,Health,36,40,398520,simulated
+Afar,2017,ICT,17,52,1036152,simulated
+Afar,2017,Manufacturing,10,90,2690010,simulated
+Afar,2017,Public administration,11,48,239112,simulated
+Afar,2018,Agriculture,9,239,9484148,simulated
+Afar,2018,Construction,15,201,5697291,simulated
+Afar,2018,Education,17,44,399093,simulated
+Afar,2018,Finance,11,104,4716563,simulated
+Afar,2018,Health,39,49,555556,simulated
+Afar,2018,ICT,17,53,1201816,simulated
+Afar,2018,Manufacturing,8,100,3401368,simulated
+Afar,2018,Public administration,11,56,317461,simulated
+Afar,2019,Agriculture,10,248,11396216,simulated
+Afar,2019,Construction,18,192,6302055,simulated
+Afar,2019,Education,21,43,451647,simulated
+Afar,2019,Finance,10,102,5356746,simulated
+Afar,2019,Health,33,44,577688,simulated
+Afar,2019,ICT,18,44,1155376,simulated
+Afar,2019,Manufacturing,9,95,3741845,simulated
+Afar,2019,Public administration,13,43,282279,simulated
+Afar,2020,Agriculture,13,256,14163658,simulated
+Afar,2020,Construction,19,172,6797291,simulated
+Afar,2020,Education,25,55,695536,simulated
+Afar,2020,Finance,13,124,7840596,simulated
+Afar,2020,Health,49,40,632306,simulated
+Afar,2020,ICT,28,52,1643996,simulated
+Afar,2020,Manufacturing,11,112,5311371,simulated
+Afar,2020,Public administration,18,52,410999,simulated
+Afar,2021,Agriculture,12,261,18310290,simulated
+Afar,2021,Construction,23,183,9170178,simulated
+Afar,2021,Education,28,47,753658,simulated
+Afar,2021,Finance,18,118,9460818,simulated
+Afar,2021,Health,47,45,901984,simulated
+Afar,2021,ICT,31,44,1763881,simulated
+Afar,2021,Manufacturing,16,84,5051114,simulated
+Afar,2021,Public administration,19,52,521146,simulated
+Afar,2022,Agriculture,16,236,22169061,simulated
+Afar,2022,Construction,29,185,12413064,simulated
+Afar,2022,Education,35,46,987677,simulated
+Afar,2022,Finance,15,95,10198842,simulated
+Afar,2022,Health,50,47,1261435,simulated
+Afar,2022,ICT,29,56,3005974,simulated
+Afar,2022,Manufacturing,17,117,9420509,simulated
+Afar,2022,Public administration,24,45,603878,simulated
+Afar,2023,Agriculture,15,115,14065142,simulated
+Afar,2023,Construction,26,99,8648752,simulated
+Afar,2023,Education,32,28,782755,simulated
+Afar,2023,Finance,14,48,6709335,simulated
+Afar,2023,Health,48,20,698889,simulated
+Afar,2023,ICT,26,27,1887000,simulated
+Afar,2023,Manufacturing,13,56,5870668,simulated
+Afar,2023,Public administration,24,24,419333,simulated
+Afar,2024,Agriculture,16,246,36616091,simulated
+Afar,2024,Construction,26,210,22326884,simulated
+Afar,2024,Education,31,50,1701095,simulated
+Afar,2024,Finance,20,123,20923480,simulated
+Afar,2024,Health,59,46,1956260,simulated
+Afar,2024,ICT,35,56,4763068,simulated
+Afar,2024,Manufacturing,17,98,12503055,simulated
+Afar,2024,Public administration,25,44,935602,simulated
+Afar,2025,Agriculture,17,269,45324767,simulated
+Afar,2025,Construction,26,251,30208488,simulated
+Afar,2025,Education,34,55,2118204,simulated
+Afar,2025,Finance,17,152,29269738,simulated
+Afar,2025,Health,71,49,2358909,simulated
+Afar,2025,ICT,33,55,5295511,simulated
+Afar,2025,Manufacturing,17,120,17330766,simulated
+Afar,2025,Public administration,27,65,1564583,simulated
+Afar,2026,Agriculture,16,386,72648019,simulated
+Afar,2026,Construction,30,264,35490520,simulated
+Afar,2026,Education,36,62,2667166,simulated
+Afar,2026,Finance,19,142,30543356,simulated
+Afar,2026,Health,55,58,3118863,simulated
+Afar,2026,ICT,28,81,8711309,simulated
+Afar,2026,Manufacturing,16,130,20971671,simulated
+Afar,2026,Public administration,25,78,2097167,simulated
+Benishangul-Gumuz,2016,Agriculture,4,109,3433500,simulated
+Benishangul-Gumuz,2016,Construction,7,75,1687500,simulated
+Benishangul-Gumuz,2016,Education,9,26,187200,simulated
+Benishangul-Gumuz,2016,Finance,5,53,1908000,simulated
+Benishangul-Gumuz,2016,Health,17,17,153000,simulated
+Benishangul-Gumuz,2016,ICT,8,20,360000,simulated
+Benishangul-Gumuz,2016,Manufacturing,5,41,1107000,simulated
+Benishangul-Gumuz,2016,Public administration,6,23,103500,simulated
+Benishangul-Gumuz,2017,Agriculture,5,109,3800884,simulated
+Benishangul-Gumuz,2017,Construction,7,105,2615287,simulated
+Benishangul-Gumuz,2017,Education,10,28,223171,simulated
+Benishangul-Gumuz,2017,Finance,5,49,1952748,simulated
+Benishangul-Gumuz,2017,Health,19,18,179334,simulated
+Benishangul-Gumuz,2017,ICT,8,28,557928,simulated
+Benishangul-Gumuz,2017,Manufacturing,4,45,1345005,simulated
+Benishangul-Gumuz,2017,Public administration,6,27,134500,simulated
+Benishangul-Gumuz,2018,Agriculture,5,133,5277789,simulated
+Benishangul-Gumuz,2018,Construction,10,84,2380957,simulated
+Benishangul-Gumuz,2018,Education,13,29,263039,simulated
+Benishangul-Gumuz,2018,Finance,6,51,2312930,simulated
+Benishangul-Gumuz,2018,Health,23,24,272109,simulated
+Benishangul-Gumuz,2018,ICT,9,28,634922,simulated
+Benishangul-Gumuz,2018,Manufacturing,5,59,2006807,simulated
+Benishangul-Gumuz,2018,Public administration,8,25,141723,simulated
+Benishangul-Gumuz,2019,Agriculture,7,113,5192630,simulated
+Benishangul-Gumuz,2019,Construction,11,103,3380789,simulated
+Benishangul-Gumuz,2019,Education,12,28,294095,simulated
+Benishangul-Gumuz,2019,Finance,7,56,2940959,simulated
+Benishangul-Gumuz,2019,Health,20,22,288844,simulated
+Benishangul-Gumuz,2019,ICT,10,27,708981,simulated
+Benishangul-Gumuz,2019,Manufacturing,5,56,2205719,simulated
+Benishangul-Gumuz,2019,Public administration,9,25,164116,simulated
+Benishangul-Gumuz,2020,Agriculture,7,141,7801077,simulated
+Benishangul-Gumuz,2020,Construction,14,83,3280088,simulated
+Benishangul-Gumuz,2020,Education,17,28,354091,simulated
+Benishangul-Gumuz,2020,Finance,8,50,3161530,simulated
+Benishangul-Gumuz,2020,Health,26,21,331960,simulated
+Benishangul-Gumuz,2020,ICT,15,27,853613,simulated
+Benishangul-Gumuz,2020,Manufacturing,8,59,2797954,simulated
+Benishangul-Gumuz,2020,Public administration,11,28,221307,simulated
+Benishangul-Gumuz,2021,Agriculture,7,112,7857289,simulated
+Benishangul-Gumuz,2021,Construction,14,87,4359593,simulated
+Benishangul-Gumuz,2021,Education,16,19,304670,simulated
+Benishangul-Gumuz,2021,Finance,7,39,3126880,simulated
+Benishangul-Gumuz,2021,Health,26,20,400882,simulated
+Benishangul-Gumuz,2021,ICT,16,24,962117,simulated
+Benishangul-Gumuz,2021,Manufacturing,8,44,2645822,simulated
+Benishangul-Gumuz,2021,Public administration,9,21,210463,simulated
+Benishangul-Gumuz,2022,Agriculture,7,136,12775391,simulated
+Benishangul-Gumuz,2022,Construction,14,92,6172983,simulated
+Benishangul-Gumuz,2022,Education,15,20,429424,simulated
+Benishangul-Gumuz,2022,Finance,9,57,6119305,simulated
+Benishangul-Gumuz,2022,Health,33,20,536781,simulated
+Benishangul-Gumuz,2022,ICT,17,25,1341952,simulated
+Benishangul-Gumuz,2022,Manufacturing,8,53,4267410,simulated
+Benishangul-Gumuz,2022,Public administration,10,24,322068,simulated
+Benishangul-Gumuz,2023,Agriculture,10,58,7093724,simulated
+Benishangul-Gumuz,2023,Construction,19,42,3669167,simulated
+Benishangul-Gumuz,2023,Education,19,12,335466,simulated
+Benishangul-Gumuz,2023,Finance,11,27,3774000,simulated
+Benishangul-Gumuz,2023,Health,39,10,349444,simulated
+Benishangul-Gumuz,2023,ICT,18,11,768777,simulated
+Benishangul-Gumuz,2023,Manufacturing,11,24,2516000,simulated
+Benishangul-Gumuz,2023,Public administration,12,12,209666,simulated
+Benishangul-Gumuz,2024,Agriculture,10,122,18159199,simulated
+Benishangul-Gumuz,2024,Construction,17,104,11057123,simulated
+Benishangul-Gumuz,2024,Education,19,29,986635,simulated
+Benishangul-Gumuz,2024,Finance,10,63,10716904,simulated
+Benishangul-Gumuz,2024,Health,43,21,893075,simulated
+Benishangul-Gumuz,2024,ICT,21,25,2126369,simulated
+Benishangul-Gumuz,2024,Manufacturing,11,50,6379109,simulated
+Benishangul-Gumuz,2024,Public administration,12,28,595383,simulated
+Benishangul-Gumuz,2025,Agriculture,11,139,23420604,simulated
+Benishangul-Gumuz,2025,Construction,15,115,13840542,simulated
+Benishangul-Gumuz,2025,Education,22,31,1193897,simulated
+Benishangul-Gumuz,2025,Finance,11,68,13094356,simulated
+Benishangul-Gumuz,2025,Health,40,22,1059102,simulated
+Benishangul-Gumuz,2025,ICT,17,34,3273589,simulated
+Benishangul-Gumuz,2025,Manufacturing,9,66,9531921,simulated
+Benishangul-Gumuz,2025,Public administration,13,31,746185,simulated
+Benishangul-Gumuz,2026,Agriculture,10,144,27101851,simulated
+Benishangul-Gumuz,2026,Construction,16,123,16535356,simulated
+Benishangul-Gumuz,2026,Education,23,30,1290564,simulated
+Benishangul-Gumuz,2026,Finance,11,61,13120737,simulated
+Benishangul-Gumuz,2026,Health,35,24,1290564,simulated
+Benishangul-Gumuz,2026,ICT,22,29,3118863,simulated
+Benishangul-Gumuz,2026,Manufacturing,11,56,9033950,simulated
+Benishangul-Gumuz,2026,Public administration,13,35,941036,simulated
+Gambela,2016,Agriculture,3,111,3496499,simulated
+Gambela,2016,Construction,5,84,1890000,simulated
+Gambela,2016,Education,8,23,165600,simulated
+Gambela,2016,Finance,4,46,1656000,simulated
+Gambela,2016,Health,14,21,189000,simulated
+Gambela,2016,ICT,7,20,360000,simulated
+Gambela,2016,Manufacturing,4,50,1350000,simulated
+Gambela,2016,Public administration,4,21,94500,simulated
+Gambela,2017,Agriculture,4,124,4323942,simulated
+Gambela,2017,Construction,5,97,2416027,simulated
+Gambela,2017,Education,7,24,191289,simulated
+Gambela,2017,Finance,4,62,2470824,simulated
+Gambela,2017,Health,13,21,209223,simulated
+Gambela,2017,ICT,7,26,518076,simulated
+Gambela,2017,Manufacturing,3,56,1673784,simulated
+Gambela,2017,Public administration,5,25,124537,simulated
+Gambela,2018,Agriculture,4,134,5317472,simulated
+Gambela,2018,Construction,6,89,2522681,simulated
+Gambela,2018,Education,10,23,208617,simulated
+Gambela,2018,Finance,5,59,2675742,simulated
+Gambela,2018,Health,15,19,215419,simulated
+Gambela,2018,ICT,8,24,544218,simulated
+Gambela,2018,Manufacturing,4,46,1564629,simulated
+Gambela,2018,Public administration,7,28,158730,simulated
+Gambela,2019,Agriculture,5,139,6387395,simulated
+Gambela,2019,Construction,10,88,2888441,simulated
+Gambela,2019,Education,11,21,220571,simulated
+Gambela,2019,Finance,6,59,3098510,simulated
+Gambela,2019,Health,17,19,249456,simulated
+Gambela,2019,ICT,11,24,630205,simulated
+Gambela,2019,Manufacturing,5,43,1693677,simulated
+Gambela,2019,Public administration,8,23,150986,simulated
+Gambela,2020,Agriculture,6,115,6362580,simulated
+Gambela,2020,Construction,8,89,3517203,simulated
+Gambela,2020,Education,12,28,354091,simulated
+Gambela,2020,Finance,6,57,3604145,simulated
+Gambela,2020,Health,17,23,363576,simulated
+Gambela,2020,ICT,11,25,790382,simulated
+Gambela,2020,Manufacturing,5,60,2845377,simulated
+Gambela,2020,Public administration,7,23,181788,simulated
+Gambela,2021,Agriculture,6,119,8348370,simulated
+Gambela,2021,Construction,8,101,5061136,simulated
+Gambela,2021,Education,13,22,352776,simulated
+Gambela,2021,Finance,6,54,4329526,simulated
+Gambela,2021,Health,18,19,380838,simulated
+Gambela,2021,ICT,10,21,841852,simulated
+Gambela,2021,Manufacturing,6,45,2705954,simulated
+Gambela,2021,Public administration,7,24,240529,simulated
+Gambela,2022,Agriculture,7,125,11742087,simulated
+Gambela,2022,Construction,11,71,4763932,simulated
+Gambela,2022,Education,13,22,472367,simulated
+Gambela,2022,Finance,7,50,5367811,simulated
+Gambela,2022,Health,22,17,456263,simulated
+Gambela,2022,ICT,11,22,1180918,simulated
+Gambela,2022,Manufacturing,7,49,3945341,simulated
+Gambela,2022,Public administration,8,20,268390,simulated
+Gambela,2023,Agriculture,7,55,6726807,simulated
+Gambela,2023,Construction,14,53,4630140,simulated
+Gambela,2023,Education,15,13,363422,simulated
+Gambela,2023,Finance,7,25,3494445,simulated
+Gambela,2023,Health,30,10,349444,simulated
+Gambela,2023,ICT,14,12,838666,simulated
+Gambela,2023,Manufacturing,8,24,2516000,simulated
+Gambela,2023,Public administration,9,12,209666,simulated
+Gambela,2024,Agriculture,7,151,22475730,simulated
+Gambela,2024,Construction,14,86,9143390,simulated
+Gambela,2024,Education,16,30,1020657,simulated
+Gambela,2024,Finance,8,55,9356027,simulated
+Gambela,2024,Health,29,25,1063184,simulated
+Gambela,2024,ICT,15,28,2381534,simulated
+Gambela,2024,Manufacturing,8,55,7017020,simulated
+Gambela,2024,Public administration,10,26,552856,simulated
+Gambela,2025,Agriculture,8,181,30497334,simulated
+Gambela,2025,Construction,11,123,14803362,simulated
+Gambela,2025,Education,14,35,1347948,simulated
+Gambela,2025,Finance,8,75,14442305,simulated
+Gambela,2025,Health,29,24,1155384,simulated
+Gambela,2025,ICT,17,35,3369871,simulated
+Gambela,2025,Manufacturing,6,61,8809806,simulated
+Gambela,2025,Public administration,9,30,722115,simulated
+Gambela,2026,Agriculture,7,186,35006558,simulated
+Gambela,2026,Construction,12,121,16266488,simulated
+Gambela,2026,Education,16,39,1677733,simulated
+Gambela,2026,Finance,8,83,17852807,simulated
+Gambela,2026,Health,31,26,1398111,simulated
+Gambela,2026,ICT,16,37,3979240,simulated
+Gambela,2026,Manufacturing,8,78,12583002,simulated
+Gambela,2026,Public administration,10,39,1048583,simulated
+Harari,2016,Agriculture,5,112,3527999,simulated
+Harari,2016,Construction,7,88,1980000,simulated
+Harari,2016,Education,10,20,144000,simulated
+Harari,2016,Finance,5,51,1836000,simulated
+Harari,2016,Health,15,21,189000,simulated
+Harari,2016,ICT,8,23,414000,simulated
+Harari,2016,Manufacturing,5,42,1134000,simulated
+Harari,2016,Public administration,6,23,103500,simulated
+Harari,2017,Agriculture,4,109,3800884,simulated
+Harari,2017,Construction,7,95,2366212,simulated
+Harari,2017,Education,10,24,191289,simulated
+Harari,2017,Finance,4,53,2112156,simulated
+Harari,2017,Health,16,22,219186,simulated
+Harari,2017,ICT,9,23,458298,simulated
+Harari,2017,Manufacturing,4,48,1434671,simulated
+Harari,2017,Public administration,6,23,114574,simulated
+Harari,2018,Agriculture,5,124,4920645,simulated
+Harari,2018,Construction,9,97,2749439,simulated
+Harari,2018,Education,12,22,199546,simulated
+Harari,2018,Finance,6,46,2086172,simulated
+Harari,2018,Health,18,21,238095,simulated
+Harari,2018,ICT,10,26,589570,simulated
+Harari,2018,Manufacturing,4,43,1462588,simulated
+Harari,2018,Public administration,6,28,158730,simulated
+Harari,2019,Agriculture,5,108,4962868,simulated
+Harari,2019,Construction,10,78,2560209,simulated
+Harari,2019,Education,14,20,210068,simulated
+Harari,2019,Finance,6,47,2468304,simulated
+Harari,2019,Health,22,17,223197,simulated
+Harari,2019,ICT,13,23,603946,simulated
+Harari,2019,Manufacturing,5,47,1851228,simulated
+Harari,2019,Public administration,7,24,157551,simulated
+Harari,2020,Agriculture,6,114,6307254,simulated
+Harari,2020,Construction,9,89,3517203,simulated
+Harari,2020,Education,11,25,316153,simulated
+Harari,2020,Finance,6,46,2908608,simulated
+Harari,2020,Health,23,22,347768,simulated
+Harari,2020,ICT,11,23,727152,simulated
+Harari,2020,Manufacturing,5,46,2181456,simulated
+Harari,2020,Public administration,8,23,181788,simulated
+Harari,2021,Agriculture,7,130,9120068,simulated
+Harari,2021,Construction,12,86,4309482,simulated
+Harari,2021,Education,16,24,384846,simulated
+Harari,2021,Finance,10,43,3447586,simulated
+Harari,2021,Health,32,21,420926,simulated
+Harari,2021,ICT,14,22,881940,simulated
+Harari,2021,Manufacturing,7,44,2645822,simulated
+Harari,2021,Public administration,10,20,200441,simulated
+Harari,2022,Agriculture,8,109,10239100,simulated
+Harari,2022,Construction,13,94,6307178,simulated
+Harari,2022,Education,16,26,558252,simulated
+Harari,2022,Finance,8,55,5904592,simulated
+Harari,2022,Health,28,20,536781,simulated
+Harari,2022,ICT,14,21,1127240,simulated
+Harari,2022,Manufacturing,6,49,3945341,simulated
+Harari,2022,Public administration,9,26,348907,simulated
+Harari,2023,Agriculture,8,57,6971418,simulated
+Harari,2023,Construction,11,49,4280695,simulated
+Harari,2023,Education,16,13,363422,simulated
+Harari,2023,Finance,7,22,3075111,simulated
+Harari,2023,Health,24,11,384388,simulated
+Harari,2023,ICT,13,11,768777,simulated
+Harari,2023,Manufacturing,7,25,2620834,simulated
+Harari,2023,Public administration,9,11,192194,simulated
+Harari,2024,Agriculture,7,143,21284963,simulated
+Harari,2024,Construction,14,110,11695034,simulated
+Harari,2024,Education,20,26,884569,simulated
+Harari,2024,Finance,9,54,9185918,simulated
+Harari,2024,Health,30,23,978130,simulated
+Harari,2024,ICT,19,28,2381534,simulated
+Harari,2024,Manufacturing,8,52,6634274,simulated
+Harari,2024,Public administration,13,26,552856,simulated
+Harari,2025,Agriculture,7,160,26958969,simulated
+Harari,2025,Construction,15,112,13479484,simulated
+Harari,2025,Education,20,33,1270922,simulated
+Harari,2025,Finance,9,64,12324100,simulated
+Harari,2025,Health,35,27,1299807,simulated
+Harari,2025,ICT,17,33,3177307,simulated
+Harari,2025,Manufacturing,9,56,8087690,simulated
+Harari,2025,Public administration,11,32,770256,simulated
+Harari,2026,Agriculture,12,148,27854681,simulated
+Harari,2026,Construction,17,122,16400922,simulated
+Harari,2026,Education,22,27,1161507,simulated
+Harari,2026,Finance,13,63,13550925,simulated
+Harari,2026,Health,40,28,1505658,simulated
+Harari,2026,ICT,19,31,3333957,simulated
+Harari,2026,Manufacturing,9,53,8549989,simulated
+Harari,2026,Public administration,14,35,941036,simulated

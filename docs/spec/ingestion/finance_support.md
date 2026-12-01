@@ -21,6 +21,10 @@ region, program, sector, occupation, year as applicable) plus `year` covering
 - `stipend_etb` — Stipends (M1.C9.V2)
 - `scholarship_availability` — Scholarships (M1.C9.V3)
 - `cost_sharing_loan_etb` — Loans and other financial incentives (M1.C9.V4)
+- `self_sponsored_share_pct` — Self-sponsored share of students (M1.C9.V5)
+- `revenue_etb` — Department revenue (M1.C9.V6)
+- `budget_requirement_etb` — Department budget requirement (M1.C9.V7)
+- `budget_allocation_etb` — Department budget allocation (M1.C9.V8)
 
 ## Replacement rule
 

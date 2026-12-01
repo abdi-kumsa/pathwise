@@ -63,6 +63,8 @@ def get_profile(institution: str) -> dict:
     except Exception:
         capacity_util = None
 
+    trends = get_trends(institution)
+
     return {
         'institution':       institution,
         'type':              sub['institution_type'].mode().iloc[0],
@@ -88,6 +90,8 @@ def get_profile(institution: str) -> dict:
             {'year': int(y), 'enrollment': int(v), 'students_on_roll': int(roll_by_year.loc[y])}
             for y, v in by_year.items()
         ],
+        'trends': trends['series'],
+        'trends_notes': trends['notes'],
         'dataset_label': ds.DATASET_LABEL,
     }
 
@@ -326,6 +330,7 @@ def get_resource_efficiency(institution: str) -> dict:
         'programs':                 sorted(programs, key=lambda p: p['cost_per_enrollment']),
         'most_efficient_program':   ranked[0]['program'] if ranked else None,
         'least_efficient_program':  ranked[-1]['program'] if ranked else None,
+        'departments':              get_departments(institution),
         'dataset_label': ds.DATASET_LABEL,
     }
 
@@ -409,3 +414,336 @@ def get_peer_benchmark(institution: str) -> dict:
         ),
         'dataset_label': ds.DATASET_LABEL,
     }
+
+
+# ── Review series (December 2026 page-by-page feedback) ───────────────────────
+# Department budgets, sponsorship, dormitories, academic staff, international
+# programmes and months to first job are simulated estimates with no published
+# anchor (data/ethiopia/reference/calibration.yaml, section review_2026_12).
+# The rule behind each one travels with the figures so the page can print it.
+
+ESTIMATE_NOTES = {
+    'financing': (
+        "Estimate: self-sponsored share is the extension / continuing-education "
+        "intake at public universities, 8% in 2016 rising about 0.7 points a "
+        "year; private universities 100%."
+    ),
+    'capacity': (
+        "Estimate: dormitory beds are 82% of students on roll at public "
+        "universities (halved in Tigray 2021-2023) and 5% at private ones; "
+        "academic staff is students on roll divided by the faculty-student "
+        "ratio; international programmes are 2-3 at research universities and "
+        "0-1 elsewhere; international students are 1.2% of roll at AAU, 0.6% at "
+        "other research universities and 0.2% elsewhere."
+    ),
+    'months_to_first_job': (
+        "Estimate: median months to first job = 3 + (85 - employment rate) / 7, "
+        "bounded 2-24. It tracks the graduate employment rate because no "
+        "national tracer study exists."
+    ),
+    'department_budget': (
+        "Estimate: requirement = students on roll x spending per student "
+        "(CPI-adjusted) x field cost weight (medicine 1.6, engineering 1.25, "
+        "sciences and agriculture 1.1) x 1.05-1.20 for backlog; allocation "
+        "covers 72% of requirement on average (+5 points for lab-based fields, "
+        "-30 points in Tigray 2021-2023); revenue = self-sponsored students x "
+        "tuition + 8% of cost-sharing loans recovered (private universities: "
+        "students x tuition)."
+    ),
+}
+
+# Model 1 Layer 2 binding constraint -> the plain cause a dean would name.
+CONSTRAINT_CAUSE = {
+    'none':                  'No constraint',
+    'available_seats':       'Capacity (seats)',
+    'program_capacity':      'Capacity (seats)',
+    'approved_intake_quota': 'Capacity (seats)',
+    'esslce_eligibility':    'Entry requirement',
+    'entrance_exam_cutoff':  'Entry requirement',
+    'program_suspension':    'Programme suspended',
+    'band_allocation':       'Placement directive',
+    'band_directive':        'Placement directive',
+}
+
+
+def constraint_cause(binding) -> str:
+    return CONSTRAINT_CAUSE.get(str(binding or 'none'), 'Other rule')
+
+
+def denial_rate_pct(applications, offers):
+    """Share of applicants who did not receive an offer. None when nobody applied."""
+    apps = float(applications or 0)
+    offs = float(offers or 0)
+    if apps <= 0:
+        return None
+    return round(max(0.0, (apps - offs) / apps * 100), 1)
+
+
+def _table(name: str, institution: str) -> pd.DataFrame:
+    """One Ethiopia fact table scoped to the institution (empty if unknown)."""
+    df = ds.ethiopia(name)
+    if 'institution' not in df.columns:
+        return df.iloc[0:0].copy()
+    return df[df['institution'] == institution].copy()
+
+
+def _num(x, dp: int = 1):
+    """Round, mapping NaN / None to None so JSON never carries NaN."""
+    if x is None:
+        return None
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    if v != v:  # NaN
+        return None
+    return int(round(v)) if dp == 0 else round(v, dp)
+
+
+def _wmean(frame: pd.DataFrame, col: str, weight: str):
+    """Mean of `col` weighted by `weight`; plain mean when the weights are missing."""
+    if frame.empty or col not in frame.columns:
+        return None
+    v = frame[col].astype(float)
+    if weight in frame.columns:
+        w = frame[weight].astype(float).fillna(0)
+        if float(w.sum()) > 0:
+            return float((v * w).sum() / w.sum())
+    return float(v.mean()) if len(v) else None
+
+
+def _roll(institution: str) -> pd.DataFrame:
+    """Students on roll, intake and the six-month employment share by programme and year."""
+    sub = _scoped(institution)
+    cols = {
+        'program_name': 'program',
+        'students_on_roll_count': 'students_on_roll',
+        'enrollment_count': 'intake',
+        'employment_rate_6mo_pct': 'employment_6mo_pct',
+    }
+    keep = [c for c in cols if c in sub.columns] + ['year']
+    out = sub[keep].rename(columns=cols)
+    if 'students_on_roll' not in out.columns:
+        out['students_on_roll'] = out.get('intake', 0)
+    return out.groupby(['program', 'year'], as_index=False).agg({
+        c: ('mean' if c == 'employment_6mo_pct' else 'sum')
+        for c in out.columns if c not in ('program', 'year')
+    })
+
+
+@ttl_cache
+def get_trends(institution: str) -> dict:
+    """Per-year series behind the overview's Trends block.
+
+    Career outcomes (six-month employment, weighted by intake), student
+    progression (completion and retention), how students are financed
+    (self-sponsored vs publicly financed) and academic quality (international
+    programmes and students, accredited share, mean quality index).
+    """
+    roll = _roll(institution)
+    cohort = _table('cohort_progression', institution)
+    fin = _table('finance_support', institution).merge(
+        roll[['program', 'year', 'students_on_roll']], on=['program', 'year'], how='left')
+    cap = _table('institution_capacity', institution)
+
+    years = sorted(int(y) for y in roll['year'].unique())
+    series = []
+    for y in years:
+        r = roll[roll['year'] == y]
+        c = cohort[cohort['year'] == y]
+        f = fin[fin['year'] == y]
+        k = cap[cap['year'] == y]
+        self_share = _num(_wmean(f, 'self_sponsored_share_pct', 'students_on_roll'))
+        series.append({
+            'year': y,
+            'employment_6mo_pct': _num(_wmean(r, 'employment_6mo_pct', 'intake')),
+            'completion_rate_pct': _num(c['completion_rate_pct'].mean()) if not c.empty else None,
+            'retention_rate_pct': _num(c['retention_rate_pct'].mean()) if not c.empty else None,
+            'self_sponsored_share_pct': self_share,
+            'publicly_financed_share_pct': (round(100 - self_share, 1)
+                                            if self_share is not None else None),
+            'international_programme_count': (
+                _num(k['international_programme_count'].sum(), 0) if not k.empty else None),
+            'international_student_count': (
+                _num(k['international_student_count'].sum(), 0) if not k.empty else None),
+            'accreditation_share_pct': (
+                _num((k['accreditation_status'] == 'accredited').mean() * 100) if not k.empty else None),
+            'program_quality_index': (
+                _num(k['program_quality_index'].mean(), 3) if not k.empty else None),
+        })
+    return {
+        'series': series,
+        'notes': {
+            'financing': ESTIMATE_NOTES['financing'],
+            'academic_quality': ESTIMATE_NOTES['capacity'],
+        },
+    }
+
+
+@ttl_cache
+def capacity_drivers(institution: str) -> dict:
+    """Latest-year capacity behind each programme's admissions: staff, labs,
+    classrooms and dormitory beds, with beds per student on roll."""
+    cap = _table('institution_capacity', institution)
+    if cap.empty:
+        return {'year': None, 'programs': {}, 'note': ESTIMATE_NOTES['capacity']}
+    year = int(cap['year'].max())
+    k = cap[cap['year'] == year]
+    roll = _roll(institution)
+    on_roll = roll[roll['year'] == year].set_index('program')['students_on_roll']
+    programs = {}
+    for _, r in k.iterrows():
+        students = int(on_roll.get(r['program'], 0) or 0)
+        beds = _num(r.get('dormitory_beds'), 0)
+        programs[r['program']] = {
+            'faculty_student_ratio': _num(r.get('faculty_student_ratio')),
+            'academic_staff_count':  _num(r.get('academic_staff_count'), 0),
+            'laboratory_count':      _num(r.get('laboratory_count'), 0),
+            'classroom_count':       _num(r.get('classroom_count'), 0),
+            'dormitory_beds':        beds,
+            'students_on_roll':      students,
+            'beds_per_student':      (round(beds / students, 2)
+                                      if beds is not None and students else None),
+        }
+    return {'year': year, 'programs': programs, 'note': ESTIMATE_NOTES['capacity']}
+
+
+@ttl_cache
+def dropout_by_field(institution: str) -> dict:
+    """Latest-year dropout rate per field (mean of its programmes) with the
+    institution-wide mean as the reference."""
+    c = _table('cohort_progression', institution)
+    if c.empty or 'dropout_rate_pct' not in c.columns:
+        return {'year': None, 'rows': [], 'institution_mean_pct': None}
+    year = int(c['year'].max())
+    k = c[c['year'] == year]
+    g = (k.groupby('field')['dropout_rate_pct'].agg(['mean', 'count'])
+          .reset_index().sort_values('mean', ascending=False))
+    rows = [
+        {'field': f, 'dropout_rate_pct': round(float(m), 1), 'programmes': int(n)}
+        for f, m, n in g.itertuples(index=False)
+    ]
+    return {
+        'year': year,
+        'rows': rows,
+        'institution_mean_pct': round(float(k['dropout_rate_pct'].mean()), 1),
+    }
+
+
+@ttl_cache
+def outcomes_by_department(institution: str) -> dict:
+    """Where graduates end up, per programme and per field, latest year, plus
+    the employment rate by field over the years."""
+    out = _table('graduate_outcomes', institution)
+    empty = {'year': None, 'by_programme': [], 'by_field': [], 'fields': [],
+             'employment_by_field_years': [],
+             'months_to_first_job_note': ESTIMATE_NOTES['months_to_first_job']}
+    if out.empty:
+        return empty
+    has_months = 'median_months_to_first_job' in out.columns
+    year = int(out['year'].max())
+    agg = {
+        'graduate_employment_rate_pct': ('graduate_employment_rate_pct', 'mean'),
+        'median_earnings_etb': ('median_earnings_etb', 'mean'),
+    }
+    if has_months:
+        agg['median_months_to_first_job'] = ('median_months_to_first_job', 'mean')
+    k = out[out['year'] == year].groupby(['program', 'field'], as_index=False).agg(**agg)
+    roll = _roll(institution)
+    latest = roll[roll['year'] == year].set_index('program')
+    by_programme = []
+    for _, r in k.iterrows():
+        six = latest['employment_6mo_pct'].get(r['program']) if 'employment_6mo_pct' in latest else None
+        by_programme.append({
+            'program': r['program'],
+            'field': r['field'],
+            'employment_rate_pct': _num(r['graduate_employment_rate_pct']),
+            'employment_6mo_pct': _num(six),
+            'median_pay_etb_month': _num(float(r['median_earnings_etb']) / 12, 0),
+            'months_to_first_job': _num(r['median_months_to_first_job']) if has_months else None,
+            'students_on_roll': int(latest['students_on_roll'].get(r['program'], 0) or 0),
+        })
+    by_programme.sort(key=lambda p: p['employment_rate_pct'] or 0, reverse=True)
+
+    df = pd.DataFrame(by_programme)
+    by_field = []
+    for field, g in df.groupby('field'):
+        by_field.append({
+            'field': field,
+            'programmes': int(len(g)),
+            'employment_rate_pct': _num(_wmean(g, 'employment_rate_pct', 'students_on_roll')),
+            'employment_6mo_pct': _num(_wmean(g.dropna(subset=['employment_6mo_pct']),
+                                              'employment_6mo_pct', 'students_on_roll')),
+            'median_pay_etb_month': _num(_wmean(g, 'median_pay_etb_month', 'students_on_roll'), 0),
+            'months_to_first_job': _num(_wmean(g.dropna(subset=['months_to_first_job']),
+                                               'months_to_first_job', 'students_on_roll')),
+            'students_on_roll': int(g['students_on_roll'].sum()),
+        })
+    by_field.sort(key=lambda p: p['employment_rate_pct'] or 0, reverse=True)
+
+    fy = out.groupby(['year', 'field'])['graduate_employment_rate_pct'].mean().reset_index()
+    fields = sorted(out['field'].unique())
+    years = sorted(int(y) for y in out['year'].unique())
+    series = []
+    for y in years:
+        row = {'year': y}
+        for f, v in fy[fy['year'] == y][['field', 'graduate_employment_rate_pct']].itertuples(index=False):
+            row[f] = round(float(v), 1)
+        series.append(row)
+    return {
+        'year': year,
+        'by_programme': by_programme,
+        'by_field': by_field,
+        'fields': fields,
+        'employment_by_field_years': series,
+        'months_to_first_job_note': ESTIMATE_NOTES['months_to_first_job'],
+    }
+
+
+@ttl_cache
+def get_departments(institution: str) -> dict:
+    """Money by department, latest year: what each programme brings in, what it
+    was allocated, what it needs, and the gap between the last two."""
+    fin = _table('finance_support', institution)
+    money = ['revenue_etb', 'budget_allocation_etb', 'budget_requirement_etb']
+    if fin.empty or any(c not in fin.columns for c in money):
+        return {'year': None, 'rows': [], 'totals': None, 'note': ESTIMATE_NOTES['department_budget']}
+    year = int(fin['year'].max())
+    k = fin[fin['year'] == year].groupby(['program', 'field'], as_index=False)[money].sum()
+    roll = _roll(institution)
+    on_roll = roll[roll['year'] == year].set_index('program')['students_on_roll']
+
+    rows = []
+    for r in k.itertuples(index=False):
+        rev, alloc, req = float(r.revenue_etb), float(r.budget_allocation_etb), float(r.budget_requirement_etb)
+        students = int(on_roll.get(r.program, 0) or 0)
+        rows.append({
+            'program':                r.program,
+            'field':                  r.field,
+            'revenue_etb':            int(round(rev)),
+            'budget_allocation_etb':  int(round(alloc)),
+            'budget_requirement_etb': int(round(req)),
+            'funding_gap_etb':        int(round(req - alloc)),
+            'coverage_pct':           round(alloc / req * 100, 1) if req else None,
+            'revenue_share_of_requirement_pct': round(rev / req * 100, 1) if req else None,
+            'students_on_roll':       students,
+            'cost_per_student_etb':   int(round(alloc / students)) if students else None,
+        })
+    rows.sort(key=lambda d: d['funding_gap_etb'], reverse=True)
+
+    rev = sum(d['revenue_etb'] for d in rows)
+    alloc = sum(d['budget_allocation_etb'] for d in rows)
+    req = sum(d['budget_requirement_etb'] for d in rows)
+    students = sum(d['students_on_roll'] for d in rows)
+    totals = {
+        'revenue_etb':            rev,
+        'budget_allocation_etb':  alloc,
+        'budget_requirement_etb': req,
+        'funding_gap_etb':        req - alloc,
+        'coverage_pct':           round(alloc / req * 100, 1) if req else None,
+        'revenue_share_of_requirement_pct': round(rev / req * 100, 1) if req else None,
+        'students_on_roll':       students,
+        'cost_per_student_etb':   int(round(alloc / students)) if students else None,
+        'departments':            len(rows),
+    }
+    return {'year': year, 'rows': rows, 'totals': totals, 'note': ESTIMATE_NOTES['department_budget']}

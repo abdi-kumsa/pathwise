@@ -151,6 +151,15 @@ def _row_to_dict(row, include_hash: bool = False) -> dict:
         "program":          getattr(row, "program", None),
         "field":            getattr(row, "field", None),
         "enrollment_year":  getattr(row, "enrollment_year", None),
+        # Student identity (December 2026 review). Only the student's own
+        # profile endpoint returns these; admin user lists use UserOut.
+        "student_id":       getattr(row, "student_id", None),
+        "email":            getattr(row, "email", None),
+        "phone":            getattr(row, "phone", None),
+        "gender":           getattr(row, "gender", None),
+        "date_of_birth":    (getattr(row, "date_of_birth", None).isoformat()
+                             if getattr(row, "date_of_birth", None) else None),
+        "home_region":      getattr(row, "home_region", None),
         "token_version":    int(getattr(row, "token_version", 0) or 0),
         "created_at":       row.created_at.isoformat() if row.created_at else None,
     }
@@ -410,12 +419,14 @@ def student_scope(user: dict = Depends(require_roles(ROLE_STUDENT))) -> dict:
     field = stored.get("field")
     year = stored.get("enrollment_year")
     institution = stored.get("institution_name") or user.get("institution")
+    identity_source = stored
     if user["role"] == ROLE_ADMIN and not program:
         demo = get_user("student") or {}
         program = demo.get("program")
         field = demo.get("field")
         year = demo.get("enrollment_year")
         institution = institution or demo.get("institution_name")
+        identity_source = demo
     return {
         **user,
         "program": program,
@@ -424,7 +435,18 @@ def student_scope(user: dict = Depends(require_roles(ROLE_STUDENT))) -> dict:
         "institution": institution or user.get("institution"),
         "display_name": stored.get("display_name") or user.get("username"),
         "enrollment_status": "enrolled" if program else "unlinked",
+        # Identity fields follow the record whose programme is shown, so an
+        # ADMIN viewing the demo student sees the demo student's card.
+        "identity": {
+            "full_name": identity_source.get("display_name"),
+            "username": identity_source.get("username") or user.get("username"),
+            **{k: identity_source.get(k) for k in STUDENT_IDENTITY_FIELDS},
+        },
+        "profile_editable": user["role"] == ROLE_STUDENT,
     }
+
+
+STUDENT_IDENTITY_FIELDS = ("student_id", "email", "phone", "gender", "date_of_birth", "home_region")
 
 
 def cell_released(n: int) -> bool:

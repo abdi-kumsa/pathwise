@@ -1,5 +1,6 @@
 import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  AreaChart, Area, LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
+  ResponsiveContainer, Legend,
 } from 'recharts'
 
 import SectionHeader from '../../components/SectionHeader'
@@ -10,12 +11,35 @@ import DataNote from '../../components/DataNote'
 import useFetch from '../../hooks/useFetch'
 import { getMyInstitution } from '../../api/roles'
 import {
-  SERIES, axisProps, gridProps, tooltipProps,
+  SERIES, axisProps, gridProps, tooltipProps, stackGap, RADIUS_V,
   fmtCompact, fmtPct, fmtDelta, deltaDirection, fmtNum,
 } from '../../config/chartTheme'
+import { ecLabel } from '../../config/calendar'
+
+/** First and last observed points of one series, for the one-line reading. */
+function span(rows, key) {
+  const pts = rows.filter(r => r[key] != null)
+  if (!pts.length) return null
+  return { first: pts[0], last: pts[pts.length - 1] }
+}
+
+function reading(rows, key, fmt, what) {
+  const s = span(rows, key)
+  if (!s) return `No ${what.toLowerCase()} series for this institution.`
+  const a = s.first[key]
+  const b = s.last[key]
+  if (s.first.year === s.last.year) return `${what}: ${fmt(b)} in ${s.last.year}.`
+  if (a === b) return `${what} held at ${fmt(b)} from ${s.first.year} to ${s.last.year}.`
+  return `${what} ${b > a ? 'rose' : 'fell'} from ${fmt(a)} (${s.first.year}) to ${fmt(b)} (${s.last.year}).`
+}
+
+const yearLabel = y => `${y} · ${ecLabel(y)}`
+const pct = v => fmtPct(v, 1)
 
 export default function InstitutionOverviewPage() {
   const { data: p, loading, error, refetch } = useFetch(getMyInstitution)
+  const trends = p?.trends ?? []
+  const notes = p?.trends_notes ?? {}
 
   return (
     <div>
@@ -65,6 +89,110 @@ export default function InstitutionOverviewPage() {
             />
           </div>
 
+          {trends.length > 0 && (
+            <>
+              <div className="io-block-head">
+                <p className="io-block-title">Trends</p>
+                <p className="io-block-sub">
+                  {trends[0].year}–{trends[trends.length - 1].year} ({ecLabel(trends[0].year)} to {ecLabel(trends[trends.length - 1].year)}).
+                  Career outcomes, student progression, how students are financed and academic quality.
+                </p>
+              </div>
+              <div className="card-grid-2 io-trends" data-testid="institution-trends">
+                <div className="panel">
+                  <p className="panel-title">Career outcomes</p>
+                  <p className="panel-sub">Graduates employed within six months, weighted by first-year intake</p>
+                  <ResponsiveContainer width="100%" height={200}>
+                    <LineChart data={trends} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                      <CartesianGrid {...gridProps} />
+                      <XAxis dataKey="year" {...axisProps} />
+                      <YAxis {...axisProps} domain={[0, 100]} tickFormatter={v => `${v}%`} width={44} />
+                      <Tooltip {...tooltipProps} labelFormatter={yearLabel} formatter={(v, n) => [pct(v), n]} />
+                      <Line isAnimationActive={false} type="monotone" dataKey="employment_6mo_pct"
+                            name="Employed within 6 months" stroke={SERIES[0]} strokeWidth={2} dot={false} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                  <p className="io-reading">{reading(trends, 'employment_6mo_pct', pct, 'Employment within six months')}</p>
+                </div>
+
+                <div className="panel">
+                  <p className="panel-title">Student progression</p>
+                  <p className="panel-sub">Completion and retention, mean across programmes (cohort table)</p>
+                  <ResponsiveContainer width="100%" height={200}>
+                    <LineChart data={trends} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                      <CartesianGrid {...gridProps} />
+                      <XAxis dataKey="year" {...axisProps} />
+                      <YAxis {...axisProps} domain={[0, 100]} tickFormatter={v => `${v}%`} width={44} />
+                      <Tooltip {...tooltipProps} labelFormatter={yearLabel} formatter={(v, n) => [pct(v), n]} />
+                      <Legend wrapperStyle={{ fontSize: 11.5 }} />
+                      <Line isAnimationActive={false} type="monotone" dataKey="completion_rate_pct"
+                            name="Completion" stroke={SERIES[0]} strokeWidth={2} dot={false} />
+                      <Line isAnimationActive={false} type="monotone" dataKey="retention_rate_pct"
+                            name="Retention" stroke={SERIES[2]} strokeWidth={2} dot={false} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                  <p className="io-reading">
+                    {reading(trends, 'completion_rate_pct', pct, 'Completion')}{' '}
+                    {reading(trends, 'retention_rate_pct', pct, 'Retention')}
+                  </p>
+                </div>
+
+                <div className="panel">
+                  <p className="panel-title">How students are financed</p>
+                  <p className="panel-sub">Self-sponsored against publicly financed students, share of those on roll</p>
+                  <ResponsiveContainer width="100%" height={200}>
+                    <BarChart data={trends} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                      <CartesianGrid {...gridProps} />
+                      <XAxis dataKey="year" {...axisProps} />
+                      <YAxis {...axisProps} domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickFormatter={v => `${v}%`} width={44} />
+                      <Tooltip {...tooltipProps} labelFormatter={yearLabel} formatter={(v, n) => [pct(v), n]} />
+                      <Legend wrapperStyle={{ fontSize: 11.5 }} />
+                      <Bar isAnimationActive={false} dataKey="publicly_financed_share_pct" name="Publicly financed"
+                           stackId="fin" fill={SERIES[0]} {...stackGap} />
+                      <Bar isAnimationActive={false} dataKey="self_sponsored_share_pct" name="Self-sponsored"
+                           stackId="fin" fill={SERIES[1]} radius={RADIUS_V} {...stackGap} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                  <p className="io-reading">{reading(trends, 'self_sponsored_share_pct', pct, 'The self-sponsored share')}</p>
+                  {notes.financing && <p className="io-estimate">{notes.financing}</p>}
+                </div>
+
+                <div className="panel">
+                  <p className="panel-title">Academic quality</p>
+                  <p className="panel-sub">International (joint or foreign-accredited) programmes and students, and the share of programmes accredited</p>
+                  <ResponsiveContainer width="100%" height={150}>
+                    <BarChart data={trends} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                      <CartesianGrid {...gridProps} />
+                      <XAxis dataKey="year" {...axisProps} />
+                      <YAxis {...axisProps} tickFormatter={fmtCompact} width={44} />
+                      <Tooltip {...tooltipProps} labelFormatter={yearLabel} formatter={(v, n) => [fmtNum(v), n]} />
+                      <Legend wrapperStyle={{ fontSize: 11.5 }} />
+                      <Bar isAnimationActive={false} dataKey="international_programme_count" name="International programmes"
+                           fill={SERIES[2]} radius={RADIUS_V} />
+                      <Bar isAnimationActive={false} dataKey="international_student_count" name="International students"
+                           fill={SERIES[5]} radius={RADIUS_V} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                  <ResponsiveContainer width="100%" height={110}>
+                    <LineChart data={trends} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                      <CartesianGrid {...gridProps} />
+                      <XAxis dataKey="year" {...axisProps} hide />
+                      <YAxis {...axisProps} domain={[0, 100]} ticks={[0, 50, 100]} tickFormatter={v => `${v}%`} width={44} />
+                      <Tooltip {...tooltipProps} labelFormatter={yearLabel} formatter={(v, n) => [pct(v), n]} />
+                      <Line isAnimationActive={false} type="monotone" dataKey="accreditation_share_pct"
+                            name="Programmes accredited" stroke={SERIES[0]} strokeWidth={2} dot={false} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                  <p className="io-reading">
+                    {reading(trends, 'international_programme_count', fmtNum, 'International programmes')}{' '}
+                    {reading(trends, 'accreditation_share_pct', pct, 'The accredited share')}
+                  </p>
+                  {notes.academic_quality && <p className="io-estimate">{notes.academic_quality}</p>}
+                </div>
+              </div>
+            </>
+          )}
+
           <div className="panel" style={{ marginBottom: 20 }}>
             <p className="panel-title">Students on roll</p>
             <p className="panel-sub">All years of study, 2016–2026</p>
@@ -89,6 +217,15 @@ export default function InstitutionOverviewPage() {
       )}
 
       <style>{`
+        .io-block-head { margin: 4px 0 12px; }
+        .io-block-title { font-size: 15px; font-weight: 600; color: var(--navy); margin: 0; }
+        .io-block-sub { font-size: 12.5px; color: var(--text-secondary); margin: 3px 0 0; line-height: 1.5; }
+        .io-trends { margin-bottom: 20px; }
+        .io-reading {
+          font-size: 12.5px; color: var(--navy); margin: 10px 0 0; line-height: 1.5;
+          padding-top: 10px; border-top: 1px solid #F4F6FA;
+        }
+        .io-estimate { font-size: 11.5px; color: var(--text-muted); margin: 6px 0 0; line-height: 1.45; }
         .io-legend {
           display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px;
           padding-top: 12px; border-top: 1px solid var(--border);

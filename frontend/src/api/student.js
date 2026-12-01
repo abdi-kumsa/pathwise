@@ -53,3 +53,16 @@ export const getStudyOptions = async (params) => {
   const { data } = await client.get('/api/student/study-options', { params: clean })
   return data
 }
+
+/** A student edits their own name, e-mail, phone or home region (STUDENT only). */
+export const updateStudentProfile = async (changes) => {
+  const { data } = await client.patch('/api/student/profile', changes)
+  return data
+}
+
+/** Which job a programme leads to, how likely and how soon, for an exam score or GPA. */
+export const getPathwayEstimate = async (params) => {
+  const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v != null))
+  const { data } = await client.get('/api/student/pathway-estimate', { params: clean })
+  return data
+}

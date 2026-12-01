@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, Legend,
 } from 'recharts'
 
 import SectionHeader from '../../components/SectionHeader'
@@ -8,16 +8,65 @@ import KPICard from '../../components/KPICard'
 import LoadingSpinner from '../../components/LoadingSpinner'
 import ErrorBanner from '../../components/ErrorBanner'
 import DataNote from '../../components/DataNote'
+import DataTable from '../../components/DataTable'
 import useFetch from '../../hooks/useFetch'
 import { getResourceEfficiency, getResourcePlanning } from '../../api/roles'
 import {
-  SERIES, ORDINAL_BLUE, axisProps, gridProps, tooltipProps, RADIUS_H,
-  fmtMoney, fmtPct, fmtNum,
+  SERIES, ORDINAL_BLUE, STATUS, axisProps, gridProps, tooltipProps, RADIUS_H,
+  fmtCompact, fmtMoney, fmtPct, fmtNum,
 } from '../../config/chartTheme'
+
+const etb = v => (v == null || Number.isNaN(v) ? '—' : `${fmtCompact(v)} ETB`)
+const etbM = v => (v == null || Number.isNaN(v) ? '—' : `${fmtNum(Math.round(v))} M ETB`)
+const coverageColor = pct => (pct == null ? STATUS.warning : pct >= 90 ? STATUS.good : pct >= 70 ? STATUS.warning : STATUS.serious)
+
+const DEPT_COLUMNS = [
+  { key: 'program', label: 'Department', render: r => (
+    <span>{r.program}<span className="re-field">{r.field}</span></span>) },
+  { key: 'revenue_etb', label: 'Own revenue', align: 'right', render: r => etb(r.revenue_etb) },
+  { key: 'budget_allocation_etb', label: 'Allocation', align: 'right', render: r => etb(r.budget_allocation_etb) },
+  { key: 'budget_requirement_etb', label: 'Requirement', align: 'right', render: r => etb(r.budget_requirement_etb) },
+  { key: 'funding_gap_etb', label: 'Funding gap', align: 'right',
+    render: r => <strong>{etb(r.funding_gap_etb)}</strong> },
+  { key: 'coverage_pct', label: 'Coverage', align: 'right', title: 'Allocation as a share of requirement',
+    render: r => (
+      <span className="re-cov">
+        <span className="re-cov-track" aria-hidden="true">
+          <span className="re-cov-fill" style={{
+            width: `${Math.min(100, Math.max(0, r.coverage_pct ?? 0))}%`,
+            background: coverageColor(r.coverage_pct),
+          }} />
+        </span>
+        <span>{fmtPct(r.coverage_pct, 0)}</span>
+      </span>
+    ) },
+  { key: 'revenue_share_of_requirement_pct', label: 'Revenue / requirement', align: 'right',
+    render: r => fmtPct(r.revenue_share_of_requirement_pct, 1) },
+  { key: 'students_on_roll', label: 'On roll', align: 'right', render: r => fmtNum(r.students_on_roll) },
+  { key: 'cost_per_student_etb', label: 'Allocation / student', align: 'right', render: r => etb(r.cost_per_student_etb) },
+]
+
+/** Institution-level view of the latest capacity rows: mean ratio, total rooms. */
+function meanCapacity(rows) {
+  if (!rows.length) return null
+  const ratios = rows.map(r => Number(r.faculty_student_ratio)).filter(v => !Number.isNaN(v))
+  return {
+    faculty_student_ratio: ratios.length ? (ratios.reduce((s, v) => s + v, 0) / ratios.length).toFixed(1) : null,
+    classroom_count: rows.reduce((s, r) => s + Number(r.classroom_count || 0), 0),
+    laboratory_count: rows.reduce((s, r) => s + Number(r.laboratory_count || 0), 0),
+  }
+}
+
+function meanFinance(rows) {
+  if (!rows.length) return null
+  const fees = rows.map(r => Number(r.tuition_fee_etb)).filter(v => !Number.isNaN(v))
+  return { tuition_fee_etb: fees.length ? Math.round(fees.reduce((s, v) => s + v, 0) / fees.length) : null }
+}
 
 export default function ResourceEfficiencyPage() {
   const [quota, setQuota] = useState(1)
   const [capacity, setCapacity] = useState(1)
+  const [scenarioProgram, setScenarioProgram] = useState('')
   const { data, loading, error, refetch } = useFetch(getResourceEfficiency)
   const planning = useFetch(() => getResourcePlanning(quota, capacity), [quota, capacity])
 
@@ -28,18 +77,101 @@ export default function ResourceEfficiencyPage() {
   const capRows = plan?.capacity ?? []
   const finRows = plan?.finance ?? []
 
+  // Scenario rows follow the selected programme, or the whole institution.
+  const capSel = scenarioProgram
+    ? capRows.find(r => r.program === scenarioProgram) ?? null
+    : meanCapacity(capRows)
+  const finSel = scenarioProgram
+    ? finRows.find(r => r.program === scenarioProgram) ?? null
+    : meanFinance(finRows)
+  const scopeLabel = scenarioProgram || 'whole institution'
+
+  const dept = data?.departments ?? { rows: [], totals: null }
+  const deptRows = dept.rows ?? []
+  const totals = dept.totals
+  const money = deptRows.map(r => ({
+    program: r.program,
+    revenue: r.revenue_etb / 1e6,
+    allocation: r.budget_allocation_etb / 1e6,
+    requirement: r.budget_requirement_etb / 1e6,
+  }))
+
   return (
     <div>
       <SectionHeader
         title="Where to put resources"
-        subtitle={data ? `What recruitment costs ${data.institution}, and where it converts` : 'Loading…'}
+        subtitle={data ? `Money, budget and recruitment cost by department at ${data.institution}` : 'Loading…'}
       />
 
       {error && <ErrorBanner message={error} onRetry={refetch} />}
-      {loading && <LoadingSpinner message="Loading funnel data…" height={320} />}
+      {loading && <LoadingSpinner message="Loading resource data…" height={320} />}
 
       {data && (
         <>
+          {deptRows.length > 0 && (
+            <>
+              <DataNote tone="simulated">
+                {dept.note || 'Department money series are simulated estimates.'}
+              </DataNote>
+              {totals && (
+                <div className="kpi-grid" style={{ marginTop: 16 }} data-testid="money-totals">
+                  <KPICard
+                    label="Budget requirement"
+                    value={etb(totals.budget_requirement_etb)}
+                    delta={`${totals.departments} departments · ${dept.year}`}
+                    deltaDirection="neutral"
+                  />
+                  <KPICard
+                    label="Budget allocation"
+                    value={etb(totals.budget_allocation_etb)}
+                    delta={`covers ${fmtPct(totals.coverage_pct, 0)} of requirement`}
+                    deltaDirection="neutral"
+                  />
+                  <KPICard
+                    label="Funding gap"
+                    value={etb(totals.funding_gap_etb)}
+                    delta="requirement minus allocation"
+                    deltaDirection={totals.funding_gap_etb > 0 ? 'down' : 'neutral'}
+                  />
+                  <KPICard
+                    label="Own revenue"
+                    value={etb(totals.revenue_etb)}
+                    delta={`${fmtPct(totals.revenue_share_of_requirement_pct, 1)} of requirement · ${etb(totals.cost_per_student_etb)} allocated per student`}
+                    deltaDirection="neutral"
+                  />
+                </div>
+              )}
+
+              <div className="panel" style={{ marginBottom: 20 }} data-testid="money-by-department">
+                <p className="panel-title">Money by department · {dept.year}</p>
+                <p className="panel-sub">
+                  What each department brings in, what it was allocated and what it needs, in ETB millions.
+                  Sorted by the funding gap, largest first.
+                </p>
+                <ResponsiveContainer width="100%" height={Math.max(260, money.length * 40 + 56)}>
+                  <BarChart data={money} layout="vertical" margin={{ top: 4, right: 32, left: 8, bottom: 0 }}>
+                    <CartesianGrid {...gridProps} horizontal={false} vertical />
+                    <XAxis type="number" {...axisProps} tickFormatter={v => `${fmtCompact(v)}M`} />
+                    <YAxis type="category" dataKey="program" {...axisProps} width={164}
+                           tick={{ fontSize: 10, fill: '#64748B' }} />
+                    <Tooltip {...tooltipProps} formatter={(v, n) => [etbM(v), n]} />
+                    <Legend wrapperStyle={{ fontSize: 11.5 }} />
+                    <Bar isAnimationActive={false} dataKey="revenue" name="Own revenue" fill={SERIES[2]} radius={RADIUS_H} barSize={8} />
+                    <Bar isAnimationActive={false} dataKey="allocation" name="Budget allocation" fill={SERIES[0]} radius={RADIUS_H} barSize={8} />
+                    <Bar isAnimationActive={false} dataKey="requirement" name="Budget requirement" fill={SERIES[1]} radius={RADIUS_H} barSize={8} />
+                  </BarChart>
+                </ResponsiveContainer>
+                <DataTable
+                  columns={DEPT_COLUMNS}
+                  rows={deptRows}
+                  rowKey="program"
+                  defaultSort={{ key: 'funding_gap_etb', dir: 'desc' }}
+                  emptyText="No department budget rows"
+                />
+              </div>
+            </>
+          )}
+
           <div className="kpi-grid">
             <KPICard
               label="Marketing spend"
@@ -189,7 +321,7 @@ export default function ResourceEfficiencyPage() {
               {plan?.note || 'This run is not an official MoE forecast.'}
               {plan?.official_forecast === false ? ' Not an official forecast.' : ''}
             </DataNote>
-            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', margin: '12px 0' }}>
+            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', margin: '12px 0', alignItems: 'flex-end' }}>
               <label style={{ fontSize: 13 }}>
                 Quota scale
                 <input type="range" min="0.5" max="1.5" step="0.1" value={quota}
@@ -203,6 +335,14 @@ export default function ResourceEfficiencyPage() {
                        onChange={e => setCapacity(Number(e.target.value))}
                        style={{ display: 'block', width: 180 }} />
                 {capacity.toFixed(1)}×
+              </label>
+              <label style={{ fontSize: 13 }}>
+                Programme for the capacity and tuition rows
+                <select value={scenarioProgram} onChange={e => setScenarioProgram(e.target.value)}
+                        className="re-select" data-testid="scenario-program">
+                  <option value="">Whole institution</option>
+                  {capRows.map(r => <option key={r.program} value={r.program}>{r.program}</option>)}
+                </select>
               </label>
             </div>
             {planning.loading && <LoadingSpinner message="Re-running scenario…" height={80} />}
@@ -228,19 +368,29 @@ export default function ResourceEfficiencyPage() {
                       <td className="num">{fmtNum(plan.scenario?.expected_graduates)}</td>
                     </tr>
                     <tr>
-                      <td style={{ textAlign: 'left' }}>Faculty–student ratio (latest)</td>
-                      <td className="num">{capRows[0]?.faculty_student_ratio ?? '—'}</td>
-                      <td className="num">{capRows[0]?.faculty_student_ratio ?? '—'}</td>
+                      <td style={{ textAlign: 'left' }}>
+                        Faculty–student ratio (latest, {scenarioProgram ? scopeLabel : 'institution mean'})
+                      </td>
+                      <td className="num">{capSel?.faculty_student_ratio ?? '—'}</td>
+                      <td className="num">{capSel?.faculty_student_ratio ?? '—'}</td>
                     </tr>
                     <tr>
-                      <td style={{ textAlign: 'left' }}>Classrooms / labs</td>
-                      <td className="num">{`${capRows[0]?.classroom_count ?? '—'} / ${capRows[0]?.laboratory_count ?? '—'}`}</td>
-                      <td className="num">scaled {capacity.toFixed(1)}×</td>
+                      <td style={{ textAlign: 'left' }}>
+                        Classrooms / labs ({scenarioProgram ? scopeLabel : 'institution total'})
+                      </td>
+                      <td className="num">{`${capSel?.classroom_count ?? '—'} / ${capSel?.laboratory_count ?? '—'}`}</td>
+                      <td className="num">
+                        {capSel
+                          ? `${Math.round(Number(capSel.classroom_count || 0) * capacity)} / ${Math.round(Number(capSel.laboratory_count || 0) * capacity)} (scaled ${capacity.toFixed(1)}×)`
+                          : '—'}
+                      </td>
                     </tr>
                     <tr>
-                      <td style={{ textAlign: 'left' }}>Tuition (ETB)</td>
-                      <td className="num">{fmtNum(finRows[0]?.tuition_fee_etb)}</td>
-                      <td className="num">{fmtNum(finRows[0]?.tuition_fee_etb)}</td>
+                      <td style={{ textAlign: 'left' }}>
+                        Tuition (ETB, {scenarioProgram ? scopeLabel : 'institution mean'})
+                      </td>
+                      <td className="num">{fmtNum(finSel?.tuition_fee_etb)}</td>
+                      <td className="num">{fmtNum(finSel?.tuition_fee_etb)}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -272,6 +422,17 @@ export default function ResourceEfficiencyPage() {
         }
         .re-legend span { display: flex; align-items: center; gap: 6px; }
         .re-legend i { width: 10px; height: 10px; border-radius: 3px; }
+        .re-field { display: block; font-size: 10.5px; color: var(--text-muted); margin-top: 1px; }
+        .re-cov { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+        .re-cov-track {
+          display: inline-block; width: 72px; height: 8px; background: var(--page);
+          border-radius: 4px; overflow: hidden; vertical-align: middle;
+        }
+        .re-cov-fill { display: block; height: 100%; border-radius: 4px; }
+        .re-select {
+          display: block; margin-top: 6px; min-width: 220px; padding: 6px 8px; font-size: 12.5px;
+          border: 1px solid var(--border); border-radius: 8px; background: var(--white); font-family: inherit;
+        }
         .table-scroll th {
           text-align: right; padding: 8px 10px; font-size: 10.5px; font-weight: 600;
           color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em;

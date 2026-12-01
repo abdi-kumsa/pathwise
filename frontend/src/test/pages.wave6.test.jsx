@@ -10,7 +10,7 @@ vi.mock('recharts', () => {
   return {
     ResponsiveContainer: Pass,
     BarChart: Pass, LineChart: Pass, AreaChart: Pass, ScatterChart: Pass,
-    Scatter: Null, ZAxis: Null,
+    Scatter: Pass, ZAxis: Null, LabelList: Null,
     Bar: Null, Line: Null, Area: Null,
     XAxis: Null, YAxis: Null, CartesianGrid: Null,
     Tooltip: Null, Legend: Null, Cell: Null, ReferenceLine: Null,

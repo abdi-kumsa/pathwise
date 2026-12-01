@@ -30,6 +30,7 @@ SOURCE = {
     "fdi_industrial": ("EIC / IPDC", "annual"),
     "macro_financial": ("NBE", "monthly/annual"),
     "labour_demographics": ("ESS", "annual"),
+    "migration_sector": ("IOM / ESS (estimate until ingested)", "annual"),
     "shocks_seasonality": ("derived / NBE commodity", "annual"),
 }
 

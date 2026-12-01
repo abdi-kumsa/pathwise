@@ -3,7 +3,7 @@
  * and programme health must use the three spec buckets.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 vi.mock('recharts', () => {
   const Pass = ({ children }) => <>{children}</>
@@ -115,5 +115,30 @@ describe('student labour outlook cell size', () => {
     render(<LabourOutlookPage />)
     await waitFor(() => expect(screen.getByText(/Occupations withheld/)).toBeInTheDocument())
     expect(screen.getByText(/are withheld/)).toBeInTheDocument()
+  })
+})
+
+describe('S5 alternative fields search', () => {
+  it('matches a partial, case-insensitive field name and says when nothing matches', async () => {
+    getStudentProfile.mockResolvedValue({ field: 'Engineering & Technology' })
+    getAlternatives.mockResolvedValue({
+      method: 'Four-factor rank.',
+      fit_classification_used: false,
+      ranking_factors: ['labour_demand'],
+      rows: [{ rank: 1, field: 'Law', score: 70, status: 'balanced', severity: 2, factors: [] }],
+    })
+    render(<EscapeRoutePage />)
+    await waitFor(() => expect(screen.getByTestId('alternative-row')).toBeInTheDocument())
+    expect(screen.getByLabelText('Filter this table')).toBeInTheDocument()
+
+    const input = screen.getByLabelText('Current field')
+    fireEvent.change(input, { target: { value: 'HEALTH' } })
+    await waitFor(() => expect(getAlternatives).toHaveBeenLastCalledWith('Medicine & Health Sciences'))
+    expect(screen.getByText(/Comparing against/)).toBeInTheDocument()
+
+    fireEvent.change(input, { target: { value: 'xyz' } })
+    await waitFor(() => expect(screen.getByTestId('no-field-match')).toBeInTheDocument())
+    expect(screen.getByTestId('no-field-match').textContent).toMatch(/No field matches/)
+    expect(screen.queryByTestId('alternative-row')).not.toBeInTheDocument()
   })
 })

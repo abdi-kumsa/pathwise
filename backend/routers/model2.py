@@ -72,6 +72,9 @@ def formal_informal(horizon: int = Query(3, ge=1, le=5)):
             "caveat": caveat,
             "not_from_job_board": True,
             "rows": _records(df),
+            # Counts in people: national per period (observed + forecast) and
+            # by region for the latest observed year (review Dec 2026, M1).
+            **m2.absorption_summary(horizon=horizon),
         }
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
@@ -90,7 +93,9 @@ def skills_shortage(horizon: int = Query(3, ge=1, le=5)):
 def public_pipeline():
     try:
         df = m2.public_pipeline()
-        return {"n": int(len(df)), "rows": _records(df)}
+        # Public, private and combined hiring per year and per region
+        # (review Dec 2026, M2).
+        return {"n": int(len(df)), "rows": _records(df), **m2.public_hiring_summary()}
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
@@ -99,7 +104,8 @@ def public_pipeline():
 def fdi_pipeline():
     try:
         df = m2.fdi_pipeline()
-        return {"n": int(len(df)), "rows": _records(df)}
+        # Expected employment by region with park names (review Dec 2026, M3).
+        return {"n": int(len(df)), "rows": _records(df), **m2.fdi_region_summary()}
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 

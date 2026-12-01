@@ -47,6 +47,14 @@ CREATE TABLE users (
     program          VARCHAR(120),
     field            VARCHAR(120),
     enrollment_year  SMALLINT,
+    -- Student identity (December 2026 review). Shown to the student on their
+    -- own profile only; never used to look another student up.
+    student_id       VARCHAR(32),
+    email            VARCHAR(160),
+    phone            VARCHAR(32),
+    gender           VARCHAR(16),
+    date_of_birth    DATE,
+    home_region      VARCHAR(64),
     token_version    INTEGER         NOT NULL DEFAULT 0,
     created_at       TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
 
