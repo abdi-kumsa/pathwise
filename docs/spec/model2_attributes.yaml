@@ -217,6 +217,13 @@ categories:
         name: Mega-project staffing demand
         column: megaproject_staffing_demand
 
+      # Added Dec 2026 (reviewer request): public and private hiring side by side.
+      - id: M2.C6.V5
+        name: Private-sector hiring (jobs created in private sectors)
+        column: private_sector_hiring
+      - id: M2.C6.V6
+        name: Public-sector hiring (civil service + mega-projects)
+        column: public_sector_hiring
   # ── 7 ───────────────────────────────────────────────────────────────────────
   - id: M2.C7
     name: FDI and industrial development pipeline
@@ -311,6 +318,9 @@ categories:
         name: Regional labor absorption
         column: regional_absorption_rate
 
+      # Dec 2026: the companion table migration_sector (region x sector x year)
+      # splits skilled_emigration_count by sector and adds returnee employment
+      # and investment by sector; see docs/spec/ingestion/migration_sector.md.
   # ── 10 ──────────────────────────────────────────────────────────────────────
   - id: M2.C10
     name: Seasonality, commodity and external shocks

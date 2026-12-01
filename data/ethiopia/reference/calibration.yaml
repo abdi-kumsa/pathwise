@@ -649,6 +649,59 @@ agriculture:
     - {year: 2023, regions: [Tigray, Somali, Oromia, Afar], event: "meher 20-30% below average; Tigray 37% of average", confidence: official, url: "https://fscluster.org/sites/default/files/2024-04/Ethiopia%20Food%20Security%20Outlook%20(February%20%E2%80%93%20September%202024)%20FEWS%20NET.pdf"}
 
 
+# ── Series added for the December 2026 review (all estimates) ────────────────
+# Requested by the reviewer on 1 Dec 2026. No published Ethiopian figure was
+# found for any of these, so each is an estimate with its reasoning; the
+# generator draws them from a separate random stream so the calibrated
+# columns above are untouched.
+review_2026_12:
+  department_budget:
+    confidence: estimate
+    note: >-
+      Per-programme requirement = students on roll x spending per student
+      (finance.spending_per_student_etb, CPI-adjusted) x field cost weight
+      (medicine 1.6, engineering 1.25, sciences and agriculture 1.1) x 1.05-1.20
+      for backlog. Allocation covers 72% of requirement on average (+5 points for
+      lab-based fields, -30 points in Tigray 2021-2023). Public revenue =
+      self-sponsored students x tuition + 8% of cost-sharing loans recovered;
+      private revenue = students x tuition. 2026 public total ~90 bn ETB
+      allocated against ~124 bn required; compare finance.he_budget_etb_bn
+      (23 bn in 2019, roughly 55 bn in 2026 prices).
+  self_sponsored_share_pct:
+    confidence: estimate
+    note: "Public universities: extension / continuing-education intake, 8% in 2016 rising ~0.7 pt a year; private universities 100%."
+  capacity_estimates:
+    confidence: estimate
+    note: >-
+      Dormitory beds: 82% of students on roll at public universities (halved in
+      Tigray 2021-2023), 5% at private ones. Academic staff = students on roll /
+      faculty-student ratio. International (joint or foreign-accredited)
+      programmes: 2-3 at research universities, 0-1 elsewhere, none in Tigray
+      during the war; international students 1.2% of roll at AAU, 0.6% at other
+      research universities, 0.2% elsewhere.
+  months_to_first_job:
+    confidence: estimate
+    note: "Median months from graduation to first job = 3 + (85 - employment rate)/7, bounded 2-24; tracks the graduate employment rate, no national tracer study exists."
+  private_hiring:
+    confidence: estimate
+    note: >-
+      Private-sector hiring = jobs created in agriculture, construction,
+      finance, ICT and manufacturing plus 30% of health and education job
+      creation (private providers). Public-sector hiring = civil-service plan
+      + mega-project staffing, as before.
+  migration_by_sector:
+    confidence: estimate
+    note: >-
+      Skilled emigration split: health 27%, education 15%, ICT 14%, construction
+      12%, public administration 10%, finance 8%, manufacturing 7%, agriculture
+      7% (health-worker and ICT emigration are the documented concerns; Addis
+      Ababa weighted towards ICT and finance). Returnee employment split:
+      agriculture 30%, construction 22%, trade and finance 13%, manufacturing
+      12%, the rest 6% or less (IOM reintegration reporting on Gulf returnees).
+      Investment: share of returnees investing by sector (finance/trade 40%,
+      agriculture 35%, manufacturing 30%, construction 25%) x 90,000 ETB in
+      2016 prices, CPI-adjusted.
+
 gaps:
   - "Exam: no 2017 figures; no placement figures for 2016-2019; remedial counts for 2024-2025."
   - "Tigray: number of students who returned to universities in 2023."
@@ -658,3 +711,4 @@ gaps:
   - "Regional employment by sector (ESS 2021 LFS tables unreachable): regions blend the urban/rural sector mix by urban share."
   - "Secondary enrolment by region; full regional exam tables for 2022-2025."
   - "Graduate employment by field: no national tracer study; relative levels are estimates."
+  - "Review series (Dec 2026): department budgets, sponsorship, dormitories, international programmes, months to first job, private hiring, migration by sector are estimates without published anchors."

@@ -22,6 +22,7 @@ region, program, sector, occupation, year as applicable) plus `year` covering
 - `median_earnings_etb` — Median earnings where available (M1.C7.V3)
 - `vacancy_demand_by_field` — Vacancy demand by field (M1.C7.V4)
 - `skills_shortage_signal` — Skills shortage signals (M1.C7.V5)
+- `median_months_to_first_job` — Months to first job (median) (M1.C7.V6)
 
 ## Replacement rule
 

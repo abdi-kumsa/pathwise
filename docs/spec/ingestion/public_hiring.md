@@ -21,6 +21,8 @@ region, program, sector, occupation, year as applicable) plus `year` covering
 - `hiring_policy_state` — Hiring freezes/expansions (M2.C6.V2)
 - `public_project_count` — Public projects (M2.C6.V3)
 - `megaproject_staffing_demand` — Mega-project staffing demand (M2.C6.V4)
+- `private_sector_hiring` — Private-sector hiring (jobs created in private sectors) (M2.C6.V5)
+- `public_sector_hiring` — Public-sector hiring (civil service + mega-projects) (M2.C6.V6)
 
 ## Replacement rule
 
