@@ -16,7 +16,17 @@ DATABASE_URL = (
     or f"postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 )
 
-engine = create_engine(DATABASE_URL)
+# Pool sizing. SQLAlchemy's defaults (5 pooled + 10 overflow) can exceed a
+# small managed plan's connection cap; set both to fit the plan when needed.
+_POOL_SIZE    = int(os.getenv("DB_POOL_SIZE")    or 5)
+_MAX_OVERFLOW = int(os.getenv("DB_MAX_OVERFLOW") or 10)
+
+engine = create_engine(
+    DATABASE_URL,
+    pool_size=_POOL_SIZE,
+    max_overflow=_MAX_OVERFLOW,
+    pool_pre_ping=True,   # drop connections the server closed while idle
+)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
