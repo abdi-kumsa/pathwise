@@ -30,8 +30,12 @@ def pathway_graph() -> dict:
         occ_cols = [c for c in ("occupation", "field", "sector") if c in vac.columns]
         occupations = vac[occ_cols].drop_duplicates().sort_values("occupation").to_dict(orient="records")
         for row in occupations:
-            program = next((p for p in programs if p.get("field") == row.get("field")), None)
-            if program:
+            # Every programme in the field leads to the field's occupation(s).
+            # Linking only the first programme left most departments with no
+            # edge on the map (December 2026 review, S6).
+            for program in programs:
+                if program.get("field") != row.get("field"):
+                    continue
                 edges.append({
                     "source": program["program"],
                     "source_type": "program",
@@ -40,14 +44,14 @@ def pathway_graph() -> dict:
                     "field": row.get("field"),
                     "sector": row.get("sector"),
                 })
-                if row.get("sector"):
-                    edges.append({
-                        "source": row["occupation"],
-                        "source_type": "occupation",
-                        "target": row["sector"],
-                        "target_type": "sector",
-                        "field": row.get("field"),
-                    })
+            if row.get("sector"):
+                edges.append({
+                    "source": row["occupation"],
+                    "source_type": "occupation",
+                    "target": row["sector"],
+                    "target_type": "sector",
+                    "field": row.get("field"),
+                })
 
     skill_rows = []
     if not skills.empty:
@@ -66,7 +70,7 @@ def pathway_graph() -> dict:
         "edges": edges,
         "skills": skill_rows,
         "note": (
-            "Edges follow the Ethiopia join backbone: one programme per MoE field, "
-            "one occupation per field. Not an official occupational classification."
+            "Edges follow the Ethiopia join backbone: every programme in an MoE field "
+            "leads to the field's occupation. Not an official occupational classification."
         ),
     }

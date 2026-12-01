@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, Column, Integer, String, TIMESTAMP, text
+from sqlalchemy import Boolean, Column, Date, Integer, String, TIMESTAMP, text
 from db.database import Base
 
 
@@ -30,6 +30,14 @@ class User(Base):
     program          = Column(String(120), nullable=True)
     field            = Column(String(120), nullable=True)
     enrollment_year  = Column(Integer, nullable=True)
+    # Student identity (December 2026 review, S1). Shown only to the student
+    # on their own profile page; never a lookup key for another student.
+    student_id       = Column(String(32), nullable=True)
+    email            = Column(String(160), nullable=True)
+    phone            = Column(String(32), nullable=True)
+    gender           = Column(String(16), nullable=True)
+    date_of_birth    = Column(Date, nullable=True)
+    home_region      = Column(String(64), nullable=True)
     # Incremented on any change that must end existing sessions: password,
     # role or institution. Tokens carry the version they were issued under.
     token_version    = Column(Integer, nullable=False, server_default=text("0"))

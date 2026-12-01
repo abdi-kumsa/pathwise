@@ -14,6 +14,7 @@ Inside Docker the volume mounts are:
 import logging
 import os
 import sys
+from datetime import date
 from pathlib import Path
 
 log = logging.getLogger(__name__)
@@ -97,7 +98,7 @@ def seed_if_empty() -> None:
 _DEMO_USERS = [
     # (username,     role,          display_name,             institution)
     ("admin",        "ADMIN",       "Platform Administrator",  None),
-    ("student",      "STUDENT",     "Demo Student",            "Addis Ababa University"),
+    ("student",      "STUDENT",     "Hanna Tesfaye Bekele",    "Addis Ababa University"),
     ("moe",          "MOE",         "Ministry of Education",   None),
     ("mol",          "MOL",         "Ministry of Labour and Skills", None),
     ("university",   "UNIVERSITY",  "Addis Ababa University",  "Addis Ababa University"),
@@ -216,6 +217,30 @@ def apply_wave5_user_columns() -> None:
         log.error("Wave 5 user-scope migration failed: %s", exc)
 
 
+def apply_review_student_columns() -> None:
+    """Student identity columns (December 2026 review, S1) on an existing
+    volume. Same pattern as apply_wave5_user_columns: schema.sql only runs
+    once, so later columns are added here, idempotently."""
+    from sqlalchemy import text
+    from db.database import engine
+
+    stmts = (
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS student_id VARCHAR(32)",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS email VARCHAR(160)",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(32)",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS gender VARCHAR(16)",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS date_of_birth DATE",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS home_region VARCHAR(64)",
+    )
+    try:
+        with engine.begin() as conn:
+            for stmt in stmts:
+                conn.execute(text(stmt))
+        log.info("Student identity columns are present.")
+    except Exception as exc:
+        log.error("Student identity migration failed: %s", exc)
+
+
 def rename_labour_ministry() -> None:
     """Accounts seeded before the rename keep the short name; give them the
     ministry's full name (Ministry of Labour and Skills). Touches only the
@@ -240,6 +265,18 @@ def rename_labour_ministry() -> None:
         session.close()
 
 
+_OLD_DEMO_NAME = "Demo Student"
+_DEMO_STUDENT_IDENTITY = {
+    "display_name": "Hanna Tesfaye Bekele",
+    "student_id": "AAU/0123/14",            # institution / serial / E.C. entry year (2014 E.C. = 2021/22)
+    "email": "hanna.tesfaye@example.et",
+    "phone": "+251 91 234 5678",
+    "gender": "female",
+    "date_of_birth": date(2004, 3, 14),
+    "home_region": "Oromia",
+}
+
+
 def patch_demo_student_profile() -> None:
     """Keep the demo student on the Ethiopia join backbone even if the row
     was seeded before Wave 5. Does not reset passwords or other accounts."""
@@ -261,6 +298,13 @@ def patch_demo_student_profile() -> None:
         row.enrollment_year = 2023
         if getattr(row, "cross_institution", None) is None:
             row.cross_institution = False
+        # Identity fields are filled only when empty (or still the old
+        # "Demo Student" placeholder), so a name, e-mail, phone or home region
+        # the student changed through the app survives a restart. The demo
+        # values are invented (example.et is reserved).
+        for col, value in _DEMO_STUDENT_IDENTITY.items():
+            if getattr(row, col, None) in (None, "", _OLD_DEMO_NAME):
+                setattr(row, col, value)
         session.commit()
         log.info("Demo student profile: AAU · BSc Civil Engineering.")
     except Exception as exc:

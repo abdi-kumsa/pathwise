@@ -78,10 +78,8 @@ def student_alternatives(current_field: str | None = None, horizon: int = 1) -> 
     latest["score"] = (
         sum(components[k] * w for k, w in STUDENT_WEIGHTS.items()) * 100
     ).round(1)
-    if current_field:
-        latest["is_current"] = latest["field"].astype(str).eq(current_field)
-    else:
-        latest["is_current"] = False
+    matched = _match_field(current_field, latest["field"].astype(str).tolist())
+    latest["is_current"] = latest["field"].astype(str).eq(matched) if matched else False
     ranked = latest.sort_values(["is_current", "score"], ascending=[True, False])
     rows = []
     rank = 0
@@ -107,6 +105,21 @@ def student_alternatives(current_field: str | None = None, horizon: int = 1) -> 
             "method": STUDENT_METHOD,
         })
     return pd.DataFrame(rows)
+
+
+def _match_field(query: str | None, fields: list[str]) -> str | None:
+    """Resolve the student's typed field to one MoE field name: an exact match
+    ignoring case first, then a name starting with the text, then one containing
+    it (alphabetical order breaks ties). None when nothing matches."""
+    q = (query or "").strip().lower()
+    if not q:
+        return None
+    names = sorted(set(fields))
+    for test in (lambda n: n.lower() == q, lambda n: n.lower().startswith(q), lambda n: q in n.lower()):
+        hits = [n for n in names if test(n)]
+        if hits:
+            return hits[0]
+    return None
 
 
 def _action(status: str, severity: int) -> str:

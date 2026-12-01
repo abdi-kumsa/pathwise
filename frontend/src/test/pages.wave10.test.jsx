@@ -2,7 +2,7 @@
  * Wave 10 — student personalization and named visualizations.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 vi.mock('recharts', () => {
   const Pass = ({ children }) => <>{children}</>
@@ -22,6 +22,8 @@ vi.mock('../api/student', () => ({
   getSupplyDemandGap: vi.fn(),
   getStudentProfile: vi.fn(),
   getPathways: vi.fn(),
+  getPathwayEstimate: vi.fn(),
+  updateStudentProfile: vi.fn(),
 }))
 
 vi.mock('../api/admin', () => ({
@@ -155,5 +157,87 @@ describe('W.ADM.04 unused DOC1 columns', () => {
     expect(screen.getByTestId('unused-features').textContent).toMatch(/unused_by_learner/)
     expect(screen.getByTestId('learned_importance').textContent).toMatch(/not an Ethiopia OLS/)
     expect(screen.getByText(/Leftover US placement SHAP/)).toBeInTheDocument()
+  })
+})
+
+import { getPathwayEstimate } from '../api/student'
+
+describe('S1 student identity card', () => {
+  it('shows name, student ID, contact details and expected graduation', async () => {
+    getStudentProfile.mockResolvedValue({
+      program: 'BSc Civil Engineering',
+      department: 'Civil Engineering',
+      department_source: 'programme name',
+      institution: 'Addis Ababa University',
+      enrollment_year: 2023,
+      eligibility: { label: 'Eligibility', pct: 62, note: 'Pass-rate proxy.' },
+      identity: {
+        full_name: 'Hanna Tesfaye Bekele', username: 'student', student_id: 'AAU/0123/14',
+        email: 'hanna.tesfaye@example.et', phone: '+251 91 234 5678', gender: 'female',
+        date_of_birth: '2004-03-14', home_region: 'Oromia', institution: 'Addis Ababa University',
+        program: 'BSc Civil Engineering', department: 'Civil Engineering', field: 'Engineering & Technology',
+        enrollment_year: 2023, programme_length_years: 5, expected_graduation_year: 2028,
+        editable: ['display_name', 'email', 'phone', 'home_region'], note: 'Registrar record.',
+      },
+    })
+    render(<ProfilePage />)
+    await waitFor(() => expect(screen.getByTestId('identity-card')).toBeInTheDocument())
+    const card = screen.getByTestId('identity-card').textContent
+    expect(card).toMatch(/Hanna Tesfaye Bekele/)
+    expect(card).toMatch(/AAU\/0123\/14/)
+    expect(card).toMatch(/hanna\.tesfaye@example\.et/)
+    expect(card).toMatch(/2028/)
+    expect(screen.getByText('Edit contact details')).toBeInTheDocument()
+    expect(screen.getByText('From the programme name')).toBeInTheDocument()
+  })
+})
+
+describe('S6 pathway estimate form', () => {
+  it('pre-fills the programme from a clicked node and renders the estimate sentence', async () => {
+    getPathways.mockResolvedValue({
+      note: 'Simulated join backbone.',
+      programs: [
+        { program: 'BSc Civil Engineering', field: 'Engineering & Technology' },
+        { program: 'BSc Mechanical Engineering', field: 'Engineering & Technology' },
+      ],
+      occupations: [{ occupation: 'Civil Engineer', field: 'Engineering & Technology' }],
+      edges: [
+        { source: 'BSc Civil Engineering', target: 'Civil Engineer', sector: 'Construction' },
+        { source: 'BSc Mechanical Engineering', target: 'Civil Engineer', sector: 'Construction' },
+      ],
+    })
+    getPathwayEstimate.mockResolvedValue({
+      program: 'BSc Civil Engineering', field: 'Engineering & Technology',
+      occupations: [{ occupation: 'Civil Engineer', sector: 'Construction' }],
+      employment_6mo_pct: 62.1, employment_12mo_pct: 62.1, months_to_first_job: 5.5,
+      starting_pay_etb_month: 16000, institutions: 30, year: 2026,
+      unadjusted: { employment_6mo_pct: 57.1, employment_12mo_pct: 57.1, months_to_first_job: 6.9 },
+      grade: {
+        input: 'exam', exam_score: 70, quartile: 'top', text: 'top quartile text',
+        distribution: { year: 2026, band: 'Natural science', p25: 42, p50: 50, p75: 58, cutoff: 55 },
+      },
+      same_rate_note: 'The six-month and one-year rates are the same figure in the simulated tables.',
+      basis: 'simulated estimate', method: 'Programme averages; simulated estimate.',
+    })
+    render(<PathwayMapPage />)
+    await waitFor(() => expect(screen.getByTestId('pathway-form')).toBeInTheDocument())
+    expect(screen.getAllByTestId('program-node')).toHaveLength(2)
+
+    fireEvent.click(screen.getAllByTestId('program-node')[1])
+    expect(screen.getByRole('combobox', { name: 'Programme' }).value).toBe('BSc Mechanical Engineering')
+    fireEvent.click(screen.getAllByTestId('program-node')[0])
+    expect(screen.getByRole('combobox', { name: 'Programme' }).value).toBe('BSc Civil Engineering')
+
+    fireEvent.change(screen.getByLabelText('Grade'), { target: { value: '70' } })
+    fireEvent.submit(screen.getByTestId('pathway-form'))
+    await waitFor(() => expect(screen.getByTestId('pathway-estimate')).toBeInTheDocument())
+    expect(getPathwayEstimate).toHaveBeenCalledWith({ program: 'BSc Civil Engineering', stream: 'natural', exam_score: 70 })
+    const text = screen.getByTestId('pathway-estimate').textContent
+    expect(text).toMatch(/Likely occupation: Civil Engineer \(Construction\)/)
+    expect(text).toMatch(/62\.1%.*within 6 months/)
+    expect(text).toMatch(/5\.5 months/)
+    expect(text).toMatch(/ETB 16,000 a month/)
+    expect(text).toMatch(/top quartile text/)
+    expect(text).toMatch(/simulated estimate/i)
   })
 })

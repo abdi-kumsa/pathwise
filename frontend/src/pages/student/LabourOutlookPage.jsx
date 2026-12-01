@@ -1,5 +1,5 @@
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar,
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Legend,
 } from 'recharts'
 
 import SectionHeader from '../../components/SectionHeader'
@@ -8,9 +8,11 @@ import ErrorBanner from '../../components/ErrorBanner'
 import DataNote from '../../components/DataNote'
 import ForecastAccuracyNote from '../../components/ForecastAccuracyNote'
 import EmptyState from '../../components/EmptyState'
+import KPICard from '../../components/KPICard'
 import useFetch from '../../hooks/useFetch'
 import { getLabourOutlook } from '../../api/student'
-import { SERIES, axisProps, gridProps, tooltipProps, fmtNum } from '../../config/chartTheme'
+import { SERIES, axisProps, gridProps, tooltipProps, fmtNum, fmtDelta, deltaDirection } from '../../config/chartTheme'
+import { ecLabel, ecTick } from '../../config/calendar'
 
 export default function LabourOutlookPage() {
   const { data, loading, error, refetch } = useFetch(getLabourOutlook)
@@ -21,12 +23,13 @@ export default function LabourOutlookPage() {
     return { period: row.period, y3: three?.vacancies ?? null, y5: row.vacancies }
   })
   const occupations = data?.occupations ?? []
+  const pay = data?.pay_trend
 
   return (
     <div>
       <SectionHeader
         title="Jobs outlook for your field"
-        subtitle={data?.field ? `3- and 5-year vacancy outlook for ${data.field}` : 'Projected occupational demand'}
+        subtitle={data?.field ? `3- and 5-year vacancy outlook and the pay trend for ${data.field}` : 'Projected occupational demand'}
       />
       {error && <ErrorBanner message={error} onRetry={refetch} />}
       {loading && <LoadingSpinner message="Loading outlook…" height={280} />}
@@ -82,6 +85,42 @@ export default function LabourOutlookPage() {
                 </ResponsiveContainer>
               )}
             </div>
+          </div>
+
+          <div className="panel" style={{ marginTop: 20 }} data-testid="pay-trend">
+            <p className="panel-title">Pay trend for your field</p>
+            <p className="panel-sub">
+              Median starting salary of graduates in {data.field || 'the field'}, in birr per month, as paid (nominal)
+              and in {pay?.year ? `${ecLabel(pay.year)} birr` : 'constant birr'} (real, after consumer-price inflation).
+              Simulated estimate.
+            </p>
+            {!pay ? (
+              <EmptyState title="No pay series" description="No graduate earnings rows for this field." />
+            ) : (
+              <>
+                <div className="kpi-grid" style={{ marginBottom: 16 }}>
+                  <KPICard label={`Median starting pay, ${ecLabel(pay.year)}`} value={`${fmtNum(pay.latest_etb_month)} ETB / month`}
+                    delta="Simulated estimate" deltaDirection="neutral" />
+                  <KPICard label={`Change since ${ecLabel(pay.compared_with)} (nominal)`} value={fmtDelta(pay.change_pct)}
+                    delta={pay.inflation_over_period_pct != null ? `Prices rose ${fmtDelta(pay.inflation_over_period_pct)} over the same years` : undefined}
+                    deltaDirection={deltaDirection(pay.change_pct)} />
+                  <KPICard label={`Change since ${ecLabel(pay.compared_with)} (real)`} value={fmtDelta(pay.real_change_pct)}
+                    delta="After inflation" deltaDirection={deltaDirection(pay.real_change_pct)} />
+                </div>
+                <ResponsiveContainer width="100%" height={260}>
+                  <LineChart data={pay.series} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                    <CartesianGrid {...gridProps} />
+                    <XAxis dataKey="year" tickFormatter={ecTick} {...axisProps} />
+                    <YAxis {...axisProps} tickFormatter={fmtNum} />
+                    <Tooltip {...tooltipProps} labelFormatter={(y) => ecLabel(y)} formatter={(v) => `${fmtNum(v)} ETB`} />
+                    <Legend wrapperStyle={{ fontSize: 12 }} />
+                    <Line type="monotone" dataKey="nominal_etb_month" name="Nominal (as paid)" stroke={SERIES[0]} strokeWidth={2} dot={false} />
+                    <Line type="monotone" dataKey="real_etb_month" name={`Real (${ecLabel(pay.year)} birr)`} stroke={SERIES[2]} strokeWidth={2} dot={false} />
+                  </LineChart>
+                </ResponsiveContainer>
+                <DataNote tone="simulated">{pay.method}</DataNote>
+              </>
+            )}
           </div>
         </>
       )}

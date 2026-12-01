@@ -9,6 +9,7 @@ import { GAP_STATUS_COLOR } from '../../components/GapTable'
 import { getStudyOptions } from '../../api/student'
 import { fmtNum, STATUS } from '../../config/chartTheme'
 import { ecLabel } from '../../config/calendar'
+import { REGIONS } from '../../config/regions'
 
 /**
  * What should I study? The student enters their national exam result and
@@ -18,10 +19,6 @@ import { ecLabel } from '../../config/calendar'
  * Every factor and weight is shown. It is guidance, not placement: the
  * Ministry places students from every applicant's score and choices.
  */
-const REGIONS = [
-  'Addis Ababa', 'Afar', 'Amhara', 'Benishangul-Gumuz', 'Central Ethiopia', 'Dire Dawa', 'Gambela',
-  'Harari', 'Oromia', 'Sidama', 'Somali', 'South Ethiopia', 'South West Ethiopia', 'Tigray',
-]
 const FIELDS = {
   natural: ['Engineering & Technology', 'Medicine & Health Sciences', 'Natural & Computational Sciences', 'Agriculture & Life Sciences'],
   social: ['Business & Economics', 'Social Sciences & Humanities', 'Law', 'Education'],
@@ -114,9 +111,39 @@ export default function StudyOptionsPage() {
             <p className="panel-sub" style={{ marginBottom: 0 }}>{result.route_text}</p>
           </div>
 
+          {result.by_field?.length > 0 && (
+            <div className="panel" style={{ marginTop: 16 }} data-testid="which-field">
+              <p className="panel-title">Which field?</p>
+              <p className="panel-sub">
+                {result.by_field.length} field{result.by_field.length === 1 ? '' : 's'} open to your stream and score,
+                ranked by the average score of their eligible departments. {result.method_by_field} Outcomes are
+                for {ecLabel(result.year)} and simulated.
+              </p>
+              <DataTable
+                rowKey="field"
+                rows={result.by_field}
+                searchable={false}
+                columns={[
+                  { key: 'rank', label: '#', align: 'right', width: 44 },
+                  { key: 'field', label: 'Field', render: r => (
+                    <div><b>{r.field}</b><div className="so-sub">Best match: {r.best_department} at {r.best_institution}</div></div>) },
+                  { key: 'departments', label: 'Eligible departments', align: 'right' },
+                  { key: 'mean_score', label: 'Average score', align: 'right' },
+                  { key: 'employment_rate_pct', label: 'In work after 6 months', align: 'right',
+                    render: r => (r.employment_rate_pct != null ? `${r.employment_rate_pct}%` : '—') },
+                  { key: 'median_pay_etb_month', label: 'Median pay / month', align: 'right',
+                    render: r => (r.median_pay_etb_month != null ? `${fmtNum(r.median_pay_etb_month)} ETB` : '—') },
+                  { key: 'job_outlook', label: 'Jobs outlook', render: r => (
+                    <StatusWord status={r.job_outlook} color={GAP_STATUS_COLOR[r.job_outlook] ?? STATUS.warning} />) },
+                  { key: 'reason', label: 'Why', sortable: false, render: r => <span className="so-reason">{r.reason}</span> },
+                ]}
+              />
+            </div>
+          )}
+
           {result.rows.length > 0 && (
             <div className="panel" style={{ marginTop: 16 }}>
-              <p className="panel-title">Your top {result.rows.length} departments</p>
+              <p className="panel-title">Which department, and where? Your top {result.rows.length}</p>
               <p className="panel-sub">
                 {result.method} Outcomes are for {ecLabel(result.year)}.
               </p>
@@ -173,6 +200,7 @@ export default function StudyOptionsPage() {
         .so-key { display: flex; flex-wrap: wrap; gap: 14px; font-size: 11.5px; color: var(--text-secondary); margin: 4px 0 10px; }
         .so-key i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
         .so-sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+        .so-reason { display: block; min-width: 260px; max-width: 420px; white-space: normal; font-size: 12px; line-height: 1.45; color: var(--text-secondary); }
         .so-score { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
         .so-bar { display: flex; width: 90px; height: 8px; border-radius: 4px; overflow: hidden; background: #EEF2F7; }
         .so-bar i { display: block; height: 100%; }

@@ -6,10 +6,11 @@ Identity is JWT `sub` via student_scope; query username/student_id are ignored.
 """
 from fastapi import APIRouter, Depends, HTTPException, Query
 
+from schemas.student import StudentProfileUpdate
 from services import alignment_service as m3
 from services import trend_service as trends
 from services import student_service as stu
-from services.auth_service import student_scope
+from services.auth_service import ROLE_STUDENT, log_audit, student_scope
 
 router = APIRouter(
     prefix="/student",
@@ -23,6 +24,28 @@ def profile(user: dict = Depends(student_scope), username: str | None = Query(No
         return stu.profile(user)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.patch("/profile")  # /student/profile
+def update_profile(body: StudentProfileUpdate, user: dict = Depends(student_scope)):
+    """A student edits their own name, e-mail, phone or home region. STUDENT
+    only: ADMIN passes student_scope to view the demo student, but must not
+    rewrite that student's record from the admin account. Audited."""
+    if user.get("role") != ROLE_STUDENT:
+        raise HTTPException(status_code=403, detail="Only a student can edit their own profile.")
+    changes = body.model_dump(exclude_none=True)
+    if not changes:
+        raise HTTPException(status_code=422, detail="Nothing to update.")
+    try:
+        written = stu.update_profile(user["username"], changes)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    log_audit(user, "student_profile_update", user["username"], {"fields": written})
+    return stu.profile(student_scope(user))
 
 
 @router.get("/labour-outlook")  # /student/labour-outlook
@@ -108,6 +131,25 @@ def skill_gaps(horizon: int = Query(1, ge=1, le=5), user: dict = Depends(student
 def pathways(user: dict = Depends(student_scope)):
     try:
         return m3.pathway_graph()
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.get("/pathway-estimate")  # /student/pathway-estimate
+def pathway_estimate(
+    program: str = Query(..., max_length=120),
+    stream: str | None = Query(None, pattern="^(natural|social)$"),
+    exam_score: float | None = Query(None, ge=0, le=100),
+    gpa: float | None = Query(None, ge=0, le=4),
+    user: dict = Depends(student_scope),
+):
+    """Which job a programme leads to, how likely and how soon, for a grade.
+    Exam score (percent) or GPA (0-4); the exam score is used when both are
+    given. Simulated estimate with the method stated in the payload."""
+    try:
+        return stu.pathway_estimate(program, stream, exam_score, gpa)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
