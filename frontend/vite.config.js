@@ -16,7 +16,16 @@ function buildSha() {
   }
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => {
+  // A production build is a production build whatever the host exports.
+  // Vite honours an inherited NODE_ENV, and a build machine that sets
+  // NODE_ENV=development makes `vite build` emit React's development bundle
+  // (DevTools banner, runtime warnings, 40% larger) and flips
+  // import.meta.env.DEV. Pinning it here runs before Vite resolves the mode.
+  if (command === 'build' && process.env.NODE_ENV !== 'production') {
+    process.env.NODE_ENV = 'production'
+  }
+  return {
   plugins: [react()],
   define: { __BUILD_SHA__: JSON.stringify(buildSha()) },
   server: {
@@ -41,4 +50,5 @@ export default defineConfig({
       reporter: ['text', 'json', 'html'],
     },
   },
+}
 })
