@@ -73,7 +73,7 @@ const MOL = [
   {
     title: 'Supply into the market',
     links: [
-      { to: '/mol/public',     label: 'Public-sector hiring',            icon: ICONS.building },
+      { to: '/mol/public',     label: 'Public and private hiring',       icon: ICONS.building },
       { to: '/mol/fdi',        label: 'Investment and industrial parks', icon: ICONS.map },
       { to: '/mol/absorption', label: 'How fast graduates find work',    icon: ICONS.check },
       { to: '/mol/migration',  label: 'Migration and labour pressure',   icon: ICONS.route },
