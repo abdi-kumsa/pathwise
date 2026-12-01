@@ -113,6 +113,19 @@ Expected: `{"status":"ok","models":{},"legacy_us_models":false}`.
 read the current set first [`getAppEnv`] and write back the complete merged
 map [`setAppEnv`]: the set call replaces every variable. Then restart.
 
+## Slow first requests
+
+The Ethiopia forecasts are fitted in memory and cached (`ml/_memo.py`). On
+the Pro plan's half CPU a cold fit takes 30 to 60 seconds, so the API warms
+the cache at start-up and a background loop refreshes entries every 15
+minutes before they expire (`_forecast_warm_loop` in `backend/main.py`). The
+log line `Forecast memo warm in N s` appears once after a deploy; `Forecast
+memo refresh: {...}` appears when the loop recomputed something. If users
+see "The server took too long to respond" on a dashboard, check that line
+is present and that the app has not restarted (an out-of-memory restart
+shows as repeated start-up lines); moving the app up one plan doubles the
+CPU and memory.
+
 ## Roll back
 
 AletCloud keeps a deployment history per app but has no one-click rollback,
