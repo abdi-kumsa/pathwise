@@ -24,7 +24,9 @@ const client = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 60000,
+  // A cold forecast on a small plan can take a minute; the API keeps the
+  // memo warm, but leave room for the rare recompute.
+  timeout: 120000,
 })
 
 // Attach the bearer token to every outgoing request. Reading from localStorage
@@ -68,7 +70,7 @@ client.interceptors.response.use(
       'An unexpected error occurred'
 
     if (error.code === 'ECONNABORTED' || (typeof message === 'string' && message.includes('timeout'))) {
-      message = 'The server is waking up from inactivity (Render free tier cold start). Please wait a few seconds and try again.'
+      message = 'The server took too long to respond. It may be refreshing its forecasts; please try again in a moment.'
     } else if (message === 'Network Error') {
       message = 'Could not connect to backend server. It may still be starting up.'
     } else if (Array.isArray(message)) {

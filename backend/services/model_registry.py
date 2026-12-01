@@ -27,7 +27,8 @@ def _memo_entry(fn_name: str, module: str):
     """Newest memo entry for a function, or None."""
     from ml import _memo
     best = None
-    for key, (stamp, _value) in list(_memo._store.items()):
+    for key, entry in list(_memo._store.items()):
+        stamp = entry[0]
         if len(key) >= 2 and key[0] == module and key[1] == fn_name:
             if best is None or stamp > best:
                 best = stamp

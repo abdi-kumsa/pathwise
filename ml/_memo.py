@@ -22,6 +22,13 @@ bypass the cache entirely.
 TTL is longer than the 5-minute dataset cache because the inputs only change
 when a parquet is replaced, which is followed by a restart or clear(). It is
 a ceiling on staleness, not a freshness requirement.
+
+Entries are refreshed in the background before they expire (refresh_stale,
+driven by a loop in backend/main.py), so a request never pays for a cold
+fit after the first warm-up. On a half-CPU hosting plan a cold admin
+dashboard took over a minute, past the browser's timeout; a warm one takes
+under a second. Entries nobody has read for a full TTL are evicted instead
+of refreshed, so per-filter keys do not accumulate work forever.
 """
 from __future__ import annotations
 
@@ -32,9 +39,12 @@ import time
 
 import pandas as pd
 
-TTL_SECONDS = 1800
+TTL_SECONDS = 7200
 
+# key -> (stamp, result, fn, args, kwargs). fn/args/kwargs let refresh_stale
+# recompute the entry without the caller.
 _store: dict = {}
+_last_access: dict = {}
 _locks: dict = {}
 _locks_guard = threading.Lock()
 
@@ -67,8 +77,10 @@ def memo(fn):
         except TypeError:
             return fn(*args, **kwargs)
 
+        now = time.monotonic()
+        _last_access[key] = now
         entry = _store.get(key)
-        if entry and (time.monotonic() - entry[0]) < TTL_SECONDS:
+        if entry and (now - entry[0]) < TTL_SECONDS:
             return _copy(entry[1])
 
         with _lock_for(key):
@@ -77,13 +89,44 @@ def memo(fn):
             if entry and (time.monotonic() - entry[0]) < TTL_SECONDS:
                 return _copy(entry[1])
             result = fn(*args, **kwargs)
-            _store[key] = (time.monotonic(), result)
+            _store[key] = (time.monotonic(), result, fn, args, kwargs)
             return _copy(result)
 
     wrapper.uncached = fn
     return wrapper
 
 
+def refresh_stale(margin_seconds: float = 900) -> dict:
+    """Recompute entries within `margin_seconds` of expiry; evict unread ones.
+
+    Meant for a background thread. An entry that nobody has read for a whole
+    TTL is dropped rather than recomputed. Each recomputation runs under the
+    entry's lock, so a request arriving mid-refresh waits for the fresh value
+    rather than starting a duplicate fit. Returns counts for the log.
+    """
+    now = time.monotonic()
+    refreshed = evicted = failed = 0
+    for key, entry in list(_store.items()):
+        stamp = entry[0]
+        if now - stamp < TTL_SECONDS - margin_seconds:
+            continue
+        if now - _last_access.get(key, stamp) > TTL_SECONDS:
+            _store.pop(key, None)
+            _last_access.pop(key, None)
+            evicted += 1
+            continue
+        fn, args, kwargs = entry[2], entry[3], entry[4]
+        try:
+            with _lock_for(key):
+                result = fn(*args, **kwargs)
+                _store[key] = (time.monotonic(), result, fn, args, kwargs)
+            refreshed += 1
+        except Exception:
+            failed += 1
+    return {"refreshed": refreshed, "evicted": evicted, "failed": failed}
+
+
 def clear() -> None:
     """Drop every cached result. Call after a retrain or a data refresh."""
     _store.clear()
+    _last_access.clear()

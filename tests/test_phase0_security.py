@@ -250,3 +250,37 @@ def test_workforce_report_is_cached(tokens):
     r = _get("/api/labour/workforce-report", tokens["moe"])
     assert r.status_code == 200
     assert time.monotonic() - started < 5, "second call should be served from the memo"
+
+
+def test_memo_refresh_stale_recomputes_before_expiry_and_evicts_unread():
+    memo = _fresh_memo()
+    calls = []
+
+    @memo.memo
+    def value(n: int) -> int:
+        calls.append(n)
+        return n * 10
+
+    assert value(1) == 10 and value(2) == 20
+    assert calls == [1, 2]
+
+    # Nothing is near expiry yet: a refresh is a no-op.
+    assert memo.refresh_stale(margin_seconds=60) == {"refreshed": 0, "evicted": 0, "failed": 0}
+    assert calls == [1, 2]
+
+    # Age both entries to just inside the refresh margin; key 1 was read
+    # recently, key 2 has not been read for longer than a TTL.
+    import time
+    now = time.monotonic()
+    for key, entry in list(memo._store.items()):
+        memo._store[key] = (now - memo.TTL_SECONDS + 30, *entry[1:])
+    k1 = next(k for k in memo._store if k[2] == (1,))
+    k2 = next(k for k in memo._store if k[2] == (2,))
+    memo._last_access[k1] = now
+    memo._last_access[k2] = now - memo.TTL_SECONDS - 1
+
+    counts = memo.refresh_stale(margin_seconds=60)
+    assert counts == {"refreshed": 1, "evicted": 1, "failed": 0}
+    assert calls == [1, 2, 1], "only the recently read entry is recomputed"
+    assert k1 in memo._store and k2 not in memo._store
+    assert value(1) == 10 and calls == [1, 2, 1], "the refreshed entry serves without recomputing"

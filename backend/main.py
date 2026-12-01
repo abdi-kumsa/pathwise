@@ -304,9 +304,33 @@ def _prewarm_forecasts() -> None:
         from services import admin_service
         admin_service.pipeline_status()
         admin_service.data_quality()
-        log.info("Forecast memo warm in %.1f s.", time.monotonic() - started)
+        elapsed = time.monotonic() - started
+        if elapsed > 1:
+            log.info("Forecast memo warm in %.1f s.", elapsed)
     except Exception as exc:
         log.error("Forecast prewarm failed (requests will compute lazily): %s", exc)
+
+
+# Re-touch the standard set and refresh what is about to expire. The interval
+# is well inside the memo TTL minus the margin, so nothing lapses between runs.
+REWARM_INTERVAL_SECONDS = 900
+REWARM_MARGIN_SECONDS = 1500
+
+
+def _forecast_warm_loop() -> None:
+    import time
+    from ml import _memo
+    _prewarm_forecasts()
+    while True:
+        time.sleep(REWARM_INTERVAL_SECONDS)
+        try:
+            started = time.monotonic()
+            _prewarm_forecasts()   # marks the standard entries as in use
+            counts = _memo.refresh_stale(REWARM_MARGIN_SECONDS)
+            if counts["refreshed"] or counts["evicted"] or counts["failed"]:
+                log.info("Forecast memo refresh: %s in %.1f s.", counts, time.monotonic() - started)
+        except Exception as exc:
+            log.warning("Forecast memo refresh failed (entries recompute lazily): %s", exc)
 
 
 def _audit_retention_loop() -> None:
@@ -368,9 +392,10 @@ def on_startup() -> None:
         log.info("LEGACY_US_MODELS is off — US placement/salary/LSTM/Prophet not loaded.")
 
     # 4. Fill the Ethiopia forecast memo in the background so the first
-    #    dashboard visit does not pay for every per-series fit.
+    #    dashboard visit does not pay for every per-series fit, then keep it
+    #    warm: entries are recomputed shortly before they expire.
     import threading
-    threading.Thread(target=_prewarm_forecasts, name="forecast-prewarm", daemon=True).start()
+    threading.Thread(target=_forecast_warm_loop, name="forecast-prewarm", daemon=True).start()
 
     # 5. Audit-log retention: once at startup, then daily (plan item 3.7).
     threading.Thread(target=_audit_retention_loop, name="audit-retention", daemon=True).start()
