@@ -3,11 +3,15 @@ import { useNavigate, useLocation, Navigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { User, Lock, Eye, EyeOff, ArrowRight, Loader2, Info, X, ShieldAlert, Sparkles } from 'lucide-react'
 
-// Demo quick-fill is a development convenience only. `import.meta.env.DEV` is
-// statically false in `vite build`, so the minifier drops the password literal
-// and the whole picker from production bundles. Never ship a shared password to
-// the browser: anyone who can load the login page could read it.
-const DEMO_PASSWORD = import.meta.env.DEV
+// Demo quick-fill is a development convenience only. It is gated on the Vite
+// MODE, which is 'development' for the dev server and 'production' for
+// `vite build` whatever the host exports: a build machine that sets
+// NODE_ENV=development flips `import.meta.env.DEV` to true, and one hosting
+// platform did exactly that and shipped the picker. The literal is a static
+// false branch in production, so the minifier drops it and the picker. Never
+// ship a shared password to the browser: anyone who can load the login page
+// could read it.
+const DEMO_PASSWORD = import.meta.env.MODE === 'development'
   ? (import.meta.env.VITE_DEMO_PASSWORD || 'pathwise123')
   : null
 

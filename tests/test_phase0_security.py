@@ -99,8 +99,15 @@ def test_demo_password_only_behind_dev_flag():
     lines = [ln for ln in src.splitlines() if "pathwise123" in ln]
     assert len(lines) == 1, "the demo password literal must appear exactly once"
     i = src.index("pathwise123")
-    assert "import.meta.env.DEV" in src[max(0, i - 200):i], (
-        "the literal must sit inside the import.meta.env.DEV branch so vite build drops it"
+    window = src[max(0, i - 200):i]
+    # MODE is 'production' for every `vite build`; DEV follows NODE_ENV and a
+    # build host that exports NODE_ENV=development would ship the literal.
+    assert "import.meta.env.MODE === 'development'" in window, (
+        "the literal must sit inside the import.meta.env.MODE === 'development' "
+        "branch so vite build drops it whatever NODE_ENV the host sets"
+    )
+    assert "import.meta.env.DEV" not in window, (
+        "import.meta.env.DEV is not a safe gate: it follows the host's NODE_ENV"
     )
 
 
