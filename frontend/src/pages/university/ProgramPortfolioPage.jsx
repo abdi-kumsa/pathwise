@@ -58,37 +58,6 @@ export default function ProgramPortfolioPage() {
             {' '}Fit classification is not used in these flags
             {data.health?.fit_classification_used === false ? ' (fit_classification_used: false).' : '.'}
           </DataNote>
-          <div className="panel" style={{ marginBottom: 20 }} data-testid="program-health">
-            <p className="panel-title">Programme health</p>
-            <p className="panel-sub">
-              Graduates expected next year against graduate-entry jobs in the field, with what graduates
-              earn and how fast those jobs are growing. Pay and growth are context; they do not change the flag.
-            </p>
-            <DataTable
-              rowKey={f => `${f.program || ''}-${f.field || ''}`}
-              rows={flags}
-              rowProps={() => ({ 'data-testid': 'health-row' })}
-              columns={[
-                { key: 'program', label: 'Programme', render: f => (
-                  <span>{f.program || f.field}<span className="pp-level">{f.field}</span></span>) },
-                { key: 'status', label: 'Status', render: f => (
-                  <StatusWord color={STATUS_COLOR[f.status] || STATUS.warning}>
-                    <span data-testid="health-status">{f.status}</span>
-                  </StatusWord>) },
-                { key: 'action', label: 'Suggested', render: f => (
-                  <span style={{ color: ACTION_COLOR[f.action] || STATUS.warning, fontWeight: 600 }}>{f.action}</span>) },
-                { key: 'severity', label: 'Severity', align: 'right', render: f => `Q${f.severity}` },
-                { key: 'expected_graduates', label: 'Graduates', align: 'right', render: f => fmtNum(Math.round(f.expected_graduates)) },
-                { key: 'labour_demand', label: 'Jobs', align: 'right', render: f => fmtNum(Math.round(f.labour_demand)) },
-                { key: 'median_pay_etb_month', label: 'Pay / month', align: 'right',
-                  render: f => (f.median_pay_etb_month != null ? `${fmtNum(f.median_pay_etb_month)} ETB` : '—') },
-                { key: 'field_jobs_growth_pct', label: 'Jobs, 3 yrs', align: 'right', title: 'Graduate-entry openings in the field: Model 2 forecast three years ahead against the latest year',
-                  render: f => (f.field_jobs_growth_pct == null ? '—'
-                    : <span style={{ color: f.field_jobs_growth_pct >= 0 ? 'var(--green)' : 'var(--red)' }}>
-                        {f.field_jobs_growth_pct > 0 ? '+' : ''}{f.field_jobs_growth_pct}%</span>) },
-              ]}
-            />
-          </div>
           <div className="panel" style={{ marginBottom: 20 }}>
             <div className="pp-head">
               <div>
@@ -128,6 +97,37 @@ export default function ProgramPortfolioPage() {
             </ResponsiveContainer>
           </div>
 
+          <div className="panel" style={{ marginBottom: 20 }} data-testid="program-health">
+            <p className="panel-title">Programme health</p>
+            <p className="panel-sub">
+              Graduates expected next year against graduate-entry jobs in the field, with what graduates
+              earn and how fast those jobs are growing. Pay and growth are context; they do not change the flag.
+            </p>
+            <DataTable
+              rowKey={f => `${f.program || ''}-${f.field || ''}`}
+              rows={flags}
+              rowProps={() => ({ 'data-testid': 'health-row' })}
+              columns={[
+                { key: 'program', label: 'Programme', render: f => (
+                  <span>{f.program || f.field}<span className="pp-level">{f.field}</span></span>) },
+                { key: 'status', label: 'Status', render: f => (
+                  <StatusWord color={STATUS_COLOR[f.status] || STATUS.warning}>
+                    <span data-testid="health-status">{f.status}</span>
+                  </StatusWord>) },
+                { key: 'action', label: 'Suggested', render: f => (
+                  <span style={{ color: ACTION_COLOR[f.action] || STATUS.warning, fontWeight: 600 }}>{f.action}</span>) },
+                { key: 'severity', label: 'Severity', align: 'right', render: f => `Q${f.severity}` },
+                { key: 'expected_graduates', label: 'Graduates', align: 'right', render: f => fmtNum(Math.round(f.expected_graduates)) },
+                { key: 'labour_demand', label: 'Jobs', align: 'right', render: f => fmtNum(Math.round(f.labour_demand)) },
+                { key: 'median_pay_etb_month', label: 'Pay / month', align: 'right',
+                  render: f => (f.median_pay_etb_month != null ? `${fmtNum(f.median_pay_etb_month)} ETB` : '—') },
+                { key: 'field_jobs_growth_pct', label: 'Jobs, 3 yrs', align: 'right', title: 'Graduate-entry openings in the field: Model 2 forecast three years ahead against the latest year',
+                  render: f => (f.field_jobs_growth_pct == null ? '—'
+                    : <span style={{ color: f.field_jobs_growth_pct >= 0 ? 'var(--green)' : 'var(--red)' }}>
+                        {f.field_jobs_growth_pct > 0 ? '+' : ''}{f.field_jobs_growth_pct}%</span>) },
+              ]}
+            />
+          </div>
           <div className="panel">
             <p className="panel-title">Full detail</p>
             <p className="panel-sub">Enrolment funnel, price position and outcomes</p>
