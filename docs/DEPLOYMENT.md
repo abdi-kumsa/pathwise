@@ -8,7 +8,7 @@ verified; both build from the `main` branch of `abdi-kumsa/pathwise`.
 
 | Piece | AletCloud resource | Source | Public address |
 |---|---|---|---|
-| React frontend | app `pathwise-web` (static, Vite) | `frontend/` on `main` | https://pathwise-et.com (and www) |
+| React frontend | app `pathwise-web` (Dockerfile, nginx) | `frontend/Dockerfile` on `main` | https://pathwise-et.com (and www) |
 | FastAPI backend | app `pathwise-backend` (Dockerfile, project `pathwise-api`) | repo root `Dockerfile` on `main` | https://api.pathwise-et.com |
 | PostgreSQL | managed database `pathwise-db` | AletCloud-managed, private | not public |
 | DNS | domain `pathwise-et.com` | AletCloud zone editor | — |
@@ -23,6 +23,18 @@ repository Dockerfile then takes precedence over stack detection. An app
 created with no hint is treated as a static site and never builds the
 Dockerfile.
 
+The frontend builds from `frontend/Dockerfile` (node build stage, then
+nginx-unprivileged on `$PORT` with the SPA fallback and the security
+headers). It cannot use the platform's plain static build: once the API
+Dockerfile existed at the repository root, every redeploy of the frontend app
+picked that file up instead and the build was discarded at verification.
+An app's own `Dockerfile` under its root directory wins over the root one.
+
+`frontend/vite.config.js` pins `NODE_ENV=production` for `vite build`. The
+build host exports `NODE_ENV=development`, which Vite honours, and the first
+build shipped React's development bundle. Do not set `NODE_ENV` on the app
+instead: `npm ci` then skips devDependencies and the build fails.
+
 On first start against an empty database the log shows `Startup seed failed:
 No module named 'load_to_db'`. That seed fills the four leftover US tables
 from `data/*.csv`, which the image does not ship; nothing on the Ethiopia
@@ -31,7 +43,7 @@ request path reads them, so the message is expected.
 The backend image is built from the repository root so that `ml/`,
 `data/ethiopia/` and `docs/spec/` sit beside `backend/`, which is how the
 services resolve them. The frontend build reads `frontend/.env.production`
-for the API origin; the same variable set on the app overrides it.
+for the API origin.
 
 ## Domain and DNS
 
